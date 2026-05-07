@@ -37,10 +37,10 @@ The optimization objective is:
 
 
 ```math
-E_c(w_c) =
--\alpha \sum_{r=1}^{R} \tilde{U}_{c,r} w_{c,r}
-+ \beta \sum_{r<s} \rho_{r,s} w_{c,r} w_{c,s}
-+ \lambda \left(\sum_{r=1}^{R} w_{c,r} - k\right)^2
+E_c(w_c)=
+-\alpha \sum_{r=1}^{R}\tilde{U}_{c,r}w_{c,r}
++\beta \sum_{r,s}\rho_{r,s}w_{c,r}w_{c,s}
++\lambda\left(\sum_{r=1}^{R}w_{c,r}-k\right)^2
 ```
 
 where:
