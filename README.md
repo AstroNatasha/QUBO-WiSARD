@@ -181,16 +181,6 @@ Possible extensions include:
 
 ---
 
-## Citation
-
-```bibtex
-@article{qubowisard2026,
-  title={A Combinatorial Perspective on Weightless Neural Networks: QUBO-Based Selection of Discriminative Memory Nodes},
-  author={Anonymous},
-  journal={CVPR 2026 Submission},
-  year={2026}
-}
-```
 
 ---
 
