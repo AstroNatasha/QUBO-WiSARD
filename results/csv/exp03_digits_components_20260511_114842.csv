@@ -1,0 +1,2 @@
+dataset,seed,address_size,n_rams,n_classes,train_size,val_size,A_shape,A_min,A_max,A_mean,U_min,U_max,U_mean,R_off_diag_mean,R_max,time_activation_s,time_utility_s,time_redundancy_s,all_checks_passed
+digits,1,10,6,10,1149,288,"(288, 10, 6)",0.0,105.0,12.1297,0.0,1.0,0.3494,0.0849,0.2351,0.0001,0.0003,0.0008,True

@@ -1,0 +1,32 @@
+# Downloaded and generated data (potentially large)
+data/raw/
+data/processed/
+data/cache/
+
+# Verbose logs
+results/logs/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

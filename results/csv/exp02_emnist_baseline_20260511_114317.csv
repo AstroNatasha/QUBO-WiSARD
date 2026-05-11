@@ -1,0 +1,2 @@
+dataset,address_size,seed,n_rams,train_size,val_size,test_size,accuracy,train_time_s,predict_time_s,train_memory_mb,predict_memory_mb
+emnist,10,1,78,16000,4000,5000,0.6724,0.0798,0.0275,7.11,0.38
