@@ -1,0 +1,29 @@
+# QUBO-WiSARD — default experiment configuration
+# Values extracted from the final canonical experiment (notebook cell 37).
+
+dataset:
+  name: emnist_digits        # torchvision EMNIST split
+  train_size: 20000
+  test_size: 5000
+  val_split: 0.2             # fraction of train used for validation
+  threshold: 0.15            # binarization threshold (pixel value in [0,1])
+
+wisard:
+  address_size: 10           # bits per RAM (a = 10 → R = 78 RAMs for 784 inputs)
+  seeds: [1, 2, 3, 4, 5]    # model init seeds for statistical validation
+  batch_size: 512            # batch size for vectorized inference
+
+qubo:
+  alpha: 3.0                 # weight of discriminative utility term
+  beta: 0.2                  # weight of redundancy penalty term
+  lam: 1.5                   # penalty weight for cardinality constraint
+  k_ratios: [0.6, 0.8, 0.9] # target compression ratios (k = floor(κ * R))
+  solver: simulated_annealing
+  num_reads: 500
+  num_sweeps: 2000
+  seed: 42                   # solver seed (separate from model seed)
+
+results:
+  csv_dir: results/csv
+  log_dir: results/logs
+  figures_dir: figures
