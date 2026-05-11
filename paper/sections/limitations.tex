@@ -1,0 +1,59 @@
+% ============================================================
+% Section: Limitations
+% QUBO-WiSARD paper — CBCTQ 2026
+%
+% Target: ~115 prose words ≈ 0.27 col
+% Style:  4 tight paragraphs with bold inline labels
+%         Tone: honest and forward-looking, not defensive
+%
+% All 9 limitation topics + 4 future directions covered.
+%
+% PLACEMENT NOTE: Place as Section VII, between Statistical Analysis
+% (Section VI) and Conclusion (Section VIII).
+% Alternatively, merge with Conclusion as
+% \section{Conclusion and Limitations} — saves the section header
+% overhead (~0.02 col) if the paper is very tight.
+%
+% BUDGET CONTEXT:
+%   Adding Limitations (0.27 col) + Conclusion (0.19 col) = 0.46 col
+%   Requires cutting 1.13 col from existing sections to fit 10 pages.
+%   Recommended cuts (saves 1.19 col → surplus 0.06 col):
+%     (a) Make fig_accuracy_vs_k half-column: -0.50 col
+%     (b) Make fig_ablation_gains half-column: -0.50 col
+%     (c) Remove inline stats from 3 Results sections: -0.12 col
+%     (d) Trim Related Work P4 to 1 sentence: -0.07 col
+% ============================================================
+
+\section{Limitations}\label{sec:limitations}
+
+\textbf{Experimental scope.}
+Experiments are conducted on a single dataset (EMNIST~Digits) with five
+random seeds, limiting generalisability and statistical power.
+Validation on additional benchmarks (e.g., CIFAR binarised, HAR, BinMNIST)
+with larger seed sets is needed to establish broader applicability.
+
+\textbf{Quantum hardware.}
+All annealing runs use classical hardware; no D-Wave or QPU embedding
+has been performed.
+OpenJij SQA simulates the transverse-field Ising model via path-integral
+Monte Carlo on CPU, which is $5.9\times$ slower than dwave-neal SA\@.
+The D-Wave compatibility analysis (Section~\ref{sec:ising_analysis})
+is theoretical: empirical validation on Advantage hardware remains future work.
+\emph{No quantum advantage is claimed.}
+
+\textbf{Formulation and scalability.}
+The QUBO interaction graph is the fully connected $K_n$,
+scaling quadratically in the number of RAMs.
+For larger WiSARD architectures (e.g., $N\!=\!2048$, $a\!=\!10$,
+$n\!=\!204$ RAMs), the $\binom{204}{2}\!=\!20{,}706$-edge graph would
+require sparse approximation of $R$ before practical quantum deployment.
+Hyperparameters $\alpha$, $\beta$, $\lambda$ are fixed by grid search
+on EMNIST; optimal values are dataset- and architecture-specific.
+
+\textbf{Future directions.}
+Near-term extensions include: (i)~sparsification of $R$ via
+top-$k\%$ correlation thresholding to reduce QUBO density;
+(ii)~hierarchical block-wise RAM selection (one QUBO per input region);
+(iii)~direct embedding on D-Wave Advantage with chain-length
+optimisation; and (iv)~evaluation across diverse datasets and
+WiSARD architectures with variable address size~$a$.

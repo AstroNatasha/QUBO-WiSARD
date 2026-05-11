@@ -1,0 +1,63 @@
+% ============================================================
+% Section: Ising Analysis
+% QUBO-WiSARD paper — CBCTQ 2026
+%
+% Target: ~140 prose words ≈ 0.32 col  (NO new figure — budget exhausted)
+% Budget: adds 0.32 col to current 9.76 → total ~10.08 col (on limit)
+%
+% FIGURE PLACEMENT NOTES:
+%   fig_ising_coupling_heatmap.pdf:
+%     RECOMMENDED for the paper IF table_config is removed.
+%     Remove \input{table_config} from experimental_setup.tex (saves 0.20 col)
+%     and fold config into text. Then a single-column heatmap (1.0 col)
+%     can replace it — but that still leaves a 0.76 col deficit.
+%     Best reserved for supplementary material or journal version.
+%
+%   fig_ising_distributions.pdf (J/h histograms):
+%     Suitable as a HALF-COLUMN figure (0.5 col) IF Related Work is trimmed
+%     from 0.94 → 0.70 col (saves 0.24 col) and 2 short paragraphs are cut
+%     elsewhere (saves another 0.26 col). Net: nearly budget-neutral.
+%
+%   fig_ising_graph.pdf, fig_ising_scatter.pdf:
+%     Too dense / too analytical for the 5-page version. Repository only.
+%
+%   table_ising.tex (17 rows × 3 cols):
+%     NOT included in body — too large. Key stats presented inline.
+%     Full table available at code repository.
+%
+% Cross-references:
+%   Section~\ref{sec:ising}  — QUBO–Ising Mapping in Methodology (Eqs. 5–7)
+%   \cite{johnson2011quantum} — D-Wave hardware
+%   \cite{lucas2014ising}    — Ising frustration
+% ============================================================
+
+\section{Ising Analysis}\label{sec:ising_analysis}
+
+The Hamiltonian derived in Section~\ref{sec:ising}
+(Eqs.~\eqref{eq:J}--\eqref{eq:h}) exhibits three structural properties
+relevant to quantum annealing.
+
+\textbf{Uniform antiferromagnetism and frustration.}
+All couplings satisfy $J_{rs} < 0$: the coupling graph $K_{78}$ is fully
+connected and all $\binom{78}{3} = 76{,}076$ triangles are frustrated
+(product of three negative couplings is negative)~\cite{lucas2014ising}.
+The cardinality term $-\lambda/2\!=\!-0.75$ dominates every coupling;
+the redundancy contribution $-\beta R_{rs}/4 \leq -0.031$ provides a
+structural perturbation that differentiates correlated RAM pairs.
+
+\textbf{Field-dominated regime.}
+The mean ratio $|\bar{h}|/|\bar{J}| \approx 45$ places the system firmly
+in the field-dominated regime: the cardinality bias $\lambda(2k\!-\!n)/2\!=\!34.5$
+drives global selection pressure, while the utility term
+$\alpha U_{c,r}/2 \in [0, 1.5]$ provides per-class discriminative gradient.
+This smooth landscape explains why SA and SQA converge to comparable
+accuracy despite different energy trajectories (Section~\ref{sec:solver}).
+
+\textbf{D-Wave compatibility.}
+With $n\!=\!78$, the instance requires $\approx\!234$ physical qubits under
+Pegasus chain embedding and is directly embeddable on D-Wave Advantage
+($K_{177}$ maximum clique) without reformulation~\cite{johnson2011quantum}.
+The maximally frustrated $K_{78}$ topology represents a class of problems
+where quantum tunnelling may help escape local minima, providing a
+concrete, application-grounded motivation for future quantum annealing
+experiments.

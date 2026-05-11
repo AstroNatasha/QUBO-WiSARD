@@ -1,0 +1,81 @@
+% ============================================================
+% Section: Related Work
+% QUBO-WiSARD paper — CBCTQ 2026
+%
+% Coverage (7 topics, 4 paragraphs):
+%  P1  WiSARD/WNN + structural compression + sparsification
+%  P2  QUBO / Ising in machine learning
+%  P3  Quantum annealing for ML + OpenJij/D-Wave
+%       + explicit separation: QNN ≠ quantum-inspired optimisation
+%  P4  Gap statement and direct positioning
+% ============================================================
+
+\section{Related Work}
+
+\textbf{Weightless neural networks and structural compression.}
+WiSARD and related weightless neural networks have been studied since their
+introduction~\cite{aleksander1984wisard,aleksander1990neural}, with subsequent
+work addressing scalable software implementations~\cite{lima2019wisardpkg},
+neuromorphic deployment~\cite{susskind2021wispike}, and alternative RAM
+addressing strategies.
+In the broader deep-learning community, structural compression has been
+thoroughly investigated: Han~\textit{et al.}~\cite{han2015deep} showed that
+pruning individual connections reduces model size without accuracy loss;
+Li~\textit{et al.}~\cite{li2017pruning} extended this to filter-level
+structured pruning; and Frankle~\&~Carlin~\cite{frankle2019lottery}
+established that winning sparse subnetworks exist within randomly initialised
+networks.
+Translating analogous compression principles to WiSARD requires a formulation
+that respects the discrete, memory-based nature of RAMs and accounts for
+statistical dependencies across RAM activations — a setting for which
+magnitude-based or gradient-based pruning criteria do not directly apply, and
+for which, to our knowledge, no combinatorial formulation has been proposed.
+
+\textbf{QUBO and Ising models in machine learning.}
+The QUBO framework provides a general language for binary combinatorial
+optimisation and has been applied to diverse machine-learning
+tasks~\cite{glover2019tutorial,lucas2014ising}.
+Neven~\textit{et al.}~\cite{neven2008binary} cast binary classification as a
+QUBO instance solvable by quantum adiabatic computation, establishing a
+template for mapping supervised learning objectives to Ising ground-state
+problems.
+Benedetti~\textit{et al.}~\cite{benedetti2017quantum} and
+Adachi~\&~Henderson~\cite{adachi2015dnn} applied D-Wave hardware to assist in
+training probabilistic graphical models and deep networks, demonstrating that
+annealing-based solvers can handle QUBO instances arising from practical
+learning objectives.
+Our formulation shares the cardinality-constrained QUBO structure employed in
+ensemble-selection and feature-selection applications~\cite{glover2019tutorial},
+while introducing a term that explicitly penalises pairwise RAM redundancy —
+a quadratic interaction not present in prior WNN work.
+
+\textbf{Quantum annealing and quantum-inspired optimisation.}
+We draw a sharp distinction between two paradigms that are often grouped
+under the label of ``quantum machine learning.''
+\emph{Quantum neural networks} (QNNs) train parameterised quantum circuits on
+gate-model hardware, defining quantum analogues of gradient-based
+learning~\cite{biamonte2017qml,cerezo2021vqa}; they are orthogonal to the
+present work.
+\emph{Quantum-inspired optimisation}, by contrast, formulates a classical
+objective in the QUBO/Ising language and solves it with annealing-based
+methods.
+Kadowaki and Nishimori~\cite{kadowaki1998quantum} introduced quantum annealing
+theoretically; D-Wave systems implement it physically~\cite{johnson2011quantum};
+simulated quantum annealing (SQA)~\cite{martonak2002sqa} and the OpenJij
+framework~\cite{openjij2022} serve as accessible classical proxies sharing the
+same Ising interface.
+This is precisely the paradigm adopted by QUBO-WiSARD: the optimisation
+objective is formulated in QUBO/Ising form, validated with classical SA and
+SQA, and is directly embeddable on D-Wave Advantage hardware without any
+reformulation — a property we establish explicitly in Section~\ref{sec:ising}.
+
+\textbf{Positioning.}
+To the best of our knowledge, no prior work has (i)~formulated the problem of
+selecting a discriminative, non-redundant subset of RAMs in WiSARD as a
+QUBO/Ising optimisation problem, (ii)~derived the resulting Ising Hamiltonian
+and characterised its coupling structure, frustration, and annealing
+compatibility, or (iii)~validated such a formulation across multiple classical
+and quantum-inspired annealing backends.
+QUBO-WiSARD occupies the intersection of weightless neural network compression
+and Ising-class combinatorial optimisation, and is positioned as an
+application-layer use case for near-term quantum annealing hardware.
