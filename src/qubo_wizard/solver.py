@@ -12,9 +12,15 @@ Adding a new solver:
 
 Available solvers
 -----------------
-SimulatedAnnealingSolver   — dwave-neal (classical, available now)
-OpenJijSolver              — placeholder, not yet implemented
+SimulatedAnnealingSolver   — dwave-neal classical SA (default backend)
+OpenJijSASolver            — OpenJij SASampler (SA via C++ backend)
+OpenJijSQASolver           — OpenJij SQASampler (Simulated Quantum Annealing;
+                             path-integral MC of the transverse-field Ising model
+                             via Suzuki-Trotter expansion)
 QiskitSamplerSolver        — placeholder, not yet implemented
+
+All three annealing solvers share the same solve() interface and return a
+SolverResult with identical fields, making them drop-in replacements.
 """
 
 from __future__ import annotations
@@ -29,6 +35,8 @@ __all__ = [
     "SolverResult",
     "QUBOSolver",
     "SimulatedAnnealingSolver",
+    "OpenJijSASolver",
+    "OpenJijSQASolver",
 ]
 
 
@@ -167,18 +175,156 @@ class SimulatedAnnealingSolver(QUBOSolver):
 
 
 # ------------------------------------------------------------------
-# Future solvers — stubs only
+# OpenJij SA  (classical simulated annealing, C++ backend)
 # ------------------------------------------------------------------
 
-class OpenJijSolver(QUBOSolver):
-    """OpenJij simulated / quantum annealing solver — not yet implemented."""
+class OpenJijSASolver(QUBOSolver):
+    """
+    Classical simulated annealing via OpenJij (oj.SASampler).
+
+    Implements the same Metropolis-Hastings SA algorithm as dwave-neal but
+    uses OpenJij's C++ backend, which is typically faster per sweep.
+    The two solvers should converge to comparable energy levels given the
+    same (num_reads, num_sweeps) budget, making their comparison a
+    reproducibility/robustness check rather than a performance race.
+
+    Parameters
+    ----------
+    num_reads : int
+        Number of independent annealing runs. Best solution is returned.
+    num_sweeps : int
+        Number of sweep steps per run.
+    seed : int
+        Base random seed for reproducibility.
+    """
+
+    def __init__(
+        self,
+        num_reads: int = 500,
+        num_sweeps: int = 2000,
+        seed: int = 42,
+    ) -> None:
+        self.num_reads  = num_reads
+        self.num_sweeps = num_sweeps
+        self.seed       = seed
+        self._sampler   = None
+
+    def _get_sampler(self):
+        if self._sampler is None:
+            import openjij as oj
+            self._sampler = oj.SASampler()
+        return self._sampler
 
     def solve(self, Q: dict, num_vars: int, **kwargs) -> SolverResult:
-        raise NotImplementedError(
-            "OpenJijSolver is not yet implemented. "
-            "Use SimulatedAnnealingSolver for now."
+        num_reads  = kwargs.get("num_reads",  self.num_reads)
+        num_sweeps = kwargs.get("num_sweeps", self.num_sweeps)
+        seed       = kwargs.get("seed",       self.seed)
+
+        sampler = self._get_sampler()
+
+        t0 = time.perf_counter()
+        sampleset = sampler.sample_qubo(
+            Q,
+            num_reads=num_reads,
+            num_sweeps=num_sweeps,
+            seed=seed,
+        )
+        elapsed = time.perf_counter() - t0
+
+        sample = sampleset.first.sample
+        weights = np.array(
+            [sample.get(r, 0) for r in range(num_vars)],
+            dtype=np.uint8,
+        )
+        return SolverResult(
+            weights=weights,
+            energy=float(sampleset.first.energy),
+            time_s=elapsed,
         )
 
+
+# ------------------------------------------------------------------
+# OpenJij SQA  (Simulated Quantum Annealing)
+# ------------------------------------------------------------------
+
+class OpenJijSQASolver(QUBOSolver):
+    """
+    Simulated Quantum Annealing via OpenJij (oj.SQASampler).
+
+    Uses path-integral Monte Carlo to simulate the transverse-field Ising
+    model (Suzuki-Trotter expansion). A decreasing transverse field Γ(t)
+    acts as a quantum tunneling mechanism, allowing the sampler to escape
+    local minima that trap classical SA.
+
+    Relevant to CBCTQ: this solver simulates the quantum annealing process
+    described by the Hamiltonian H = -Γ Σ_i σ^x_i + H_Ising, where H_Ising
+    encodes our QUBO objective. The Trotter dimension replaces the quantum
+    spin chain with a classical system in one extra dimension.
+
+    Parameters
+    ----------
+    num_reads : int
+        Number of independent SQA runs. Best solution is returned.
+    num_sweeps : int
+        Number of Monte Carlo sweeps per run.
+    trotter : int or None
+        Number of Trotter slices for the path-integral expansion.
+        None uses OpenJij's internal default (typically 4).
+        Larger values give a more accurate quantum simulation but are slower.
+    seed : int
+        Base random seed for reproducibility.
+    """
+
+    def __init__(
+        self,
+        num_reads: int = 500,
+        num_sweeps: int = 2000,
+        trotter: int | None = None,
+        seed: int = 42,
+    ) -> None:
+        self.num_reads  = num_reads
+        self.num_sweeps = num_sweeps
+        self.trotter    = trotter
+        self.seed       = seed
+        self._sampler   = None
+
+    def _get_sampler(self):
+        if self._sampler is None:
+            import openjij as oj
+            self._sampler = oj.SQASampler()
+        return self._sampler
+
+    def solve(self, Q: dict, num_vars: int, **kwargs) -> SolverResult:
+        num_reads  = kwargs.get("num_reads",  self.num_reads)
+        num_sweeps = kwargs.get("num_sweeps", self.num_sweeps)
+        trotter    = kwargs.get("trotter",    self.trotter)
+        seed       = kwargs.get("seed",       self.seed)
+
+        sampler = self._get_sampler()
+
+        sqa_kwargs: dict = dict(num_reads=num_reads, num_sweeps=num_sweeps, seed=seed)
+        if trotter is not None:
+            sqa_kwargs["trotter"] = trotter
+
+        t0 = time.perf_counter()
+        sampleset = sampler.sample_qubo(Q, **sqa_kwargs)
+        elapsed = time.perf_counter() - t0
+
+        sample = sampleset.first.sample
+        weights = np.array(
+            [sample.get(r, 0) for r in range(num_vars)],
+            dtype=np.uint8,
+        )
+        return SolverResult(
+            weights=weights,
+            energy=float(sampleset.first.energy),
+            time_s=elapsed,
+        )
+
+
+# ------------------------------------------------------------------
+# Future solvers — stub
+# ------------------------------------------------------------------
 
 class QiskitSamplerSolver(QUBOSolver):
     """Qiskit-based QUBO sampler — not yet implemented."""
@@ -186,5 +332,5 @@ class QiskitSamplerSolver(QUBOSolver):
     def solve(self, Q: dict, num_vars: int, **kwargs) -> SolverResult:
         raise NotImplementedError(
             "QiskitSamplerSolver is not yet implemented. "
-            "Use SimulatedAnnealingSolver for now."
+            "Use SimulatedAnnealingSolver or OpenJijSQASolver."
         )
