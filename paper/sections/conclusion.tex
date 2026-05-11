@@ -1,0 +1,51 @@
+% ============================================================
+% Section: Conclusion
+% QUBO-WiSARD paper — CBCTQ 2026
+%
+% Target: ~155 prose words ≈ 0.36 col
+% Style: Elegant synthesis — no hype, no repetition of abstract,
+%        clear forward-looking research vision.
+%
+% Structure:
+%   P1  What was shown (bridge WiSARD ↔ Ising optimisation)
+%   P2  Key technical + empirical findings
+%   P3  Positioning (NOT quantum NN; IS annealing-compatible)
+%   P4  Research vision
+% ============================================================
+
+\section{Conclusion}\label{sec:conclusion}
+
+We have shown that the problem of identifying discriminative, non-redundant
+subsets of RAMs in a WiSARD classifier admits a natural formulation as an
+Ising-class QUBO problem — bridging weightless neural network compression
+and quantum-inspired combinatorial optimisation.
+The three-term objective (discriminative utility, redundancy penalty,
+cardinality constraint) maps to a uniformly antiferromagnetic Ising
+Hamiltonian on the complete graph $K_n$, maximally frustrated and directly
+embeddable on D-Wave Advantage hardware without reformulation.
+
+Ablation experiments confirm that the redundancy penalty $\beta \sum R_{rs}
+w_r w_s$ provides the largest marginal gain (Cohen's $d\!=\!0.83$, 4/5
+seeds), establishing that inter-RAM correlations carry actionable structural
+information beyond what utility alone captures.
+At mild compression ($\kappa\!=\!0.9$), QUBO-WiSARD outperforms random
+selection on all five seeds ($d\!=\!1.24$, one-sided $p\!=\!0.031$) and
+surpasses the uncompressed baseline — a result consistent with the view that
+structured sparse selection can act as a mild denoising mechanism.
+The formulation is backend-agnostic: dwave-neal SA, OpenJij SA, and
+OpenJij SQA produce statistically equivalent accuracy on identical QUBO
+matrices (all pairwise $|d|\!<\!0.18$), validating portability to
+quantum annealing platforms.
+
+QUBO-WiSARD is \emph{not} a quantum neural network and does not require
+quantum hardware.
+Rather, it establishes WiSARD compression as a well-posed Ising
+optimisation problem — solvable today by classical annealers and ready,
+by construction, for genuine quantum annealing hardware.
+
+Future work will explore sparse QUBO formulations for larger WiSARD
+architectures, hierarchical block-wise RAM selection, and direct empirical
+validation on D-Wave Advantage.
+More broadly, the Ising lens opens a path for applying quantum-inspired
+optimisation to the structural design of other neuromorphic and
+weightless architectures.

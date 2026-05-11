@@ -1,0 +1,91 @@
+% ============================================================
+% Section: Experimental Setup
+% QUBO-WiSARD paper — CBCTQ 2026
+%
+% Target: ~220 prose words + 1 config table ≈ 0.65 columns
+%
+% Topics covered (bold inline labels, no subsection headers):
+%   Dataset + preprocessing
+%   WiSARD + QUBO configuration (→ Table config)
+%   Baselines and ablation methods
+%   Solver comparison (dwave-neal / OpenJij SA / SQA)
+%   Evaluation metrics
+%   Statistical analysis: n=5 limitation, Wilcoxon, sign test
+%   Implementation environment
+% ============================================================
+
+\section{Experimental Setup}\label{sec:experiments}
+
+\textbf{Dataset.}
+All experiments use EMNIST~Digits~\cite{cohen2017emnist}
+($28{\times}28$ greyscale images, 10 classes).
+We sample 20\,000 training images, 4\,000 validation images (for $U$ and~$R$
+computation), and 5\,000 test images.
+Each image is binarised at pixel threshold~$0.15$,
+producing $\hat{x} \in \{0,1\}^{784}$.
+
+\textbf{Configuration.}
+Table~\ref{tab:config} lists all fixed hyperparameters.
+Five independent random seeds control the WiSARD tuple assignment;
+the compression ratio is swept over
+$\kappa \in \{0.6,\, 0.8,\, 0.9\}$,
+corresponding to $k \in \{46,\, 62,\, 70\}$ active RAMs.
+
+\begin{table}[hbt]
+\centering
+\caption{\footnotesize
+  Fixed hyperparameters for all QUBO-WiSARD experiments.}
+\label{tab:config}
+\begin{tabular}{ll}
+\toprule
+Parameter           & Value \\
+\midrule
+Input size $N$      & $784$ \\
+Address size $a$    & $10$ \\
+RAMs per class $n$  & $78$ \\
+$\alpha,\;\beta,\;\lambda$  & $3.0,\;0.2,\;1.5$ \\
+Solver reads / sweeps  & $500\;/\;2\,000$ \\
+$\kappa$ values     & $\{0.6,\;0.8,\;0.9\}$ \\
+Seeds               & $\{1,2,3,4,5\}$ \\
+Train / Val / Test  & $20\text{k}\;/\;4\text{k}\;/\;5\text{k}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Baselines.}
+\emph{WiSARD Baseline}: all $n$ RAMs active.
+\emph{Random}: $k$ RAMs sampled uniformly at random per class, seeded per trial.
+The ablation (Section~\ref{sec:results}) compares five variants at $\kappa=0.8$:
+Baseline, Random, Utility~Only ($\beta{=}0$, greedy top-$k$),
+Utility+Cardinality ($\beta{=}0$, solved), and Full~QUBO\@.
+
+\textbf{Solver comparison.}
+To validate backend portability, the same QUBO matrices are solved with
+three annealing backends —
+dwave-neal SA~\cite{neal2019},
+OpenJij SA, and OpenJij SQA~\cite{openjij2022} —
+at identical hyperparameters.
+
+\textbf{Metrics.}
+Primary metric: classification accuracy on the held-out test set.
+Secondary metrics: RAM reduction (\%),
+mean QUBO solver energy per class (lower is better),
+and total solve time for all $C$ classes.
+
+\textbf{Statistical analysis.}
+With $n_{\rm seeds}=5$, the exact paired Wilcoxon signed-rank test has a
+structural minimum two-sided $p$-value of $2/32 = 0.0625$:
+conventional significance ($\alpha{=}0.05$, two-sided) is unattainable by
+construction, independently of the data.
+We therefore report exact Wilcoxon $p$-values as diagnostic indicators
+alongside the sign test~\cite{zar2010biostatistical}
+(one-sided minimum $p = 1/32 \approx 0.031$, reached when all five seeds agree)
+and Cohen's~$d$ for paired differences as the primary measure of effect magnitude.
+Claims are stated in terms of \emph{directional consistency} ($x/5$ wins)
+and \emph{effect size}, not statistical significance.
+
+\textbf{Implementation.}
+All code is written in Python~3.9 with NumPy, PyTorch~(data loading),
+dwave-neal~0.5, and OpenJij~0.11.
+Experiments were run on a standard CPU workstation (no GPU or QPU)\@;
+code will be made publicly available upon acceptance.

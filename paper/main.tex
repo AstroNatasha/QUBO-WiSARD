@@ -1,0 +1,146 @@
+%% ============================================================
+%% QUBO-WiSARD: Structural RAM Selection via QUBO/Ising Formulation
+%% and Annealing-Based Optimization
+%%
+%% CBCTQ 2026 — Brazilian Congress on Quantum Science and Technologies
+%% September 21–25, 2026 | Niterói–RJ, Brazil
+%%
+%% Compiled with: pdflatex → bibtex → pdflatex → pdflatex
+%% Overleaf: upload all files at paper/ root; set main document to main.tex
+%% ============================================================
+
+\documentclass[english]{cbctq}
+
+%% ── Language ─────────────────────────────────────────────────
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+%% ── Mathematics ──────────────────────────────────────────────
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{physics}   % \ket, \bra, \norm, etc. (from cbctq template)
+\usepackage{braket}    % \braket (from cbctq template)
+
+%% ── Graphics ─────────────────────────────────────────────────
+\usepackage{graphicx}
+\graphicspath{{./figures/}}   % All figures resolved relative to main.tex
+
+%% ── Tables ───────────────────────────────────────────────────
+\usepackage{booktabs}   % \toprule, \midrule, \bottomrule
+\usepackage{multirow}   % \multirow in tables
+
+%% ── Lists ────────────────────────────────────────────────────
+\usepackage{enumitem}   % \begin{enumerate}[noitemsep, ...]
+
+%% ── Bibliography ─────────────────────────────────────────────
+\usepackage{cite}       % compressed citations [1,2,3]
+
+%% ── Theorem environments (from cbctq template) ───────────────
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+
+%% ── English section labels (override Portuguese defaults) ─────
+\makeatletter
+\renewcommand{\@WORDappendix}{Appendix}
+\renewcommand{\@WORDreferences}{References}
+\renewcommand{\@WORDproof}{Proof}
+\makeatother
+
+
+%% ============================================================
+\begin{document}
+
+%% ── Title and Authors ────────────────────────────────────────
+\title{QUBO-WiSARD: Structural RAM Selection in WiSARD Networks
+       via QUBO/Ising Formulation and Annealing-Based Optimization}
+
+\author{
+%%  Fill in author names and affiliations below.
+%%  Format: Author One, Author Two, \ldots
+%%  Use \thanks{} for affiliation and e-mail.
+Author One, Author Two, and Author Three%
+\thanks{
+Author One, Department, University, City, Country,
+e-mail: \texttt{author1@email.edu}.
+Author Two, Department, University, City, Country,
+e-mail: \texttt{author2@email.edu}.
+This work was partially supported by [Funding Agency, Grant No.\ XXXX].
+}
+}
+
+\maketitle
+
+\markboth{%
+Congresso Brasileiro de Ci\^{e}ncias e Tecnologias Qu\^{a}nticas (CBCTQ 2026)
+-- September 21--25, 2026, Innovation District of Cantareira,
+Niter\'{o}i--RJ, Brazil}{}
+
+
+%% ── Abstract (≤ 100 words) ───────────────────────────────────
+\begin{abstract}
+We propose QUBO-WiSARD, a formulation that casts structural RAM selection
+in WiSARD weightless neural networks as an Ising-class QUBO optimisation.
+The three-term objective --- discriminative utility, redundancy penalty,
+and cardinality constraint --- maps to a uniformly antiferromagnetic Ising
+Hamiltonian on the complete graph~$K_n$, directly embeddable on
+D-Wave Advantage hardware.
+Experiments on EMNIST~Digits confirm that the redundancy term drives
+the largest marginal accuracy gain (Cohen's~$d\!=\!0.83$),
+and at $\kappa\!=\!0.9$ QUBO-WiSARD surpasses the uncompressed baseline
+with 11.5\% RAM reduction.
+Three annealing backends produce statistically equivalent accuracy,
+demonstrating backend-agnostic portability to quantum annealing platforms.
+\end{abstract}
+
+\begin{keywords}
+Weightless neural networks,
+QUBO optimisation,
+Ising model,
+quantum annealing,
+RAM selection,
+annealing-based optimization.
+\end{keywords}
+
+
+%% ============================================================
+%% BODY — sections included from sections/
+%% Compilation order: introduction → related_work → methodology →
+%%   experimental_setup → [results block] →
+%%   ising_analysis → limitations → conclusion
+%% ============================================================
+
+\input{sections/introduction}
+
+\input{sections/related_work}
+
+\input{sections/methodology}
+
+\input{sections/experimental_setup}
+
+%% ── Results block (one \section + four \subsections) ─────────
+\input{sections/results_main}        % \section{Results} + subsection A
+\input{sections/results_ablation}    % \subsection{Ablation Study}
+\input{sections/results_solver}      % \subsection{Solver Comparison}
+\input{sections/results_statistical} % \subsection{Statistical Summary}
+
+\input{sections/ising_analysis}
+
+\input{sections/limitations}
+
+\input{sections/conclusion}
+
+
+%% ── Acknowledgments ──────────────────────────────────────────
+\section*{Acknowledgments}
+The authors thank [Collaborator/Lab/HPC facility] for [resource/support].
+%%  Funding acknowledgment example:
+%%  This work was supported by [Agency] under Grant [No.].
+
+
+%% ── References ───────────────────────────────────────────────
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+
+\end{document}

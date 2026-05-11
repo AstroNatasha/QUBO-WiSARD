@@ -1,0 +1,106 @@
+% ============================================================
+% Section: Introduction
+% QUBO-WiSARD paper — CBCTQ 2026
+% ============================================================
+
+\section{Introduction}
+
+Weightless neural networks (WNNs) represent a class of learning systems that
+store classifier state in binary random-access memories (RAMs) rather than
+real-valued weight matrices~\cite{aleksander1984wisard,aleksander1990neural}.
+WiSARD (Wilkes, Aleksander, and Mamdani's Systematic Design) is the canonical
+WNN architecture: during training, input patterns are binarised and partitioned
+into fixed random tuples of bits, each of which addresses a dedicated RAM cell.
+Inference consists of address lookups followed by integer accumulation — no
+floating-point arithmetic, no back-propagation, and constant inference time
+regardless of model scale~\cite{aleksander1990neural,lima2019wisardpkg}.
+These properties make WiSARD attractive for edge deployment, hardware
+acceleration, and neuromorphic applications~\cite{susskind2021wispike}.
+
+Despite their efficiency, WiSARD classifiers exhibit
+\emph{structural redundancy}: a significant fraction of RAMs respond similarly
+across samples and classes, contributing correlated, overlapping information to
+the final classification decision.
+This redundancy arises because the random bit-tuple assignment cannot guarantee
+that every RAM captures a statistically independent view of the input.
+As a result, reducing the number of active RAMs during inference — a
+straightforward compression strategy — risks little accuracy loss if the
+selected subset is chosen discriminatively rather than at random.
+Identifying such subsets, however, requires jointly optimising three competing
+objectives: maximising class-discriminative utility, minimising inter-RAM
+redundancy, and meeting a target compression budget.
+To the best of our knowledge, no principled combinatorial framework has been
+proposed for this problem in the WNN literature.
+
+The Quadratic Unconstrained Binary Optimization (QUBO) framework provides a
+natural and expressive language for exactly this class of problems.
+A QUBO instance minimises $E(w) = w^\top Q\, w$ over a binary vector
+$w \in \{0,1\}^n$, and maps directly to the Ising Hamiltonian
+$H(s) = -\sum_i h_i s_i - \sum_{i<j} J_{ij} s_i s_j$
+via the linear substitution $x_i = (1+s_i)/2$,
+$s_i \in \{-1, +1\}$~\cite{lucas2014ising,glover2019tutorial}.
+This Ising formulation is the native language of quantum annealing hardware
+such as D-Wave systems~\cite{johnson2011quantum}, which find low-energy spin
+configurations by physically implementing the time-dependent Hamiltonian
+$H(t) = -\Gamma(t)\sum_i \sigma_i^x + H_{\rm Ising}$,
+where the transverse field $\Gamma(t)$ decreases from $\Gamma_{\max}$ to zero
+during the annealing schedule.
+Classically, the same problem can be addressed by simulated annealing
+(SA)~\cite{kirkpatrick1983sa} or by simulated quantum annealing
+(SQA)~\cite{martonak2002sqa}, which emulates the transverse-field dynamics via
+path-integral Monte Carlo.
+
+In this work we propose \textbf{QUBO-WiSARD}, a formulation that encodes the
+RAM selection problem as an Ising-class QUBO instance.
+Our objective function contains three terms:
+(i)~a \emph{discriminative utility} term that rewards RAMs
+with high margin between the target class and all others;
+(ii)~a \emph{redundancy penalty} that discourages co-selection of RAMs
+whose activations are highly correlated;
+and (iii)~a \emph{cardinality constraint} enforcing a target sparsity
+ratio~$\kappa$.
+The derived Ising Hamiltonian is uniformly antiferromagnetic ($J_{rs} < 0$
+for all pairs) and maximally frustrated on the complete graph~$K_n$,
+a structure directly embeddable on D-Wave Advantage hardware
+(Pegasus P16 supports cliques of up to~177 logical qubits;
+our instances have $n = 78$~variables).
+
+We stress that QUBO-WiSARD is \emph{not} a quantum neural network and does not
+claim quantum advantage.
+Rather, it formulates a classical architectural optimisation problem in the
+QUBO/Ising language, making it solvable by any annealing-based optimizer —
+from classical SA to quantum-inspired SQA and, prospectively, genuine quantum
+annealers — and therefore directly relevant to the scope of CBCTQ\@.
+
+\smallskip
+\noindent The contributions of this paper are as follows.
+
+\begin{enumerate}[noitemsep, topsep=2pt, leftmargin=1.4em]
+
+  \item \textbf{QUBO formulation and Ising analysis.}
+    We derive a three-term QUBO objective for structural RAM selection in
+    WiSARD and provide an exact closed-form mapping to the Ising Hamiltonian,
+    including analysis of the coupling structure, frustration, and
+    D-Wave compatibility.
+
+  \item \textbf{Ablation of objective components.}
+    We isolate the contribution of each term through a five-method ablation
+    study (Baseline, Random, Utility-only, Utility+Cardinality, Full QUBO),
+    showing that the redundancy penalty~$\beta \sum R_{rs} w_r w_s$ provides
+    the largest marginal gain over the next best variant
+    (Cohen's~$d = 0.83$, $4/5$~seeds at $\kappa = 0.8$).
+
+  \item \textbf{Main compression results.}
+    At $\kappa = 0.9$ (11.5\% RAM reduction), QUBO-WiSARD outperforms
+    uninformed random selection on all~5 independent seeds
+    (mean~$\Delta = +0.015$, $d = 1.24$, one-sided sign test $p = 0.031$),
+    and exceeds the full-RAM WiSARD baseline by $+0.007$ on average.
+
+  \item \textbf{Backend-agnostic validation.}
+    Experiments with dwave-neal SA, OpenJij SA, and OpenJij SQA
+    on identical QUBO matrices confirm that the formulation produces
+    statistically equivalent accuracy across all three solvers
+    (pairwise $|d| < 0.18$), demonstrating portability to quantum
+    annealing hardware.
+
+\end{enumerate}

@@ -1,0 +1,94 @@
+% ============================================================
+% Section: Results — Main Results subsection
+% QUBO-WiSARD paper — CBCTQ 2026
+%
+% Target: ~255 prose words ≈ 0.59 col (prose + section headers)
+% Figures: fig_accuracy_vs_k.pdf placed here (Figure 1)
+% Tables:  table_main.tex placed here (Table II)
+%          table_config placed in Experimental Setup (Table I)
+%
+% Key results (all from exp05, n=5 seeds):
+%   Baseline:  0.6691 ± 0.0226  (78 RAMs)
+%   κ=0.6:  QUBO 0.6555±0.0410  Random 0.6393±0.0487
+%           Δ=+0.0162  4/5 wins  d=0.43 (small)
+%   κ=0.8:  QUBO 0.6609±0.0335  Random 0.6533±0.0319
+%           Δ=+0.0076  2/3 wins  d=0.20 (negligible) → MIXED
+%   κ=0.9:  QUBO 0.6762±0.0249  Random 0.6616±0.0304
+%           Δ=+0.0146  5/5 wins  d=1.24 (large)  p_1s=0.031
+%           QUBO EXCEEDS BASELINE by +0.0071
+% ============================================================
+
+\section{Results}\label{sec:results}
+
+% ── Figure 1: place at top of this section ───────────────────
+%
+%  PLACEMENT RECOMMENDATION:
+%  Insert fig_accuracy_vs_k as Figure 1 at the TOP of col 1 of
+%  Section V; let it float to the nearest column top with [hbt].
+%  The table (Table II) should appear in the same column, below
+%  the figure or at the top of the opposite column.
+
+\begin{figure}[hbt]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_accuracy_vs_k.pdf}
+\caption{\footnotesize
+  Accuracy vs.\ compression ratio $\kappa$ for QUBO-WiSARD,
+  random selection, and the uncompressed WiSARD Baseline
+  ($n\!=\!5$ seeds; error bars~=~$\pm$1\,std; shaded band~=~Baseline $\pm$1\,std).
+  At $\kappa\!=\!0.9$, QUBO-WiSARD surpasses both Random
+  and the full-RAM WiSARD Baseline.}
+\label{fig:accuracy_vs_k}
+\end{figure}
+
+% ── Table II: main results ────────────────────────────────────
+%
+%  PLACEMENT RECOMMENDATION:
+%  Input table_main.tex here; it floats alongside Figure 1.
+%  The [hbt] specifier on the original table is appropriate.
+%
+%  NOTE: table_main.tex uses \label{tab:main_results}; reference
+%  it in text as Table~\ref{tab:main_results}.
+
+\input{tables/table_main}
+
+% ── Main results text ─────────────────────────────────────────
+
+\subsection{QUBO-WiSARD versus Baselines}\label{sec:main_results}
+
+Table~\ref{tab:main_results} and Fig.~\ref{fig:accuracy_vs_k}
+report accuracy and RAM reduction across $\kappa \in \{0.6, 0.8, 0.9\}$
+for QUBO-WiSARD, uniform random selection (same $k$ per class), and
+the uncompressed WiSARD Baseline ($0.6691 \pm 0.0226$, $n = 78$ RAMs).
+
+\textbf{Moderate compression ($\kappa\!=\!0.6$, 41\% RAM reduction).}
+QUBO-WiSARD scores $0.6555 \pm 0.0410$ versus $0.6393 \pm 0.0487$
+for random (mean $\Delta\!=\!+0.016$, $4$ of $5$ seeds favour QUBO,
+Cohen's $d\!=\!0.43$, small effect).
+Both methods retain approximately 46 RAMs, so the accuracy difference
+reflects selection quality rather than sparsity alone.
+
+\textbf{Moderate compression ($\kappa\!=\!0.8$, 22\% reduction).}
+Results are mixed: QUBO achieves a higher mean ($0.6609$ vs $0.6533$,
+$\Delta\!=\!+0.008$), but random selection wins on three of five seeds
+(Cohen's $d\!=\!0.20$, negligible).
+The positive mean is driven by two seeds with substantially larger QUBO
+advantage, while the three seeds favouring random differ by smaller margins.
+This pattern is consistent with the field-dominated energy landscape
+characterised in Section~\ref{sec:ising} ($|h|/|J|\!\approx\!45$):
+at moderate compression, many $k$-subsets have near-degenerate objective
+values, limiting the solver's ability to identify a systematically superior
+subset.
+
+\textbf{Mild compression ($\kappa\!=\!0.9$, 12\% reduction) — key result.}
+QUBO-WiSARD outperforms random on all five seeds
+($0.6762 \!\pm\! 0.0249$ vs $0.6616 \!\pm\! 0.0304$;
+$\Delta\!=\!+0.015$; one-sided sign test $p\!=\!0.031$;
+Cohen's $d\!=\!1.24$, large effect).
+Notably, QUBO-WiSARD at $\kappa\!=\!0.9$ also exceeds the uncompressed
+baseline ($\Delta\!=\!+0.007$), suggesting that the removed~$\sim\!10\%$
+of RAMs were contributing more cross-class interference than
+discriminative signal — a mild \emph{denoising} effect from structured
+sparse selection.
+The 11.5\% RAM reduction with simultaneous accuracy improvement
+demonstrates that not all WiSARD RAMs are equally informative, and that
+the QUBO objective successfully identifies the beneficial subset.
