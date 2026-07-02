@@ -1,0 +1,78 @@
+% ============================================================
+% Poster main table — QUBO-WiSARD vs baselines
+% κ = 0.9 and κ = 0.8, highlighting the compression–stability trade-off
+%
+% Requires: \usepackage{booktabs, amsmath, xcolor}
+% Layout: horizontal — κ values as paired column groups
+%
+% Scientific reading order intended for the poster viewer:
+%   1. Scan the two κ groups left-to-right (mild vs moderate compression)
+%   2. In each group, compare QUBO (top) vs Random (bottom)
+%   3. Note ★ at κ=0.9 → QUBO exceeds the uncompressed baseline
+%   4. Note wider σ at κ=0.8 → higher compression = less stability
+% ============================================================
+
+\begin{table}[t]
+\centering
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.25}
+%
+\caption{%
+  QUBO-WiSARD versus WiSARD baseline and random RAM selection on
+  EMNIST Digits ($n = 5$ independent seeds, $R = 78$ RAMs,
+  address size $a = 10$).
+  Accuracy reported as mean $\pm$ std.
+  \textbf{Bold}: highest mean accuracy per compression regime.
+  $\star$: QUBO-WiSARD \emph{exceeds} the uncompressed WiSARD baseline.
+  $\sigma$: std across seeds (higher $\sigma$ indicates lower result stability).%
+}
+\label{tab:main_poster}
+%
+\begin{tabular}{l @{\hskip 10pt}
+                S[table-format=1.4] @{${}\pm{}$} S[table-format=1.4]
+                c
+                @{\hskip 10pt}
+                S[table-format=1.4] @{${}\pm{}$} S[table-format=1.4]
+                c}
+\toprule
+%
+% ── Column headers ─────────────────────────────────────────
+& \multicolumn{3}{c}{%
+    \textbf{Mild compression}\\[-1pt]
+    $\kappa = 0.9$ \enspace (${\approx}12\%$ RAMs removed)%
+  }
+& \multicolumn{3}{c}{%
+    \textbf{Moderate compression}\\[-1pt]
+    $\kappa = 0.8$ \enspace (${\approx}22\%$ RAMs removed)%
+  } \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+%
+Method
+  & \multicolumn{2}{c}{Accuracy (mean $\pm$ $\sigma$)} & $\Delta$\,base
+  & \multicolumn{2}{c}{Accuracy (mean $\pm$ $\sigma$)} & $\Delta$\,base \\
+%
+\midrule
+%
+% ── Baseline (κ-independent) ───────────────────────────────
+WiSARD Baseline
+  & 0.6691 & 0.0226 & {---}
+  & 0.6691 & 0.0226 & {---} \\
+%
+\midrule
+%
+% ── QUBO-WiSARD ────────────────────────────────────────────
+QUBO-WiSARD
+  & \bfseries 0.6762 & \bfseries 0.0249 & {$+0.007^{\star}$}
+  & \bfseries 0.6609 & \bfseries 0.0335 & {$-0.008$}         \\
+%
+% ── Random ─────────────────────────────────────────────────
+Random
+  & 0.6616 & 0.0304 & {$-0.008$}
+  & 0.6533 & 0.0319 & {$-0.016$}                             \\
+%
+\bottomrule
+\multicolumn{7}{l}{%
+  \footnotesize $\star$ Exceeds uncompressed WiSARD Baseline
+  ($0.6691\pm 0.023$) using only $69$ of $78$ RAMs.}
+\end{tabular}
+\end{table}

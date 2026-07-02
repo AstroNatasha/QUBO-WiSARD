@@ -1,0 +1,42 @@
+{
+  "emnist_address10": {
+    "dataset": "emnist_digits",
+    "address_size": 10,
+    "n_rams_per_class": 78,
+    "qubo_total_variables": 780,
+    "qubo_couplers_per_class": 3003,
+    "addresses_per_ram": 1024,
+    "dense_memory_bytes": 1597440,
+    "wall_time_min": 7.603
+  },
+  "emnist_address28": {
+    "dataset": "emnist_digits",
+    "address_size": 28,
+    "n_rams_per_class": 28,
+    "qubo_total_variables": 280,
+    "qubo_couplers_per_class": 378,
+    "addresses_per_ram": 268435456,
+    "dense_memory_bytes": 150323855360,
+    "wall_time_min": 1.573
+  },
+  "mnist_address10": {
+    "dataset": "mnist",
+    "address_size": 10,
+    "n_rams_per_class": 78,
+    "qubo_total_variables": 780,
+    "qubo_couplers_per_class": 3003,
+    "addresses_per_ram": 1024,
+    "dense_memory_bytes": 1597440,
+    "wall_time_min": 1.607
+  },
+  "mnist_address28": {
+    "dataset": "mnist",
+    "address_size": 28,
+    "n_rams_per_class": 28,
+    "qubo_total_variables": 280,
+    "qubo_couplers_per_class": 378,
+    "addresses_per_ram": 268435456,
+    "dense_memory_bytes": 150323855360,
+    "wall_time_min": 1.666
+  }
+}

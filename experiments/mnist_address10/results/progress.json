@@ -1,0 +1,20 @@
+{
+  "title": "mnist_address10",
+  "pid": 13383,
+  "status": "done",
+  "protocol": "mnist_address10",
+  "dataset": "mnist",
+  "address_size": 10,
+  "current_seed": 5,
+  "current_k": 0.9,
+  "stage": "finished",
+  "completed": 35,
+  "total": 35,
+  "percentage": 100.0,
+  "executed_this_run": 6,
+  "elapsed_s": 105.7,
+  "eta_s": 0.0,
+  "eta_human": "0s",
+  "started_at": "2026-06-30T14:56:10",
+  "updated_at": "2026-06-30T14:57:56"
+}

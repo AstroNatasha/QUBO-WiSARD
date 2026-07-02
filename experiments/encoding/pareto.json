@@ -1,0 +1,32 @@
+{
+  "axes": {
+    "maximize": "qubo_acc_k0.8",
+    "minimize": [
+      "qubo_vars_total",
+      "couplers_per_class",
+      "opt_time_per_seed_s"
+    ]
+  },
+  "recommendation_per_dataset": {
+    "emnist": {
+      "knee": {
+        "T": 1,
+        "response": "binary",
+        "acc": 0.9327,
+        "qubo_vars": 280,
+        "couplers": 378,
+        "opt_time": 19.34
+      }
+    },
+    "mnist": {
+      "knee": {
+        "T": 2,
+        "response": "binary",
+        "acc": 0.9128,
+        "qubo_vars": 560,
+        "couplers": 1540,
+        "opt_time": 56.67
+      }
+    }
+  }
+}

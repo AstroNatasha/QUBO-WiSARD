@@ -1,0 +1,32 @@
+{
+  "protocol": "emnist_address10",
+  "dataset": "emnist_digits",
+  "address_size": 10,
+  "input_size": 784,
+  "n_classes": 10,
+  "n_rams_per_class": 78,
+  "qubo_variables_per_class": 78,
+  "qubo_total_variables": 780,
+  "addresses_per_ram": 1024,
+  "dense_memory_bytes": 1597440,
+  "search_space_per_class_log2": 78,
+  "k_ratios": [
+    0.6,
+    0.8,
+    0.9
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "solver": {
+    "type": "simulated_annealing",
+    "num_reads": 500,
+    "num_sweeps": 2000
+  },
+  "wall_time_min": 7.603,
+  "generated_at": "2026-06-30T14:20:18"
+}

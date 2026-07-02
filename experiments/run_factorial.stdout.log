@@ -1,0 +1,175 @@
+
+================================================================================
+  PROGRESS MONITORING — factorial:emnist_address28,mnist_address10
+================================================================================
+  PID            : 344656
+  Progress JSON  : /home/natasha_fonseca/QUBO-WiZARD/experiments/comparison/progress.json
+  Progress log   : /home/natasha_fonseca/QUBO-WiZARD/experiments/comparison/run_factorial.log
+  Total experiments: 70
+  Monitor with   : watch -n2 cat /home/natasha_fonseca/QUBO-WiZARD/experiments/comparison/progress.json
+                   tail -f /home/natasha_fonseca/QUBO-WiZARD/experiments/comparison/run_factorial.log
+================================================================================
+
+================================================================================
+  PROTOCOL: emnist_address28
+================================================================================
+  dataset   : emnist_digits
+  addr_size : 28
+  seeds     : [1, 2, 3, 4, 5]
+  k_ratios  : [0.6, 0.8, 0.9]
+  solver    : SA num_reads=500 num_sweeps=2000
+
+Loading dataset...
+  Loading train:   0%|          | 0/20000 [00:00<?, ?it/s]  Loading train:   3%|▎         | 510/20000 [00:00<00:03, 5092.87it/s]  Loading train:   6%|▌         | 1129/20000 [00:00<00:03, 5737.30it/s]  Loading train:   9%|▉         | 1750/20000 [00:00<00:03, 5952.89it/s]  Loading train:  12%|█▏        | 2362/20000 [00:00<00:02, 6016.71it/s]  Loading train:  15%|█▍        | 2964/20000 [00:00<00:02, 5880.29it/s]  Loading train:  18%|█▊        | 3584/20000 [00:00<00:02, 5985.03it/s]  Loading train:  21%|██        | 4204/20000 [00:00<00:02, 6052.45it/s]  Loading train:  24%|██▍       | 4810/20000 [00:00<00:02, 6049.26it/s]  Loading train:  27%|██▋       | 5416/20000 [00:00<00:02, 6020.74it/s]  Loading train:  30%|███       | 6031/20000 [00:01<00:02, 6058.19it/s]  Loading train:  33%|███▎      | 6637/20000 [00:01<00:02, 5991.64it/s]  Loading train:  36%|███▋      | 7267/20000 [00:01<00:02, 6083.00it/s]  Loading train:  39%|███▉      | 7881/20000 [00:01<00:01, 6097.79it/s]  Loading train:  42%|████▏     | 8498/20000 [00:01<00:01, 6116.57it/s]  Loading train:  46%|████▌     | 9116/20000 [00:01<00:01, 6135.03it/s]  Loading train:  49%|████▊     | 9742/20000 [00:01<00:01, 6171.65it/s]  Loading train:  52%|█████▏    | 10360/20000 [00:01<00:01, 6168.23it/s]  Loading train:  55%|█████▍    | 10989/20000 [00:01<00:01, 6201.67it/s]  Loading train:  58%|█████▊    | 11614/20000 [00:01<00:01, 6215.72it/s]  Loading train:  61%|██████    | 12236/20000 [00:02<00:01, 6144.77it/s]  Loading train:  64%|██████▍   | 12851/20000 [00:02<00:01, 6144.16it/s]  Loading train:  67%|██████▋   | 13476/20000 [00:02<00:01, 6174.41it/s]  Loading train:  70%|███████   | 14097/20000 [00:02<00:00, 6182.65it/s]  Loading train:  74%|███████▎  | 14729/20000 [00:02<00:00, 6221.11it/s]  Loading train:  77%|███████▋  | 15358/20000 [00:02<00:00, 6240.65it/s]  Loading train:  80%|███████▉  | 15983/20000 [00:02<00:00, 6201.40it/s]  Loading train:  83%|████████▎ | 16618/20000 [00:02<00:00, 6245.43it/s]  Loading train:  86%|████████▌ | 17244/20000 [00:02<00:00, 6247.71it/s]  Loading train:  89%|████████▉ | 17871/20000 [00:02<00:00, 6252.04it/s]  Loading train:  93%|█████████▎| 18505/20000 [00:03<00:00, 6278.25it/s]  Loading train:  96%|█████████▌| 19133/20000 [00:03<00:00, 6245.18it/s]  Loading train:  99%|█████████▉| 19761/20000 [00:03<00:00, 6252.80it/s]                                                                          Loading test:   0%|          | 0/5000 [00:00<?, ?it/s]  Loading test:  13%|█▎        | 671/5000 [00:00<00:00, 6702.82it/s]  Loading test:  27%|██▋       | 1346/5000 [00:00<00:00, 6725.45it/s]  Loading test:  40%|████      | 2019/5000 [00:00<00:00, 6696.61it/s]  Loading test:  54%|█████▍    | 2717/5000 [00:00<00:00, 6805.09it/s]  Loading test:  68%|██████▊   | 3398/5000 [00:00<00:00, 6774.12it/s]  Loading test:  83%|████████▎ | 4153/5000 [00:00<00:00, 7034.75it/s]  Loading test:  99%|█████████▊| 4928/5000 [00:00<00:00, 7265.29it/s]                                                                       Train=(16000, 784)  Val=(4000, 784)  Test=(5000, 784)  classes=10
+
+──────────────────────────────────────────────────────────────────────
+  Seed 1
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.08s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=201120, ~1.21 MB)
+  [baseline] already done (acc=0.7644)
+    » progress 1/70 (1.4%)  ETA n/a
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.7340  delta=-0.0304  RAMs=16.0/28  solve=8.5s
+    » progress 2/70 (2.9%)  ETA 22m01s
+    random acc=0.6984  delta=-0.0660  RAMs=16.0/28
+    » progress 3/70 (4.3%)  ETA 10m53s
+    » progress 4/70 (5.7%)  ETA 10m43s
+    » progress 5/70 (7.1%)  ETA 10m33s
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.7572  delta=-0.0072  RAMs=24.0/28  solve=5.6s
+    » progress 6/70 (8.6%)  ETA 8m58s
+    random acc=0.7464  delta=-0.0180  RAMs=25.0/28
+    » progress 7/70 (10.0%)  ETA 6m38s
+
+──────────────────────────────────────────────────────────────────────
+  Seed 2
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.08s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=197083, ~1.18 MB)
+  [baseline] acc=0.7800  RAMs=28  predict=0.10s
+    » progress 8/70 (11.4%)  ETA 5m16s
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.7624  delta=-0.0176  RAMs=16.0/28  solve=6.8s
+    » progress 9/70 (12.9%)  ETA 5m29s
+    random acc=0.7582  delta=-0.0218  RAMs=16.0/28
+    » progress 10/70 (14.3%)  ETA 4m38s
+
+  ── k=0.8  (22/28 RAMs) ──
+    qubo   acc=0.7666  delta=-0.0134  RAMs=21.3/28  solve=6.4s
+    » progress 11/70 (15.7%)  ETA 4m47s
+    random acc=0.7652  delta=-0.0148  RAMs=22.0/28
+    » progress 12/70 (17.1%)  ETA 4m11s
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.7750  delta=-0.0050  RAMs=24.0/28  solve=5.6s
+    » progress 13/70 (18.6%)  ETA 4m15s
+    random acc=0.7654  delta=-0.0146  RAMs=25.0/28
+    » progress 14/70 (20.0%)  ETA 3m48s
+
+──────────────────────────────────────────────────────────────────────
+  Seed 3
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.11s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=197329, ~1.18 MB)
+  [baseline] acc=0.7828  RAMs=28  predict=0.11s
+    » progress 15/70 (21.4%)  ETA 3m26s
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.7654  delta=-0.0174  RAMs=16.0/28  solve=6.8s
+    » progress 16/70 (22.9%)  ETA 3m36s
+    random acc=0.7630  delta=-0.0198  RAMs=16.0/28
+    » progress 17/70 (24.3%)  ETA 3m17s
+
+  ── k=0.8  (22/28 RAMs) ──
+    qubo   acc=0.7740  delta=-0.0088  RAMs=21.3/28  solve=6.4s
+    » progress 18/70 (25.7%)  ETA 3m23s
+    random acc=0.7716  delta=-0.0112  RAMs=22.0/28
+    » progress 19/70 (27.1%)  ETA 3m07s
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.7770  delta=-0.0058  RAMs=24.0/28  solve=5.8s
+    » progress 20/70 (28.6%)  ETA 3m09s
+    random acc=0.7724  delta=-0.0104  RAMs=25.0/28
+    » progress 21/70 (30.0%)  ETA 2m56s
+
+──────────────────────────────────────────────────────────────────────
+  Seed 4
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.11s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=196181, ~1.18 MB)
+  [baseline] acc=0.7642  RAMs=28  predict=0.10s
+    » progress 22/70 (31.4%)  ETA 2m43s
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.7400  delta=-0.0242  RAMs=16.0/28  solve=6.9s
+    » progress 23/70 (32.9%)  ETA 2m48s
+    random acc=0.7612  delta=-0.0030  RAMs=16.0/28
+    » progress 24/70 (34.3%)  ETA 2m37s
+
+  ── k=0.8  (22/28 RAMs) ──
+    qubo   acc=0.7506  delta=-0.0136  RAMs=21.1/28  solve=6.6s
+    » progress 25/70 (35.7%)  ETA 2m40s
+    random acc=0.7366  delta=-0.0276  RAMs=22.0/28
+    » progress 26/70 (37.1%)  ETA 2m30s
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.7554  delta=-0.0088  RAMs=24.0/28  solve=5.7s
+    » progress 27/70 (38.6%)  ETA 2m31s
+    random acc=0.7522  delta=-0.0120  RAMs=25.0/28
+    » progress 28/70 (40.0%)  ETA 2m22s
+
+──────────────────────────────────────────────────────────────────────
+  Seed 5
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.12s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=194254, ~1.17 MB)
+  [baseline] acc=0.7352  RAMs=28  predict=0.10s
+    » progress 29/70 (41.4%)  ETA 2m13s
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.7058  delta=-0.0294  RAMs=16.0/28  solve=7.0s
+    » progress 30/70 (42.9%)  ETA 2m16s
+    random acc=0.6946  delta=-0.0406  RAMs=16.0/28
+    » progress 31/70 (44.3%)  ETA 2m08s
+
+  ── k=0.8  (22/28 RAMs) ──
+    qubo   acc=0.7166  delta=-0.0186  RAMs=21.1/28  solve=6.7s
+    » progress 32/70 (45.7%)  ETA 2m09s
+    random acc=0.7388  delta=+0.0036  RAMs=22.0/28
+    » progress 33/70 (47.1%)  ETA 2m02s
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.7258  delta=-0.0094  RAMs=24.0/28  solve=5.8s
+    » progress 34/70 (48.6%)  ETA 2m01s
+    random acc=0.7364  delta=+0.0012  RAMs=25.0/28
+    » progress 35/70 (50.0%)  ETA 1m54s
+
+emnist_address28: wall time 1.57 min
+
+================================================================================
+  SUMMARY  (n_seeds=5)
+================================================================================
+      k    method       acc      std     delta   RAMs    reduc   solve_s
+  --------------------------------------------------------------------------
+      —  baseline    0.7653   0.0189         —   28.0        —         —
+   0.60      qubo    0.7415   0.0242   -0.0238   16.0    42.9%      7.20
+   0.60    random    0.7351   0.0353   -0.0302   16.0    42.9%         —
+   0.80      qubo    0.7518   0.0221   -0.0135   21.2    24.4%      7.16
+   0.80    random    0.7520   0.0157   -0.0133   22.0    21.4%         —
+   0.90      qubo    0.7581   0.0206   -0.0072   24.0    14.3%      5.72
+   0.90    random    0.7546   0.0145   -0.0108   25.0    10.7%         —
+================================================================================
+  Detailed : experiments/emnist_address28/results/results_detailed.csv
+  Summary  : experiments/emnist_address28/results/results_summary.csv
+  Meta     : experiments/emnist_address28/results/meta.json
+
+================================================================================
+  PROTOCOL: mnist_address10
+================================================================================
+  dataset   : mnist
+  addr_size : 10
+  seeds     : [1, 2, 3, 4, 5]
+  k_ratios  : [0.6, 0.8, 0.9]
+  solver    : SA num_reads=500 num_sweeps=2000
+
+Loading dataset...
+  Loading train:   0%|          | 0/20000 [00:00<?, ?it/s]  Loading train:   7%|▋         | 1489/20000 [00:00<00:01, 14888.38it/s]  Loading train:  15%|█▍        | 2978/20000 [00:00<00:01, 14757.94it/s]  Loading train:  22%|██▏       | 4454/20000 [00:00<00:01, 14750.67it/s]  Loading train:  30%|██▉       | 5930/20000 [00:00<00:00, 14148.29it/s]  Loading train:  37%|███▋      | 7349/20000 [00:00<00:00, 14098.12it/s]  Loading train:  44%|████▍     | 8761/20000 [00:00<00:00, 14098.03it/s]  Loading train:  51%|█████     | 10173/20000 [00:00<00:00, 14070.27it/s]  Loading train:  58%|█████▊    | 11581/20000 [00:00<00:00, 14065.24it/s]  Loading train:  65%|██████▍   | 12989/20000 [00:00<00:00, 14009.32it/s]  Loading train:  72%|███████▏  | 14391/20000 [00:01<00:00, 13992.13it/s]  Loading train:  79%|███████▉  | 15791/20000 [00:01<00:00, 13926.86it/s]  Loading train:  86%|████████▌ | 17206/20000 [00:01<00:00, 13993.37it/s]  Loading train:  93%|█████████▎| 18609/20000 [00:01<00:00, 14004.02it/s]                                                                           Loading test:   0%|          | 0/5000 [00:00<?, ?it/s]  Loading test:  30%|███       | 1522/5000 [00:00<00:00, 15216.02it/s]  Loading test:  61%|██████    | 3044/5000 [00:00<00:00, 14899.33it/s]  Loading test:  91%|█████████ | 4548/5000 [00:00<00:00, 14961.36it/s]                                                                      

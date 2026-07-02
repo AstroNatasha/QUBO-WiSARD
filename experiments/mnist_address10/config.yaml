@@ -1,0 +1,30 @@
+# Protocol: factorial cell — MNIST, address_size = 10
+# Isolates the effect of dataset (vs emnist_address10) at fixed address_size.
+# ONLY dataset differs from emnist_address10/config.yaml.
+
+dataset:
+  name: mnist                # torchvision MNIST
+  train_size: 20000
+  test_size: 5000
+  val_split: 0.2
+  threshold: 0.15
+
+wisard:
+  address_size: 10           # a=10 -> R = 784 // 10 = 78 RAMs/class
+  seeds: [1, 2, 3, 4, 5]
+  batch_size: 512
+
+qubo:
+  alpha: 3.0
+  beta: 0.2
+  lam: 1.5
+  k_ratios: [0.6, 0.8, 0.9]
+  solver: simulated_annealing
+  num_reads: 500
+  num_sweeps: 2000
+  seed: 42
+
+results:
+  csv_dir: results/csv
+  log_dir: results/logs
+  figures_dir: figures
