@@ -205,7 +205,7 @@ def run(args: argparse.Namespace) -> None:
     model = WiSARD(input_size=X_train.shape[1], address_size=address_size, seed=seed)
     model.fit(X_train, y_train, verbose=True)
     print(f"  n_rams  : {model.n_rams}")
-    print(f"  memory  : {model.memory.shape}  dtype={model.memory.dtype}")
+    print(f"  memory  : {model.memory!r}")
 
     # --- Activation tensor ---
     print("\nBuilding activation tensor on validation set...")

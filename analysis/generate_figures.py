@@ -131,7 +131,7 @@ def fig_tradeoff(summary: pd.DataFrame, save_pdf: bool) -> None:
     Points labelled with their kappa value.
     """
     plt.rcParams.update(MPL_STYLE)
-    fig, ax = plt.subplots(figsize=FIGSIZE_WIDE)
+    fig, ax = plt.subplots(figsize=(9, 5.5))
 
     baseline = summary[summary["method"] == "baseline"].iloc[0]
     b_mean = baseline["acc_mean"]
@@ -148,6 +148,31 @@ def fig_tradeoff(summary: pd.DataFrame, save_pdf: bool) -> None:
         elinewidth=1.2,
         label=LABELS["baseline"],
         zorder=5,
+    )
+
+    # Baseline annotation
+    ax.annotate(
+        "Baseline",
+        xy=(0.0, b_mean),
+        xytext=(2.0, b_mean + 0.012),
+        fontsize=8,
+        color=COLORS["baseline"],
+        ha="center",
+        va="center",
+        bbox=dict(
+            boxstyle="round,pad=0.25",
+            fc="white",
+            ec=COLORS["baseline"],
+            alpha=0.85,
+            linewidth=0.8,
+        ),
+        arrowprops=dict(
+            arrowstyle="-",
+            color=COLORS["baseline"],
+            lw=0.8,
+            alpha=0.7,
+        ),
+        zorder=10,
     )
 
     for method in ("qubo", "random"):
@@ -172,17 +197,44 @@ def fig_tradeoff(summary: pd.DataFrame, save_pdf: bool) -> None:
             zorder=3,
         )
 
-        # Annotate with kappa values
-        for _, row in sub.iterrows():
-            offset = (-0.5, 0.003) if method == "qubo" else (0.5, -0.006)
+        # Annotate with kappa values using alternating offsets
+        offsets = [
+            (-1.4,  0.012),
+            ( 1.4,  0.012),
+            (-1.4, -0.012),
+            ( 1.4, -0.012),
+            ( 0.0,  0.016),
+            ( 0.0, -0.016),
+        ]
+
+        for i, (_, row) in enumerate(sub.iterrows()):
+            dx, dy = offsets[i % len(offsets)]
+
             ax.annotate(
                 rf"$\kappa={row['k_ratio']}$",
                 xy=(row["reduction_pct"], row["acc_mean"]),
-                xytext=(row["reduction_pct"] + offset[0],
-                        row["acc_mean"]     + offset[1]),
+                xytext=(
+                    row["reduction_pct"] + dx,
+                    row["acc_mean"] + dy,
+                ),
                 fontsize=7,
                 color=COLORS[method],
                 ha="center",
+                va="center",
+                bbox=dict(
+                    boxstyle="round,pad=0.2",
+                    fc="white",
+                    ec=COLORS[method],
+                    alpha=0.85,
+                    linewidth=0.8,
+                ),
+                arrowprops=dict(
+                    arrowstyle="-",
+                    color=COLORS[method],
+                    lw=0.8,
+                    alpha=0.7,
+                ),
+                zorder=10,
             )
 
     ax.set_xlabel("RAM Reduction (%)")
@@ -190,17 +242,32 @@ def fig_tradeoff(summary: pd.DataFrame, save_pdf: bool) -> None:
 
     all_acc = summary["acc_mean"].values
     all_std = summary["acc_std"].values
-    ax.set_ylim((all_acc - all_std).min() - 0.01,
-                (all_acc + all_std).max() + 0.015)
-    ax.set_xlim(-3, summary["reduction_pct"].max() + 5)
 
-    ax.legend(loc="lower right", framealpha=0.9)
+    ax.set_ylim(
+        (all_acc - all_std).min() - 0.02,
+        (all_acc + all_std).max() + 0.025,
+    )
+
+    ax.set_xlim(
+        -3,
+        summary["reduction_pct"].max() + 6,
+    )
+
+    ax.grid(True, alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    ax.legend(
+        loc="lower right",
+        framealpha=0.9,
+        fontsize=8,
+    )
+
     ax.set_title("Compression–accuracy trade-off")
 
     plt.tight_layout()
     _save(fig, "fig_tradeoff", save_pdf)
     plt.close(fig)
-
 
 # ------------------------------------------------------------------
 # Figure 3 — QUBO − Random delta per kappa
