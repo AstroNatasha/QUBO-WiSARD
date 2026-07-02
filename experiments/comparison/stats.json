@@ -1,0 +1,49 @@
+{
+  "old": {
+    "protocol": "emnist_address10",
+    "dataset": "emnist_digits",
+    "address_size": 10,
+    "rams_per_class": 78,
+    "qubo_vars_per_class": 78,
+    "qubo_vars_total": 780,
+    "qubo_linear_terms_per_class": 78,
+    "qubo_quadratic_terms_per_class": 3003,
+    "qubo_total_terms_per_class": 3081,
+    "addresses_per_ram": 1024,
+    "dense_memory_bytes": 1597440,
+    "search_space_per_class": "2^78",
+    "timing": {
+      "train_time_s_mean": 0.102,
+      "qubo_solve_time_s_per_kseed_mean": 32.068,
+      "qubo_solve_time_s_per_class_mean": 3.2068,
+      "wall_time_min": 7.603
+    }
+  },
+  "new": {
+    "protocol": "mnist_address28",
+    "dataset": "mnist",
+    "address_size": 28,
+    "rams_per_class": 28,
+    "qubo_vars_per_class": 28,
+    "qubo_vars_total": 280,
+    "qubo_linear_terms_per_class": 28,
+    "qubo_quadratic_terms_per_class": 378,
+    "qubo_total_terms_per_class": 406,
+    "addresses_per_ram": 268435456,
+    "dense_memory_bytes": 150323855360,
+    "search_space_per_class": "2^28",
+    "timing": {
+      "train_time_s_mean": 0.064,
+      "qubo_solve_time_s_per_kseed_mean": 6.433,
+      "qubo_solve_time_s_per_class_mean": 0.6433,
+      "wall_time_min": 1.666
+    }
+  },
+  "reductions": {
+    "qubo_variables_pct": 64.1,
+    "qubo_couplers_pct": 87.41,
+    "search_space_pct": 99.99999999999991,
+    "search_space_factor": "2^50"
+  },
+  "n_classes": 10
+}

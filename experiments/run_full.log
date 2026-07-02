@@ -1,0 +1,242 @@
+=== START Tue Jun 30 02:12:31 PM -03 2026 ===
+### EMNIST a=10 (full) ###
+================================================================================
+  PROTOCOL: emnist_address10
+================================================================================
+  dataset   : emnist_digits
+  addr_size : 10
+  seeds     : [1, 2, 3, 4, 5]
+  k_ratios  : [0.6, 0.8, 0.9]
+  solver    : SA num_reads=500 num_sweeps=2000
+  Resuming — 3 result(s) already done.
+
+Loading dataset...
+
+──────────────────────────────────────────────────────────────────────
+  Seed 1
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=78  train_time=0.11s  mem=SparseRAMMemory(n_classes=10, n_rams=78, entries=52309, ~0.31 MB)
+  [baseline] already done (acc=0.6724)
+
+  ── k=0.6  (46/78 RAMs) ──
+    qubo   acc=0.6446  delta=-0.0278  RAMs=46.0/78  solve=37.6s
+    random acc=0.6896  delta=+0.0172  RAMs=46.0/78
+  [k=0.8] done — skip
+
+  ── k=0.9  (70/78 RAMs) ──
+    qubo   acc=0.6640  delta=-0.0084  RAMs=69.0/78  solve=26.5s
+    random acc=0.6484  delta=-0.0240  RAMs=70.0/78
+
+──────────────────────────────────────────────────────────────────────
+  Seed 2
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=78  train_time=0.13s  mem=SparseRAMMemory(n_classes=10, n_rams=78, entries=48358, ~0.29 MB)
+  [baseline] acc=0.7048  RAMs=78  predict=0.20s
+
+  ── k=0.6  (46/78 RAMs) ──
+    qubo   acc=0.7282  delta=+0.0234  RAMs=45.9/78  solve=39.3s
+    random acc=0.6920  delta=-0.0128  RAMs=46.0/78
+
+  ── k=0.8  (62/78 RAMs) ──
+    qubo   acc=0.7178  delta=+0.0130  RAMs=61.0/78  solve=30.9s
+    random acc=0.6736  delta=-0.0312  RAMs=62.0/78
+
+  ── k=0.9  (70/78 RAMs) ──
+    qubo   acc=0.7150  delta=+0.0102  RAMs=69.0/78  solve=26.7s
+    random acc=0.7032  delta=-0.0016  RAMs=70.0/78
+
+──────────────────────────────────────────────────────────────────────
+  Seed 3
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=78  train_time=0.10s  mem=SparseRAMMemory(n_classes=10, n_rams=78, entries=48718, ~0.29 MB)
+  [baseline] acc=0.6688  RAMs=78  predict=0.18s
+
+  ── k=0.6  (46/78 RAMs) ──
+    qubo   acc=0.6306  delta=-0.0382  RAMs=46.0/78  solve=39.2s
+    random acc=0.6068  delta=-0.0620  RAMs=46.0/78
+
+  ── k=0.8  (62/78 RAMs) ──
+    qubo   acc=0.6466  delta=-0.0222  RAMs=61.0/78  solve=30.5s
+    random acc=0.6472  delta=-0.0216  RAMs=62.0/78
+
+  ── k=0.9  (70/78 RAMs) ──
+    qubo   acc=0.6870  delta=+0.0182  RAMs=69.0/78  solve=26.0s
+    random acc=0.6810  delta=+0.0122  RAMs=70.0/78
+
+──────────────────────────────────────────────────────────────────────
+  Seed 4
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=78  train_time=0.09s  mem=SparseRAMMemory(n_classes=10, n_rams=78, entries=51365, ~0.31 MB)
+  [baseline] acc=0.6472  RAMs=78  predict=0.18s
+
+  ── k=0.6  (46/78 RAMs) ──
+    qubo   acc=0.6404  delta=-0.0068  RAMs=45.9/78  solve=38.9s
+    random acc=0.5864  delta=-0.0608  RAMs=46.0/78
+
+  ── k=0.8  (62/78 RAMs) ──
+    qubo   acc=0.6526  delta=+0.0054  RAMs=61.0/78  solve=31.2s
+    random acc=0.6020  delta=-0.0452  RAMs=62.0/78
+
+  ── k=0.9  (70/78 RAMs) ──
+    qubo   acc=0.6602  delta=+0.0130  RAMs=69.0/78  solve=27.1s
+    random acc=0.6260  delta=-0.0212  RAMs=70.0/78
+
+──────────────────────────────────────────────────────────────────────
+  Seed 5
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=78  train_time=0.08s  mem=SparseRAMMemory(n_classes=10, n_rams=78, entries=50119, ~0.30 MB)
+  [baseline] acc=0.6524  RAMs=78  predict=0.18s
+
+  ── k=0.6  (46/78 RAMs) ──
+    qubo   acc=0.6336  delta=-0.0188  RAMs=45.9/78  solve=38.6s
+    random acc=0.6216  delta=-0.0308  RAMs=46.0/78
+
+  ── k=0.8  (62/78 RAMs) ──
+    qubo   acc=0.6300  delta=-0.0224  RAMs=61.0/78  solve=31.0s
+    random acc=0.6596  delta=+0.0072  RAMs=62.0/78
+
+  ── k=0.9  (70/78 RAMs) ──
+    qubo   acc=0.6550  delta=+0.0026  RAMs=69.0/78  solve=26.5s
+    random acc=0.6496  delta=-0.0028  RAMs=70.0/78
+
+All done. Wall time: 7.60 min
+
+================================================================================
+  SUMMARY  (n_seeds=5)
+================================================================================
+      k    method       acc      std     delta   RAMs    reduc   solve_s
+  --------------------------------------------------------------------------
+      —  baseline    0.6691   0.0226         —   78.0        —         —
+   0.60      qubo    0.6555   0.0410   -0.0136   45.9    41.1%     38.70
+   0.60    random    0.6393   0.0487   -0.0298   46.0    41.0%         —
+   0.80      qubo    0.6609   0.0335   -0.0082   61.0    21.8%     30.95
+   0.80    random    0.6533   0.0319   -0.0158   62.0    20.5%         —
+   0.90      qubo    0.6762   0.0249   +0.0071   69.0    11.5%     26.55
+   0.90    random    0.6616   0.0304   -0.0075   70.0    10.3%         —
+================================================================================
+
+  Detailed : experiments/emnist_address10/results/results_detailed.csv
+  Summary  : experiments/emnist_address10/results/results_summary.csv
+  Meta     : experiments/emnist_address10/results/meta.json
+### MNIST a=28 (full) ###
+================================================================================
+  PROTOCOL: mnist_address28
+================================================================================
+  dataset   : mnist
+  addr_size : 28
+  seeds     : [1, 2, 3, 4, 5]
+  k_ratios  : [0.6, 0.8, 0.9]
+  solver    : SA num_reads=500 num_sweeps=2000
+
+Loading dataset...
+
+──────────────────────────────────────────────────────────────────────
+  Seed 1
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.06s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=126446, ~0.76 MB)
+  [baseline] acc=0.6376  RAMs=28  predict=0.13s
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.5998  delta=-0.0378  RAMs=16.0/28  solve=7.1s
+    random acc=0.5476  delta=-0.0900  RAMs=16.0/28
+
+  ── k=0.8  (22/28 RAMs) ──
+    qubo   acc=0.6212  delta=-0.0164  RAMs=21.9/28  solve=6.5s
+    random acc=0.5778  delta=-0.0598  RAMs=22.0/28
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.6290  delta=-0.0086  RAMs=24.2/28  solve=5.9s
+    random acc=0.6164  delta=-0.0212  RAMs=25.0/28
+
+──────────────────────────────────────────────────────────────────────
+  Seed 2
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.06s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=123779, ~0.74 MB)
+  [baseline] acc=0.6594  RAMs=28  predict=0.10s
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.6220  delta=-0.0374  RAMs=16.0/28  solve=6.9s
+    random acc=0.6386  delta=-0.0208  RAMs=16.0/28
+
+  ── k=0.8  (22/28 RAMs) ──
+    qubo   acc=0.6430  delta=-0.0164  RAMs=22.0/28  solve=6.6s
+    random acc=0.6366  delta=-0.0228  RAMs=22.0/28
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.6504  delta=-0.0090  RAMs=24.0/28  solve=6.0s
+    random acc=0.6510  delta=-0.0084  RAMs=25.0/28
+
+──────────────────────────────────────────────────────────────────────
+  Seed 3
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.06s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=124497, ~0.75 MB)
+  [baseline] acc=0.6784  RAMs=28  predict=0.10s
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.6596  delta=-0.0188  RAMs=16.0/28  solve=6.9s
+    random acc=0.6152  delta=-0.0632  RAMs=16.0/28
+
+  ── k=0.8  (22/28 RAMs) ──
+    qubo   acc=0.6674  delta=-0.0110  RAMs=21.8/28  solve=6.5s
+    random acc=0.6772  delta=-0.0012  RAMs=22.0/28
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.6724  delta=-0.0060  RAMs=24.2/28  solve=5.8s
+    random acc=0.6618  delta=-0.0166  RAMs=25.0/28
+
+──────────────────────────────────────────────────────────────────────
+  Seed 4
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.06s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=126951, ~0.76 MB)
+  [baseline] acc=0.5692  RAMs=28  predict=0.10s
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.5328  delta=-0.0364  RAMs=16.0/28  solve=6.8s
+    random acc=0.5454  delta=-0.0238  RAMs=16.0/28
+
+  ── k=0.8  (22/28 RAMs) ──
+    qubo   acc=0.5532  delta=-0.0160  RAMs=22.0/28  solve=6.5s
+    random acc=0.5398  delta=-0.0294  RAMs=22.0/28
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.5548  delta=-0.0144  RAMs=24.2/28  solve=5.9s
+    random acc=0.5480  delta=-0.0212  RAMs=25.0/28
+
+──────────────────────────────────────────────────────────────────────
+  Seed 5
+──────────────────────────────────────────────────────────────────────
+  trained: n_rams=28  train_time=0.07s  mem=SparseRAMMemory(n_classes=10, n_rams=28, entries=124361, ~0.75 MB)
+  [baseline] acc=0.6056  RAMs=28  predict=0.09s
+
+  ── k=0.6  (16/28 RAMs) ──
+    qubo   acc=0.5616  delta=-0.0440  RAMs=16.0/28  solve=6.9s
+    random acc=0.5186  delta=-0.0870  RAMs=16.0/28
+
+  ── k=0.8  (22/28 RAMs) ──
+    qubo   acc=0.5820  delta=-0.0236  RAMs=21.8/28  solve=6.6s
+    random acc=0.5732  delta=-0.0324  RAMs=22.0/28
+
+  ── k=0.9  (25/28 RAMs) ──
+    qubo   acc=0.5890  delta=-0.0166  RAMs=24.2/28  solve=5.9s
+    random acc=0.5920  delta=-0.0136  RAMs=25.0/28
+
+All done. Wall time: 1.67 min
+
+================================================================================
+  SUMMARY  (n_seeds=5)
+================================================================================
+      k    method       acc      std     delta   RAMs    reduc   solve_s
+  --------------------------------------------------------------------------
+      —  baseline    0.6300   0.0435         —   28.0        —         —
+   0.60      qubo    0.5952   0.0498   -0.0349   16.0    42.9%      6.88
+   0.60    random    0.5731   0.0511   -0.0570   16.0    42.9%         —
+   0.80      qubo    0.6134   0.0460   -0.0167   21.9    21.8%      6.53
+   0.80    random    0.6009   0.0551   -0.0291   22.0    21.4%         —
+   0.90      qubo    0.6191   0.0473   -0.0109   24.2    13.7%      5.89
+   0.90    random    0.6138   0.0461   -0.0162   25.0    10.7%         —
+================================================================================
+
+  Detailed : experiments/mnist_address28/results/results_detailed.csv
+  Summary  : experiments/mnist_address28/results/results_summary.csv
+  Meta     : experiments/mnist_address28/results/meta.json
+=== DONE Tue Jun 30 02:22:13 PM -03 2026 ===

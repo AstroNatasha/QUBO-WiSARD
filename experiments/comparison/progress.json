@@ -1,0 +1,20 @@
+{
+  "title": "factorial:emnist_address28,mnist_address10",
+  "pid": 344656,
+  "status": "running",
+  "protocol": "mnist_address10",
+  "dataset": "mnist",
+  "address_size": 10,
+  "current_seed": 5,
+  "current_k": 0.6,
+  "stage": "qubo k=0.6",
+  "completed": 64,
+  "total": 70,
+  "percentage": 91.43,
+  "executed_this_run": 61,
+  "elapsed_s": 514.8,
+  "eta_s": 50.6,
+  "eta_human": "50s",
+  "started_at": "2026-06-30T14:35:19",
+  "updated_at": "2026-06-30T14:43:54"
+}

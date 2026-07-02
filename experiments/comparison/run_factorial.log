@@ -1,0 +1,138 @@
+[2026-06-30T14:33:41] START factorial:emnist_address28 pid=342734 total=3
+[2026-06-30T14:33:53] BEGIN emnist_address28 a=28 seed=1 k=None stage=baseline [0/3]
+[2026-06-30T14:33:53] DONE  baseline baseline acc=0.7644 [1/3 33.3%] eta=24s
+[2026-06-30T14:33:53] BEGIN emnist_address28 a=28 seed=1 k=0.8 stage=qubo k=0.8 [1/3]
+[2026-06-30T14:34:03] DONE  qubo k=0.8 qubo k=0.8 acc=0.7514 [2/3 66.7%] eta=11s
+[2026-06-30T14:34:03] BEGIN emnist_address28 a=28 seed=1 k=0.8 stage=random k=0.8 [2/3]
+[2026-06-30T14:34:03] DONE  random k=0.8 random k=0.8 acc=0.7480 [3/3 100.0%] eta=0s
+[2026-06-30T14:34:03] DONE-ALL factorial:emnist_address28 completed=3/3 at 2026-06-30T14:34:03
+[2026-06-30T14:35:19] START factorial:emnist_address28,mnist_address10 pid=344656 total=70
+[2026-06-30T14:35:30] BEGIN emnist_address28 a=28 seed=1 k=None stage=baseline [0/70]
+[2026-06-30T14:35:30] DONE  baseline baseline skip [1/70 1.4%] eta=n/a
+[2026-06-30T14:35:30] BEGIN emnist_address28 a=28 seed=1 k=0.6 stage=qubo k=0.6 [1/70]
+[2026-06-30T14:35:39] DONE  qubo k=0.6 qubo k=0.6 acc=0.7340 [2/70 2.9%] eta=22m01s
+[2026-06-30T14:35:39] BEGIN emnist_address28 a=28 seed=1 k=0.6 stage=random k=0.6 [2/70]
+[2026-06-30T14:35:39] DONE  random k=0.6 random k=0.6 acc=0.6984 [3/70 4.3%] eta=10m53s
+[2026-06-30T14:35:39] BEGIN emnist_address28 a=28 seed=1 k=0.8 stage=qubo k=0.8 [3/70]
+[2026-06-30T14:35:39] DONE  qubo k=0.8 qubo k=0.8 skip [4/70 5.7%] eta=10m43s
+[2026-06-30T14:35:39] BEGIN emnist_address28 a=28 seed=1 k=0.8 stage=random k=0.8 [4/70]
+[2026-06-30T14:35:39] DONE  random k=0.8 random k=0.8 skip [5/70 7.1%] eta=10m33s
+[2026-06-30T14:35:39] BEGIN emnist_address28 a=28 seed=1 k=0.9 stage=qubo k=0.9 [5/70]
+[2026-06-30T14:35:44] DONE  qubo k=0.9 qubo k=0.9 acc=0.7572 [6/70 8.6%] eta=8m58s
+[2026-06-30T14:35:44] BEGIN emnist_address28 a=28 seed=1 k=0.9 stage=random k=0.9 [6/70]
+[2026-06-30T14:35:45] DONE  random k=0.9 random k=0.9 acc=0.7464 [7/70 10.0%] eta=6m38s
+[2026-06-30T14:35:45] BEGIN emnist_address28 a=28 seed=2 k=None stage=baseline [7/70]
+[2026-06-30T14:35:45] DONE  baseline baseline acc=0.7800 [8/70 11.4%] eta=5m16s
+[2026-06-30T14:35:45] BEGIN emnist_address28 a=28 seed=2 k=0.6 stage=qubo k=0.6 [8/70]
+[2026-06-30T14:35:52] DONE  qubo k=0.6 qubo k=0.6 acc=0.7624 [9/70 12.9%] eta=5m29s
+[2026-06-30T14:35:52] BEGIN emnist_address28 a=28 seed=2 k=0.6 stage=random k=0.6 [9/70]
+[2026-06-30T14:35:52] DONE  random k=0.6 random k=0.6 acc=0.7582 [10/70 14.3%] eta=4m38s
+[2026-06-30T14:35:52] BEGIN emnist_address28 a=28 seed=2 k=0.8 stage=qubo k=0.8 [10/70]
+[2026-06-30T14:35:58] DONE  qubo k=0.8 qubo k=0.8 acc=0.7666 [11/70 15.7%] eta=4m47s
+[2026-06-30T14:35:58] BEGIN emnist_address28 a=28 seed=2 k=0.8 stage=random k=0.8 [11/70]
+[2026-06-30T14:35:58] DONE  random k=0.8 random k=0.8 acc=0.7652 [12/70 17.1%] eta=4m11s
+[2026-06-30T14:35:58] BEGIN emnist_address28 a=28 seed=2 k=0.9 stage=qubo k=0.9 [12/70]
+[2026-06-30T14:36:04] DONE  qubo k=0.9 qubo k=0.9 acc=0.7750 [13/70 18.6%] eta=4m15s
+[2026-06-30T14:36:04] BEGIN emnist_address28 a=28 seed=2 k=0.9 stage=random k=0.9 [13/70]
+[2026-06-30T14:36:04] DONE  random k=0.9 random k=0.9 acc=0.7654 [14/70 20.0%] eta=3m48s
+[2026-06-30T14:36:04] BEGIN emnist_address28 a=28 seed=3 k=None stage=baseline [14/70]
+[2026-06-30T14:36:04] DONE  baseline baseline acc=0.7828 [15/70 21.4%] eta=3m26s
+[2026-06-30T14:36:04] BEGIN emnist_address28 a=28 seed=3 k=0.6 stage=qubo k=0.6 [15/70]
+[2026-06-30T14:36:11] DONE  qubo k=0.6 qubo k=0.6 acc=0.7654 [16/70 22.9%] eta=3m36s
+[2026-06-30T14:36:11] BEGIN emnist_address28 a=28 seed=3 k=0.6 stage=random k=0.6 [16/70]
+[2026-06-30T14:36:11] DONE  random k=0.6 random k=0.6 acc=0.7630 [17/70 24.3%] eta=3m17s
+[2026-06-30T14:36:11] BEGIN emnist_address28 a=28 seed=3 k=0.8 stage=qubo k=0.8 [17/70]
+[2026-06-30T14:36:18] DONE  qubo k=0.8 qubo k=0.8 acc=0.7740 [18/70 25.7%] eta=3m23s
+[2026-06-30T14:36:18] BEGIN emnist_address28 a=28 seed=3 k=0.8 stage=random k=0.8 [18/70]
+[2026-06-30T14:36:18] DONE  random k=0.8 random k=0.8 acc=0.7716 [19/70 27.1%] eta=3m07s
+[2026-06-30T14:36:18] BEGIN emnist_address28 a=28 seed=3 k=0.9 stage=qubo k=0.9 [19/70]
+[2026-06-30T14:36:24] DONE  qubo k=0.9 qubo k=0.9 acc=0.7770 [20/70 28.6%] eta=3m09s
+[2026-06-30T14:36:24] BEGIN emnist_address28 a=28 seed=3 k=0.9 stage=random k=0.9 [20/70]
+[2026-06-30T14:36:24] DONE  random k=0.9 random k=0.9 acc=0.7724 [21/70 30.0%] eta=2m56s
+[2026-06-30T14:36:24] BEGIN emnist_address28 a=28 seed=4 k=None stage=baseline [21/70]
+[2026-06-30T14:36:24] DONE  baseline baseline acc=0.7642 [22/70 31.4%] eta=2m43s
+[2026-06-30T14:36:24] BEGIN emnist_address28 a=28 seed=4 k=0.6 stage=qubo k=0.6 [22/70]
+[2026-06-30T14:36:31] DONE  qubo k=0.6 qubo k=0.6 acc=0.7400 [23/70 32.9%] eta=2m48s
+[2026-06-30T14:36:31] BEGIN emnist_address28 a=28 seed=4 k=0.6 stage=random k=0.6 [23/70]
+[2026-06-30T14:36:31] DONE  random k=0.6 random k=0.6 acc=0.7612 [24/70 34.3%] eta=2m37s
+[2026-06-30T14:36:31] BEGIN emnist_address28 a=28 seed=4 k=0.8 stage=qubo k=0.8 [24/70]
+[2026-06-30T14:36:38] DONE  qubo k=0.8 qubo k=0.8 acc=0.7506 [25/70 35.7%] eta=2m40s
+[2026-06-30T14:36:38] BEGIN emnist_address28 a=28 seed=4 k=0.8 stage=random k=0.8 [25/70]
+[2026-06-30T14:36:38] DONE  random k=0.8 random k=0.8 acc=0.7366 [26/70 37.1%] eta=2m30s
+[2026-06-30T14:36:38] BEGIN emnist_address28 a=28 seed=4 k=0.9 stage=qubo k=0.9 [26/70]
+[2026-06-30T14:36:44] DONE  qubo k=0.9 qubo k=0.9 acc=0.7554 [27/70 38.6%] eta=2m31s
+[2026-06-30T14:36:44] BEGIN emnist_address28 a=28 seed=4 k=0.9 stage=random k=0.9 [27/70]
+[2026-06-30T14:36:44] DONE  random k=0.9 random k=0.9 acc=0.7522 [28/70 40.0%] eta=2m22s
+[2026-06-30T14:36:44] BEGIN emnist_address28 a=28 seed=5 k=None stage=baseline [28/70]
+[2026-06-30T14:36:44] DONE  baseline baseline acc=0.7352 [29/70 41.4%] eta=2m13s
+[2026-06-30T14:36:44] BEGIN emnist_address28 a=28 seed=5 k=0.6 stage=qubo k=0.6 [29/70]
+[2026-06-30T14:36:51] DONE  qubo k=0.6 qubo k=0.6 acc=0.7058 [30/70 42.9%] eta=2m16s
+[2026-06-30T14:36:51] BEGIN emnist_address28 a=28 seed=5 k=0.6 stage=random k=0.6 [30/70]
+[2026-06-30T14:36:51] DONE  random k=0.6 random k=0.6 acc=0.6946 [31/70 44.3%] eta=2m08s
+[2026-06-30T14:36:51] BEGIN emnist_address28 a=28 seed=5 k=0.8 stage=qubo k=0.8 [31/70]
+[2026-06-30T14:36:58] DONE  qubo k=0.8 qubo k=0.8 acc=0.7166 [32/70 45.7%] eta=2m09s
+[2026-06-30T14:36:58] BEGIN emnist_address28 a=28 seed=5 k=0.8 stage=random k=0.8 [32/70]
+[2026-06-30T14:36:58] DONE  random k=0.8 random k=0.8 acc=0.7388 [33/70 47.1%] eta=2m02s
+[2026-06-30T14:36:58] BEGIN emnist_address28 a=28 seed=5 k=0.9 stage=qubo k=0.9 [33/70]
+[2026-06-30T14:37:04] DONE  qubo k=0.9 qubo k=0.9 acc=0.7258 [34/70 48.6%] eta=2m01s
+[2026-06-30T14:37:04] BEGIN emnist_address28 a=28 seed=5 k=0.9 stage=random k=0.9 [34/70]
+[2026-06-30T14:37:04] DONE  random k=0.9 random k=0.9 acc=0.7364 [35/70 50.0%] eta=1m54s
+[2026-06-30T14:37:06] BEGIN mnist_address10 a=10 seed=1 k=None stage=baseline [35/70]
+[2026-06-30T14:37:06] DONE  baseline baseline acc=0.5336 [36/70 51.4%] eta=1m50s
+[2026-06-30T14:37:06] BEGIN mnist_address10 a=10 seed=1 k=0.6 stage=qubo k=0.6 [36/70]
+[2026-06-30T14:37:44] DONE  qubo k=0.6 qubo k=0.6 acc=0.5026 [37/70 52.9%] eta=2m21s
+[2026-06-30T14:37:44] BEGIN mnist_address10 a=10 seed=1 k=0.6 stage=random k=0.6 [37/70]
+[2026-06-30T14:37:45] DONE  random k=0.6 random k=0.6 acc=0.5096 [38/70 54.3%] eta=2m12s
+[2026-06-30T14:37:45] BEGIN mnist_address10 a=10 seed=1 k=0.8 stage=qubo k=0.8 [38/70]
+[2026-06-30T14:38:19] DONE  qubo k=0.8 qubo k=0.8 acc=0.5354 [39/70 55.7%] eta=2m34s
+[2026-06-30T14:38:19] BEGIN mnist_address10 a=10 seed=1 k=0.8 stage=random k=0.8 [39/70]
+[2026-06-30T14:38:19] DONE  random k=0.8 random k=0.8 acc=0.6026 [40/70 57.1%] eta=2m26s
+[2026-06-30T14:38:19] BEGIN mnist_address10 a=10 seed=1 k=0.9 stage=qubo k=0.9 [40/70]
+[2026-06-30T14:38:46] DONE  qubo k=0.9 qubo k=0.9 acc=0.5446 [41/70 58.6%] eta=2m37s
+[2026-06-30T14:38:46] BEGIN mnist_address10 a=10 seed=1 k=0.9 stage=random k=0.9 [41/70]
+[2026-06-30T14:38:46] DONE  random k=0.9 random k=0.9 acc=0.5126 [42/70 60.0%] eta=2m28s
+[2026-06-30T14:38:46] BEGIN mnist_address10 a=10 seed=2 k=None stage=baseline [42/70]
+[2026-06-30T14:38:47] DONE  baseline baseline acc=0.5430 [43/70 61.4%] eta=2m19s
+[2026-06-30T14:38:47] BEGIN mnist_address10 a=10 seed=2 k=0.6 stage=qubo k=0.6 [43/70]
+[2026-06-30T14:39:43] DONE  qubo k=0.6 qubo k=0.6 acc=0.5372 [44/70 62.9%] eta=2m47s
+[2026-06-30T14:39:43] BEGIN mnist_address10 a=10 seed=2 k=0.6 stage=random k=0.6 [44/70]
+[2026-06-30T14:39:43] DONE  random k=0.6 random k=0.6 acc=0.5798 [45/70 64.3%] eta=2m37s
+[2026-06-30T14:39:43] BEGIN mnist_address10 a=10 seed=2 k=0.8 stage=qubo k=0.8 [45/70]
+[2026-06-30T14:40:14] DONE  qubo k=0.8 qubo k=0.8 acc=0.5626 [46/70 65.7%] eta=2m44s
+[2026-06-30T14:40:14] BEGIN mnist_address10 a=10 seed=2 k=0.8 stage=random k=0.8 [46/70]
+[2026-06-30T14:40:14] DONE  random k=0.8 random k=0.8 acc=0.4978 [47/70 67.1%] eta=2m34s
+[2026-06-30T14:40:14] BEGIN mnist_address10 a=10 seed=2 k=0.9 stage=qubo k=0.9 [47/70]
+[2026-06-30T14:40:40] DONE  qubo k=0.9 qubo k=0.9 acc=0.5446 [48/70 68.6%] eta=2m37s
+[2026-06-30T14:40:40] BEGIN mnist_address10 a=10 seed=2 k=0.9 stage=random k=0.9 [48/70]
+[2026-06-30T14:40:41] DONE  random k=0.9 random k=0.9 acc=0.5530 [49/70 70.0%] eta=2m26s
+[2026-06-30T14:40:41] BEGIN mnist_address10 a=10 seed=3 k=None stage=baseline [49/70]
+[2026-06-30T14:40:41] DONE  baseline baseline acc=0.5574 [50/70 71.4%] eta=2m16s
+[2026-06-30T14:40:41] BEGIN mnist_address10 a=10 seed=3 k=0.6 stage=qubo k=0.6 [50/70]
+[2026-06-30T14:41:19] DONE  qubo k=0.6 qubo k=0.6 acc=0.5790 [51/70 72.9%] eta=2m22s
+[2026-06-30T14:41:19] BEGIN mnist_address10 a=10 seed=3 k=0.6 stage=random k=0.6 [51/70]
+[2026-06-30T14:41:19] DONE  random k=0.6 random k=0.6 acc=0.4616 [52/70 74.3%] eta=2m12s
+[2026-06-30T14:41:19] BEGIN mnist_address10 a=10 seed=3 k=0.8 stage=qubo k=0.8 [52/70]
+[2026-06-30T14:41:50] DONE  qubo k=0.8 qubo k=0.8 acc=0.5882 [53/70 75.7%] eta=2m13s
+[2026-06-30T14:41:50] BEGIN mnist_address10 a=10 seed=3 k=0.8 stage=random k=0.8 [53/70]
+[2026-06-30T14:41:51] DONE  random k=0.8 random k=0.8 acc=0.5754 [54/70 77.1%] eta=2m02s
+[2026-06-30T14:41:51] BEGIN mnist_address10 a=10 seed=3 k=0.9 stage=qubo k=0.9 [54/70]
+[2026-06-30T14:42:17] DONE  qubo k=0.9 qubo k=0.9 acc=0.5702 [55/70 78.6%] eta=2m00s
+[2026-06-30T14:42:17] BEGIN mnist_address10 a=10 seed=3 k=0.9 stage=random k=0.9 [55/70]
+[2026-06-30T14:42:17] DONE  random k=0.9 random k=0.9 acc=0.5816 [56/70 80.0%] eta=1m50s
+[2026-06-30T14:42:17] BEGIN mnist_address10 a=10 seed=4 k=None stage=baseline [56/70]
+[2026-06-30T14:42:18] DONE  baseline baseline acc=0.5046 [57/70 81.4%] eta=1m40s
+[2026-06-30T14:42:18] BEGIN mnist_address10 a=10 seed=4 k=0.6 stage=qubo k=0.6 [57/70]
+[2026-06-30T14:42:55] DONE  qubo k=0.6 qubo k=0.6 acc=0.4948 [58/70 82.9%] eta=1m39s
+[2026-06-30T14:42:55] BEGIN mnist_address10 a=10 seed=4 k=0.6 stage=random k=0.6 [58/70]
+[2026-06-30T14:42:55] DONE  random k=0.6 random k=0.6 acc=0.5406 [59/70 84.3%] eta=1m29s
+[2026-06-30T14:42:55] BEGIN mnist_address10 a=10 seed=4 k=0.8 stage=qubo k=0.8 [59/70]
+[2026-06-30T14:43:27] DONE  qubo k=0.8 qubo k=0.8 acc=0.5154 [60/70 85.7%] eta=1m25s
+[2026-06-30T14:43:27] BEGIN mnist_address10 a=10 seed=4 k=0.8 stage=random k=0.8 [60/70]
+[2026-06-30T14:43:27] DONE  random k=0.8 random k=0.8 acc=0.4560 [61/70 87.1%] eta=1m15s
+[2026-06-30T14:43:27] BEGIN mnist_address10 a=10 seed=4 k=0.9 stage=qubo k=0.9 [61/70]
+[2026-06-30T14:43:53] DONE  qubo k=0.9 qubo k=0.9 acc=0.4914 [62/70 88.6%] eta=1m09s
+[2026-06-30T14:43:53] BEGIN mnist_address10 a=10 seed=4 k=0.9 stage=random k=0.9 [62/70]
+[2026-06-30T14:43:54] DONE  random k=0.9 random k=0.9 acc=0.4798 [63/70 90.0%] eta=1m00s
+[2026-06-30T14:43:54] BEGIN mnist_address10 a=10 seed=5 k=None stage=baseline [63/70]
+[2026-06-30T14:43:54] DONE  baseline baseline acc=0.5084 [64/70 91.4%] eta=50s
+[2026-06-30T14:43:54] BEGIN mnist_address10 a=10 seed=5 k=0.6 stage=qubo k=0.6 [64/70]

@@ -1,0 +1,730 @@
+
+================================================================================
+  PROGRESS MONITORING — encoding-sweep
+================================================================================
+  PID            : 90464
+  Progress JSON  : /home/natasha_fonseca/QUBO-WiZARD/experiments/encoding/progress.json
+  Progress log   : /home/natasha_fonseca/QUBO-WiZARD/experiments/encoding/run.log
+  Total experiments: 420
+  Monitor with   : watch -n2 cat /home/natasha_fonseca/QUBO-WiZARD/experiments/encoding/progress.json
+                   tail -f /home/natasha_fonseca/QUBO-WiZARD/experiments/encoding/run.log
+================================================================================
+
+##### dataset = emnist #####
+train:   0%|          | 0/20000 [00:00<?, ?it/s]train:   3%|▎         | 570/20000 [00:00<00:03, 5698.65it/s]train:   6%|▌         | 1215/20000 [00:00<00:03, 6139.80it/s]train:   9%|▉         | 1882/20000 [00:00<00:02, 6378.54it/s]train:  13%|█▎        | 2596/20000 [00:00<00:02, 6677.01it/s]train:  17%|█▋        | 3355/20000 [00:00<00:02, 7002.53it/s]train:  21%|██        | 4157/20000 [00:00<00:02, 7348.06it/s]train:  25%|██▌       | 5014/20000 [00:00<00:01, 7745.87it/s]train:  30%|██▉       | 5928/20000 [00:00<00:01, 8188.64it/s]train:  34%|███▍      | 6890/20000 [00:00<00:01, 8634.87it/s]train:  40%|███▉      | 7903/20000 [00:01<00:01, 9094.07it/s]train:  45%|████▍     | 8998/20000 [00:01<00:01, 9660.57it/s]train:  51%|█████     | 10151/20000 [00:01<00:00, 10227.71it/s]train:  57%|█████▋    | 11353/20000 [00:01<00:00, 10767.93it/s]train:  63%|██████▎   | 12575/20000 [00:01<00:00, 11205.03it/s]train:  69%|██████▉   | 13804/20000 [00:01<00:00, 11530.25it/s]train:  75%|███████▌  | 15049/20000 [00:01<00:00, 11805.22it/s]train:  81%|████████  | 16241/20000 [00:01<00:00, 11839.03it/s]train:  87%|████████▋ | 17480/20000 [00:01<00:00, 12003.14it/s]train:  94%|█████████▎| 18715/20000 [00:01<00:00, 12107.16it/s]train: 100%|█████████▉| 19945/20000 [00:02<00:00, 12162.50it/s]                                                               test:   0%|          | 0/5000 [00:00<?, ?it/s]test:  26%|██▌       | 1310/5000 [00:00<00:00, 13099.33it/s]test:  52%|█████▏    | 2620/5000 [00:00<00:00, 13060.51it/s]test:  79%|███████▊  | 3927/5000 [00:00<00:00, 12841.34it/s]                                                            
+--- emnist | T=1 (d_eff=784) | response=count ---
+    » progress 1/420 (0.2%)  ETA 50m56s
+  seed1 R=28 baseline acc=0.7644 train=0.11s
+    » progress 2/420 (0.5%)  ETA 50m21s
+    k=0.6 qubo acc=0.7340 solve=7.0s
+    » progress 3/420 (0.7%)  ETA 33m40s
+    » progress 4/420 (1.0%)  ETA 36m47s
+    k=0.8 qubo acc=0.7514 solve=6.6s
+    » progress 5/420 (1.2%)  ETA 29m30s
+    » progress 6/420 (1.4%)  ETA 31m23s
+    k=0.9 qubo acc=0.7572 solve=5.9s
+    » progress 7/420 (1.7%)  ETA 26m56s
+    » progress 8/420 (1.9%)  ETA 23m40s
+  seed2 R=28 baseline acc=0.7800 train=0.08s
+    » progress 9/420 (2.1%)  ETA 26m36s
+    k=0.6 qubo acc=0.7624 solve=7.2s
+    » progress 10/420 (2.4%)  ETA 23m56s
+    » progress 11/420 (2.6%)  ETA 25m58s
+    k=0.8 qubo acc=0.7666 solve=6.8s
+    » progress 12/420 (2.9%)  ETA 23m48s
+    » progress 13/420 (3.1%)  ETA 25m05s
+    k=0.9 qubo acc=0.7750 solve=6.0s
+    » progress 14/420 (3.3%)  ETA 23m16s
+    » progress 15/420 (3.6%)  ETA 21m45s
+  seed3 R=28 baseline acc=0.7828 train=0.09s
+    » progress 16/420 (3.8%)  ETA 23m25s
+    k=0.6 qubo acc=0.7654 solve=7.2s
+    » progress 17/420 (4.0%)  ETA 22m01s
+    » progress 18/420 (4.3%)  ETA 23m16s
+    k=0.8 qubo acc=0.7740 solve=6.7s
+    » progress 19/420 (4.5%)  ETA 22m01s
+    » progress 20/420 (4.8%)  ETA 22m54s
+    k=0.9 qubo acc=0.7770 solve=6.0s
+    » progress 21/420 (5.0%)  ETA 21m47s
+    » progress 22/420 (5.2%)  ETA 20m48s
+  seed4 R=28 baseline acc=0.7642 train=0.10s
+    » progress 23/420 (5.5%)  ETA 21m57s
+    k=0.6 qubo acc=0.7400 solve=7.2s
+    » progress 24/420 (5.7%)  ETA 21m00s
+    » progress 25/420 (6.0%)  ETA 21m55s
+    k=0.8 qubo acc=0.7506 solve=6.8s
+    » progress 26/420 (6.2%)  ETA 21m03s
+    » progress 27/420 (6.4%)  ETA 21m42s
+    k=0.9 qubo acc=0.7554 solve=6.0s
+    » progress 28/420 (6.7%)  ETA 20m53s
+    » progress 29/420 (6.9%)  ETA 20m10s
+  seed5 R=28 baseline acc=0.7352 train=0.07s
+    » progress 30/420 (7.1%)  ETA 21m03s
+    k=0.6 qubo acc=0.7058 solve=7.3s
+    » progress 31/420 (7.4%)  ETA 20m20s
+    » progress 32/420 (7.6%)  ETA 21m04s
+    k=0.8 qubo acc=0.7166 solve=6.9s
+    » progress 33/420 (7.9%)  ETA 20m23s
+    » progress 34/420 (8.1%)  ETA 20m55s
+    k=0.9 qubo acc=0.7258 solve=6.1s
+    » progress 35/420 (8.3%)  ETA 20m17s
+  [emnist/T1/count] config wall = 1.73 min
+
+--- emnist | T=1 (d_eff=784) | response=binary ---
+    » progress 36/420 (8.6%)  ETA 19m42s
+  seed1 R=28 baseline acc=0.9410 train=0.07s
+    » progress 37/420 (8.8%)  ETA 20m24s
+    k=0.6 qubo acc=0.9278 solve=7.3s
+    » progress 38/420 (9.0%)  ETA 19m49s
+    » progress 39/420 (9.3%)  ETA 20m19s
+    k=0.8 qubo acc=0.9360 solve=6.4s
+    » progress 40/420 (9.5%)  ETA 19m46s
+    » progress 41/420 (9.8%)  ETA 20m11s
+    k=0.9 qubo acc=0.9388 solve=6.0s
+    » progress 42/420 (10.0%)  ETA 19m40s
+    » progress 43/420 (10.2%)  ETA 19m11s
+  seed2 R=28 baseline acc=0.9418 train=0.07s
+    » progress 44/420 (10.5%)  ETA 19m42s
+    k=0.6 qubo acc=0.9184 solve=6.9s
+    » progress 45/420 (10.7%)  ETA 19m13s
+    » progress 46/420 (11.0%)  ETA 19m38s
+    k=0.8 qubo acc=0.9310 solve=6.5s
+    » progress 47/420 (11.2%)  ETA 19m11s
+    » progress 48/420 (11.4%)  ETA 19m30s
+    k=0.9 qubo acc=0.9364 solve=5.9s
+    » progress 49/420 (11.7%)  ETA 19m04s
+    » progress 50/420 (11.9%)  ETA 18m40s
+  seed3 R=28 baseline acc=0.9396 train=0.06s
+    » progress 51/420 (12.1%)  ETA 19m07s
+    k=0.6 qubo acc=0.9272 solve=7.1s
+    » progress 52/420 (12.4%)  ETA 18m42s
+    » progress 53/420 (12.6%)  ETA 19m03s
+    k=0.8 qubo acc=0.9332 solve=6.4s
+    » progress 54/420 (12.9%)  ETA 18m40s
+    » progress 55/420 (13.1%)  ETA 18m56s
+    k=0.9 qubo acc=0.9380 solve=5.9s
+    » progress 56/420 (13.3%)  ETA 18m33s
+    » progress 57/420 (13.6%)  ETA 18m12s
+  seed4 R=28 baseline acc=0.9378 train=0.07s
+    » progress 58/420 (13.8%)  ETA 18m36s
+    k=0.6 qubo acc=0.9202 solve=7.1s
+    » progress 59/420 (14.0%)  ETA 18m14s
+    » progress 60/420 (14.3%)  ETA 18m32s
+    k=0.8 qubo acc=0.9316 solve=6.4s
+    » progress 61/420 (14.5%)  ETA 18m11s
+    » progress 62/420 (14.8%)  ETA 18m25s
+    k=0.9 qubo acc=0.9336 solve=5.8s
+    » progress 63/420 (15.0%)  ETA 18m05s
+    » progress 64/420 (15.2%)  ETA 17m46s
+  seed5 R=28 baseline acc=0.9388 train=0.08s
+    » progress 65/420 (15.5%)  ETA 18m05s
+    k=0.6 qubo acc=0.9256 solve=6.9s
+    » progress 66/420 (15.7%)  ETA 17m46s
+    » progress 67/420 (16.0%)  ETA 18m00s
+    k=0.8 qubo acc=0.9316 solve=6.2s
+    » progress 68/420 (16.2%)  ETA 17m42s
+    » progress 69/420 (16.4%)  ETA 17m53s
+    k=0.9 qubo acc=0.9384 solve=5.8s
+    » progress 70/420 (16.7%)  ETA 17m35s
+  [emnist/T1/binary] config wall = 1.68 min
+
+--- emnist | T=2 (d_eff=1568) | response=count ---
+    » progress 71/420 (16.9%)  ETA 17m20s
+  seed1 R=56 baseline acc=0.7324 train=0.21s
+    » progress 72/420 (17.1%)  ETA 18m45s
+    k=0.6 qubo acc=0.7066 solve=20.9s
+    » progress 73/420 (17.4%)  ETA 18m27s
+    » progress 74/420 (17.6%)  ETA 19m34s
+    k=0.8 qubo acc=0.7156 solve=18.0s
+    » progress 75/420 (17.9%)  ETA 19m16s
+    » progress 76/420 (18.1%)  ETA 20m11s
+    k=0.9 qubo acc=0.7216 solve=16.2s
+    » progress 77/420 (18.3%)  ETA 19m53s
+    » progress 78/420 (18.6%)  ETA 19m36s
+  seed2 R=56 baseline acc=0.7058 train=0.22s
+    » progress 79/420 (18.8%)  ETA 20m49s
+    k=0.6 qubo acc=0.6840 solve=20.9s
+    » progress 80/420 (19.0%)  ETA 20m30s
+    » progress 81/420 (19.3%)  ETA 21m28s
+    k=0.8 qubo acc=0.6926 solve=18.1s
+    » progress 82/420 (19.5%)  ETA 21m09s
+    » progress 83/420 (19.8%)  ETA 21m57s
+    k=0.9 qubo acc=0.6976 solve=16.2s
+    » progress 84/420 (20.0%)  ETA 21m38s
+    » progress 85/420 (20.2%)  ETA 21m20s
+  seed3 R=56 baseline acc=0.7174 train=0.20s
+    » progress 86/420 (20.5%)  ETA 22m24s
+    k=0.6 qubo acc=0.6940 solve=20.9s
+    » progress 87/420 (20.7%)  ETA 22m05s
+    » progress 88/420 (21.0%)  ETA 22m56s
+    k=0.8 qubo acc=0.7068 solve=18.3s
+    » progress 89/420 (21.2%)  ETA 22m37s
+    » progress 90/420 (21.4%)  ETA 23m19s
+    k=0.9 qubo acc=0.7082 solve=16.6s
+    » progress 91/420 (21.7%)  ETA 23m00s
+    » progress 92/420 (21.9%)  ETA 22m42s
+  seed4 R=56 baseline acc=0.7450 train=0.22s
+    » progress 93/420 (22.1%)  ETA 23m38s
+    k=0.6 qubo acc=0.7210 solve=20.8s
+    » progress 94/420 (22.4%)  ETA 23m19s
+    » progress 95/420 (22.6%)  ETA 24m04s
+    k=0.8 qubo acc=0.7326 solve=18.6s
+    » progress 96/420 (22.9%)  ETA 23m45s
+    » progress 97/420 (23.1%)  ETA 24m22s
+    k=0.9 qubo acc=0.7362 solve=16.5s
+    » progress 98/420 (23.3%)  ETA 24m03s
+    » progress 99/420 (23.6%)  ETA 23m45s
+  seed5 R=56 baseline acc=0.7042 train=0.22s
+    » progress 100/420 (23.8%)  ETA 24m36s
+    k=0.6 qubo acc=0.6730 solve=21.4s
+    » progress 101/420 (24.0%)  ETA 24m17s
+    » progress 102/420 (24.3%)  ETA 24m56s
+    k=0.8 qubo acc=0.6914 solve=18.3s
+    » progress 103/420 (24.5%)  ETA 24m37s
+    » progress 104/420 (24.8%)  ETA 25m09s
+    k=0.9 qubo acc=0.6976 solve=16.6s
+    » progress 105/420 (25.0%)  ETA 24m51s
+  [emnist/T2/count] config wall = 4.76 min
+
+--- emnist | T=2 (d_eff=1568) | response=binary ---
+    » progress 106/420 (25.2%)  ETA 24m33s
+  seed1 R=56 baseline acc=0.9428 train=0.20s
+    » progress 107/420 (25.5%)  ETA 25m16s
+    k=0.6 qubo acc=0.9312 solve=20.8s
+    » progress 108/420 (25.7%)  ETA 24m58s
+    » progress 109/420 (26.0%)  ETA 25m32s
+    k=0.8 qubo acc=0.9354 solve=18.4s
+    » progress 110/420 (26.2%)  ETA 25m14s
+    » progress 111/420 (26.4%)  ETA 25m41s
+    k=0.9 qubo acc=0.9386 solve=16.3s
+    » progress 112/420 (26.7%)  ETA 25m23s
+    » progress 113/420 (26.9%)  ETA 25m06s
+  seed2 R=56 baseline acc=0.9454 train=0.21s
+    » progress 114/420 (27.1%)  ETA 25m44s
+    k=0.6 qubo acc=0.9296 solve=20.9s
+    » progress 115/420 (27.4%)  ETA 25m26s
+    » progress 116/420 (27.6%)  ETA 25m57s
+    k=0.8 qubo acc=0.9402 solve=18.4s
+    » progress 117/420 (27.9%)  ETA 25m39s
+    » progress 118/420 (28.1%)  ETA 26m02s
+    k=0.9 qubo acc=0.9424 solve=15.7s
+    » progress 119/420 (28.3%)  ETA 25m44s
+    » progress 120/420 (28.6%)  ETA 25m27s
+  seed3 R=56 baseline acc=0.9430 train=0.21s
+    » progress 121/420 (28.8%)  ETA 26m03s
+    k=0.6 qubo acc=0.9340 solve=21.4s
+    » progress 122/420 (29.0%)  ETA 25m45s
+    » progress 123/420 (29.3%)  ETA 26m12s
+    k=0.8 qubo acc=0.9372 solve=18.6s
+    » progress 124/420 (29.5%)  ETA 25m55s
+    » progress 125/420 (29.8%)  ETA 26m15s
+    k=0.9 qubo acc=0.9410 solve=15.7s
+    » progress 126/420 (30.0%)  ETA 25m57s
+    » progress 127/420 (30.2%)  ETA 25m41s
+  seed4 R=56 baseline acc=0.9484 train=0.21s
+    » progress 128/420 (30.5%)  ETA 26m12s
+    k=0.6 qubo acc=0.9366 solve=21.0s
+    » progress 129/420 (30.7%)  ETA 25m55s
+    » progress 130/420 (31.0%)  ETA 26m19s
+    k=0.8 qubo acc=0.9440 solve=18.4s
+    » progress 131/420 (31.2%)  ETA 26m02s
+    » progress 132/420 (31.4%)  ETA 26m20s
+    k=0.9 qubo acc=0.9452 solve=16.1s
+    » progress 133/420 (31.7%)  ETA 26m03s
+    » progress 134/420 (31.9%)  ETA 25m47s
+  seed5 R=56 baseline acc=0.9440 train=0.21s
+    » progress 135/420 (32.1%)  ETA 26m15s
+    k=0.6 qubo acc=0.9388 solve=20.8s
+    » progress 136/420 (32.4%)  ETA 25m58s
+    » progress 137/420 (32.6%)  ETA 26m19s
+    k=0.8 qubo acc=0.9408 solve=18.2s
+    » progress 138/420 (32.9%)  ETA 26m03s
+    » progress 139/420 (33.1%)  ETA 26m18s
+    k=0.9 qubo acc=0.9414 solve=15.6s
+    » progress 140/420 (33.3%)  ETA 26m01s
+  [emnist/T2/binary] config wall = 4.73 min
+
+--- emnist | T=3 (d_eff=2352) | response=count ---
+    » progress 141/420 (33.6%)  ETA 25m46s
+  seed1 R=84 baseline acc=0.7118 train=0.36s
+    » progress 142/420 (33.8%)  ETA 26m53s
+    k=0.6 qubo acc=0.6742 solve=42.0s
+    » progress 143/420 (34.0%)  ETA 26m36s
+    » progress 144/420 (34.3%)  ETA 27m26s
+    k=0.8 qubo acc=0.6940 solve=34.5s
+    » progress 145/420 (34.5%)  ETA 27m09s
+    » progress 146/420 (34.8%)  ETA 27m52s
+    k=0.9 qubo acc=0.6992 solve=31.6s
+    » progress 147/420 (35.0%)  ETA 27m35s
+    » progress 148/420 (35.2%)  ETA 27m19s
+  seed2 R=84 baseline acc=0.6986 train=0.34s
+    » progress 149/420 (35.5%)  ETA 28m22s
+    k=0.6 qubo acc=0.6610 solve=43.6s
+    » progress 150/420 (35.7%)  ETA 28m05s
+    » progress 151/420 (36.0%)  ETA 28m56s
+    k=0.8 qubo acc=0.6840 solve=38.0s
+    » progress 152/420 (36.2%)  ETA 28m39s
+    » progress 153/420 (36.4%)  ETA 29m16s
+    k=0.9 qubo acc=0.6892 solve=31.2s
+    » progress 154/420 (36.7%)  ETA 28m58s
+    » progress 155/420 (36.9%)  ETA 28m42s
+  seed3 R=84 baseline acc=0.6864 train=0.36s
+    » progress 156/420 (37.1%)  ETA 29m36s
+    k=0.6 qubo acc=0.6484 solve=41.9s
+    » progress 157/420 (37.4%)  ETA 29m18s
+    » progress 158/420 (37.6%)  ETA 29m59s
+    k=0.8 qubo acc=0.6638 solve=34.9s
+    » progress 159/420 (37.9%)  ETA 29m41s
+    » progress 160/420 (38.1%)  ETA 30m13s
+    k=0.9 qubo acc=0.6714 solve=30.2s
+    » progress 161/420 (38.3%)  ETA 29m55s
+    » progress 162/420 (38.6%)  ETA 29m38s
+  seed4 R=84 baseline acc=0.7066 train=0.37s
+    » progress 163/420 (38.8%)  ETA 30m29s
+    k=0.6 qubo acc=0.6822 solve=43.2s
+    » progress 164/420 (39.0%)  ETA 30m11s
+    » progress 165/420 (39.3%)  ETA 30m47s
+    k=0.8 qubo acc=0.6942 solve=34.9s
+    » progress 166/420 (39.5%)  ETA 30m29s
+    » progress 167/420 (39.8%)  ETA 30m59s
+    k=0.9 qubo acc=0.7016 solve=31.1s
+    » progress 168/420 (40.0%)  ETA 30m41s
+    » progress 169/420 (40.2%)  ETA 30m24s
+  seed5 R=84 baseline acc=0.6500 train=0.25s
+    » progress 170/420 (40.5%)  ETA 31m08s
+    k=0.6 qubo acc=0.6190 solve=42.3s
+    » progress 171/420 (40.7%)  ETA 30m50s
+    » progress 172/420 (41.0%)  ETA 31m23s
+    k=0.8 qubo acc=0.6368 solve=35.2s
+    » progress 173/420 (41.2%)  ETA 31m05s
+    » progress 174/420 (41.4%)  ETA 31m32s
+    k=0.9 qubo acc=0.6416 solve=31.9s
+    » progress 175/420 (41.7%)  ETA 31m14s
+  [emnist/T3/count] config wall = 9.30 min
+
+--- emnist | T=3 (d_eff=2352) | response=binary ---
+    » progress 176/420 (41.9%)  ETA 30m57s
+  seed1 R=84 baseline acc=0.9480 train=0.26s
+    » progress 177/420 (42.1%)  ETA 31m41s
+    k=0.6 qubo acc=0.9396 solve=45.1s
+    » progress 178/420 (42.4%)  ETA 31m23s
+    » progress 179/420 (42.6%)  ETA 31m52s
+    k=0.8 qubo acc=0.9472 solve=35.3s
+    » progress 180/420 (42.9%)  ETA 31m34s
+    » progress 181/420 (43.1%)  ETA 31m58s
+    k=0.9 qubo acc=0.9482 solve=31.2s
+    » progress 182/420 (43.3%)  ETA 31m39s
+    » progress 183/420 (43.6%)  ETA 31m22s
+  seed2 R=84 baseline acc=0.9478 train=0.25s
+    » progress 184/420 (43.8%)  ETA 32m01s
+    k=0.6 qubo acc=0.9402 solve=44.0s
+    » progress 185/420 (44.0%)  ETA 31m42s
+    » progress 186/420 (44.3%)  ETA 32m09s
+    k=0.8 qubo acc=0.9470 solve=35.3s
+    » progress 187/420 (44.5%)  ETA 31m51s
+    » progress 188/420 (44.8%)  ETA 32m11s
+    k=0.9 qubo acc=0.9466 solve=31.2s
+    » progress 189/420 (45.0%)  ETA 31m53s
+    » progress 190/420 (45.2%)  ETA 31m35s
+  seed3 R=84 baseline acc=0.9486 train=0.25s
+    » progress 191/420 (45.5%)  ETA 32m10s
+    k=0.6 qubo acc=0.9430 solve=44.0s
+    » progress 192/420 (45.7%)  ETA 31m52s
+    » progress 193/420 (46.0%)  ETA 32m16s
+    k=0.8 qubo acc=0.9460 solve=35.3s
+    » progress 194/420 (46.2%)  ETA 31m58s
+    » progress 195/420 (46.4%)  ETA 32m16s
+    k=0.9 qubo acc=0.9462 solve=31.3s
+    » progress 196/420 (46.7%)  ETA 31m58s
+    » progress 197/420 (46.9%)  ETA 31m40s
+  seed4 R=84 baseline acc=0.9468 train=0.25s
+    » progress 198/420 (47.1%)  ETA 32m11s
+    k=0.6 qubo acc=0.9372 solve=43.7s
+    » progress 199/420 (47.4%)  ETA 31m53s
+    » progress 200/420 (47.6%)  ETA 32m14s
+    k=0.8 qubo acc=0.9434 solve=35.3s
+    » progress 201/420 (47.9%)  ETA 31m56s
+    » progress 202/420 (48.1%)  ETA 32m12s
+    k=0.9 qubo acc=0.9444 solve=31.2s
+    » progress 203/420 (48.3%)  ETA 31m54s
+    » progress 204/420 (48.6%)  ETA 31m36s
+  seed5 R=84 baseline acc=0.9510 train=0.25s
+    » progress 205/420 (48.8%)  ETA 32m05s
+    k=0.6 qubo acc=0.9442 solve=43.9s
+    » progress 206/420 (49.0%)  ETA 31m47s
+    » progress 207/420 (49.3%)  ETA 32m05s
+    k=0.8 qubo acc=0.9486 solve=35.5s
+    » progress 208/420 (49.5%)  ETA 31m47s
+    » progress 209/420 (49.8%)  ETA 32m01s
+    k=0.9 qubo acc=0.9510 solve=31.2s
+    » progress 210/420 (50.0%)  ETA 31m43s
+  [emnist/T3/binary] config wall = 9.41 min
+
+##### dataset = mnist #####
+train:   0%|          | 0/20000 [00:00<?, ?it/s]train:   7%|▋         | 1430/20000 [00:00<00:01, 14296.03it/s]train:  14%|█▍        | 2900/20000 [00:00<00:01, 14531.25it/s]train:  22%|██▏       | 4393/20000 [00:00<00:01, 14709.03it/s]train:  29%|██▉       | 5880/20000 [00:00<00:00, 14768.44it/s]train:  37%|███▋      | 7370/20000 [00:00<00:00, 14815.48it/s]train:  44%|████▍     | 8861/20000 [00:00<00:00, 14846.99it/s]train:  52%|█████▏    | 10346/20000 [00:00<00:00, 14826.20it/s]train:  59%|█████▉    | 11836/20000 [00:00<00:00, 14849.23it/s]train:  67%|██████▋   | 13323/20000 [00:00<00:00, 14852.81it/s]train:  74%|███████▍  | 14809/20000 [00:01<00:00, 14801.87it/s]train:  81%|████████▏ | 16290/20000 [00:01<00:00, 14368.71it/s]train:  89%|████████▊ | 17730/20000 [00:01<00:00, 14239.71it/s]train:  96%|█████████▌| 19156/20000 [00:01<00:00, 13885.31it/s]                                                               test:   0%|          | 0/5000 [00:00<?, ?it/s]test:  30%|██▉       | 1477/5000 [00:00<00:00, 14763.99it/s]test:  59%|█████▉    | 2973/5000 [00:00<00:00, 14875.51it/s]test:  89%|████████▉ | 4465/5000 [00:00<00:00, 14893.73it/s]                                                            
+--- mnist | T=1 (d_eff=784) | response=count ---
+    » progress 211/420 (50.2%)  ETA 31m27s
+  seed1 R=28 baseline acc=0.6376 train=0.05s
+    » progress 212/420 (50.5%)  ETA 31m16s
+    k=0.6 qubo acc=0.5998 solve=7.0s
+    » progress 213/420 (50.7%)  ETA 30m58s
+    » progress 214/420 (51.0%)  ETA 30m47s
+    k=0.8 qubo acc=0.6212 solve=6.7s
+    » progress 215/420 (51.2%)  ETA 30m30s
+    » progress 216/420 (51.4%)  ETA 30m18s
+    k=0.9 qubo acc=0.6290 solve=6.1s
+    » progress 217/420 (51.7%)  ETA 30m01s
+    » progress 218/420 (51.9%)  ETA 29m44s
+  seed2 R=28 baseline acc=0.6594 train=0.05s
+    » progress 219/420 (52.1%)  ETA 29m34s
+    k=0.6 qubo acc=0.6220 solve=7.0s
+    » progress 220/420 (52.4%)  ETA 29m17s
+    » progress 221/420 (52.6%)  ETA 29m06s
+    k=0.8 qubo acc=0.6430 solve=6.7s
+    » progress 222/420 (52.9%)  ETA 28m50s
+    » progress 223/420 (53.1%)  ETA 28m39s
+    k=0.9 qubo acc=0.6504 solve=6.1s
+    » progress 224/420 (53.3%)  ETA 28m22s
+    » progress 225/420 (53.6%)  ETA 28m06s
+  seed3 R=28 baseline acc=0.6784 train=0.05s
+    » progress 226/420 (53.8%)  ETA 27m56s
+    k=0.6 qubo acc=0.6596 solve=6.9s
+    » progress 227/420 (54.0%)  ETA 27m40s
+    » progress 228/420 (54.3%)  ETA 27m30s
+    k=0.8 qubo acc=0.6674 solve=6.7s
+    » progress 229/420 (54.5%)  ETA 27m15s
+    » progress 230/420 (54.8%)  ETA 27m04s
+    k=0.9 qubo acc=0.6724 solve=6.0s
+    » progress 231/420 (55.0%)  ETA 26m48s
+    » progress 232/420 (55.2%)  ETA 26m33s
+  seed4 R=28 baseline acc=0.5692 train=0.05s
+    » progress 233/420 (55.5%)  ETA 26m24s
+    k=0.6 qubo acc=0.5328 solve=7.0s
+    » progress 234/420 (55.7%)  ETA 26m08s
+    » progress 235/420 (56.0%)  ETA 25m59s
+    k=0.8 qubo acc=0.5532 solve=6.6s
+    » progress 236/420 (56.2%)  ETA 25m44s
+    » progress 237/420 (56.4%)  ETA 25m34s
+    k=0.9 qubo acc=0.5548 solve=6.1s
+    » progress 238/420 (56.7%)  ETA 25m19s
+    » progress 239/420 (56.9%)  ETA 25m04s
+  seed5 R=28 baseline acc=0.6056 train=0.05s
+    » progress 240/420 (57.1%)  ETA 24m55s
+    k=0.6 qubo acc=0.5616 solve=7.0s
+    » progress 241/420 (57.4%)  ETA 24m41s
+    » progress 242/420 (57.6%)  ETA 24m31s
+    k=0.8 qubo acc=0.5820 solve=6.7s
+    » progress 243/420 (57.9%)  ETA 24m17s
+    » progress 244/420 (58.1%)  ETA 24m07s
+    k=0.9 qubo acc=0.5890 solve=6.0s
+    » progress 245/420 (58.3%)  ETA 23m53s
+  [mnist/T1/count] config wall = 1.70 min
+
+--- mnist | T=1 (d_eff=784) | response=binary ---
+    » progress 246/420 (58.6%)  ETA 23m39s
+  seed1 R=28 baseline acc=0.9074 train=0.05s
+    » progress 247/420 (58.8%)  ETA 23m31s
+    k=0.6 qubo acc=0.8816 solve=7.3s
+    » progress 248/420 (59.0%)  ETA 23m17s
+    » progress 249/420 (59.3%)  ETA 23m08s
+    k=0.8 qubo acc=0.9016 solve=6.4s
+    » progress 250/420 (59.5%)  ETA 22m54s
+    » progress 251/420 (59.8%)  ETA 22m45s
+    k=0.9 qubo acc=0.9044 solve=5.9s
+    » progress 252/420 (60.0%)  ETA 22m31s
+    » progress 253/420 (60.2%)  ETA 22m18s
+  seed2 R=28 baseline acc=0.9042 train=0.06s
+    » progress 254/420 (60.5%)  ETA 22m09s
+    k=0.6 qubo acc=0.8730 solve=7.1s
+    » progress 255/420 (60.7%)  ETA 21m56s
+    » progress 256/420 (61.0%)  ETA 21m47s
+    k=0.8 qubo acc=0.8960 solve=6.5s
+    » progress 257/420 (61.2%)  ETA 21m34s
+    » progress 258/420 (61.4%)  ETA 21m25s
+    k=0.9 qubo acc=0.9032 solve=6.1s
+    » progress 259/420 (61.7%)  ETA 21m13s
+    » progress 260/420 (61.9%)  ETA 21m00s
+  seed3 R=28 baseline acc=0.9096 train=0.05s
+    » progress 261/420 (62.1%)  ETA 20m52s
+    k=0.6 qubo acc=0.8866 solve=7.1s
+    » progress 262/420 (62.4%)  ETA 20m39s
+    » progress 263/420 (62.6%)  ETA 20m30s
+    k=0.8 qubo acc=0.9002 solve=6.4s
+    » progress 264/420 (62.9%)  ETA 20m18s
+    » progress 265/420 (63.1%)  ETA 20m09s
+    k=0.9 qubo acc=0.9056 solve=5.9s
+    » progress 266/420 (63.3%)  ETA 19m57s
+    » progress 267/420 (63.6%)  ETA 19m45s
+  seed4 R=28 baseline acc=0.9046 train=0.05s
+    » progress 268/420 (63.8%)  ETA 19m37s
+    k=0.6 qubo acc=0.8860 solve=7.2s
+    » progress 269/420 (64.0%)  ETA 19m25s
+    » progress 270/420 (64.3%)  ETA 19m16s
+    k=0.8 qubo acc=0.8962 solve=6.4s
+    » progress 271/420 (64.5%)  ETA 19m04s
+    » progress 272/420 (64.8%)  ETA 18m56s
+    k=0.9 qubo acc=0.9008 solve=5.9s
+    » progress 273/420 (65.0%)  ETA 18m44s
+    » progress 274/420 (65.2%)  ETA 18m32s
+  seed5 R=28 baseline acc=0.9006 train=0.06s
+    » progress 275/420 (65.5%)  ETA 18m25s
+    k=0.6 qubo acc=0.8816 solve=7.2s
+    » progress 276/420 (65.7%)  ETA 18m13s
+    » progress 277/420 (66.0%)  ETA 18m05s
+    k=0.8 qubo acc=0.8948 solve=6.3s
+    » progress 278/420 (66.2%)  ETA 17m53s
+    » progress 279/420 (66.4%)  ETA 17m45s
+    k=0.9 qubo acc=0.8958 solve=5.9s
+    » progress 280/420 (66.7%)  ETA 17m34s
+  [mnist/T1/binary] config wall = 1.68 min
+
+--- mnist | T=2 (d_eff=1568) | response=count ---
+    » progress 281/420 (66.9%)  ETA 17m23s
+  seed1 R=56 baseline acc=0.5884 train=0.15s
+    » progress 282/420 (67.1%)  ETA 17m23s
+    k=0.6 qubo acc=0.5670 solve=22.4s
+    » progress 283/420 (67.4%)  ETA 17m11s
+    » progress 284/420 (67.6%)  ETA 17m09s
+    k=0.8 qubo acc=0.5700 solve=18.4s
+    » progress 285/420 (67.9%)  ETA 16m58s
+    » progress 286/420 (68.1%)  ETA 16m55s
+    k=0.9 qubo acc=0.5830 solve=16.9s
+    » progress 287/420 (68.3%)  ETA 16m44s
+    » progress 288/420 (68.6%)  ETA 16m33s
+  seed2 R=56 baseline acc=0.5856 train=0.15s
+    » progress 289/420 (68.8%)  ETA 16m32s
+    k=0.6 qubo acc=0.5492 solve=22.5s
+    » progress 290/420 (69.0%)  ETA 16m22s
+    » progress 291/420 (69.3%)  ETA 16m19s
+    k=0.8 qubo acc=0.5658 solve=18.4s
+    » progress 292/420 (69.5%)  ETA 16m08s
+    » progress 293/420 (69.8%)  ETA 16m04s
+    k=0.9 qubo acc=0.5756 solve=16.2s
+    » progress 294/420 (70.0%)  ETA 15m53s
+    » progress 295/420 (70.2%)  ETA 15m43s
+  seed3 R=56 baseline acc=0.5866 train=0.14s
+    » progress 296/420 (70.5%)  ETA 15m42s
+    k=0.6 qubo acc=0.5328 solve=22.3s
+    » progress 297/420 (70.7%)  ETA 15m31s
+    » progress 298/420 (71.0%)  ETA 15m28s
+    k=0.8 qubo acc=0.5612 solve=18.5s
+    » progress 299/420 (71.2%)  ETA 15m17s
+    » progress 300/420 (71.4%)  ETA 15m13s
+    k=0.9 qubo acc=0.5716 solve=16.3s
+    » progress 301/420 (71.7%)  ETA 15m03s
+    » progress 302/420 (71.9%)  ETA 14m52s
+  seed4 R=56 baseline acc=0.6236 train=0.15s
+    » progress 303/420 (72.1%)  ETA 14m50s
+    k=0.6 qubo acc=0.6022 solve=22.2s
+    » progress 304/420 (72.4%)  ETA 14m40s
+    » progress 305/420 (72.6%)  ETA 14m37s
+    k=0.8 qubo acc=0.6104 solve=18.9s
+    » progress 306/420 (72.9%)  ETA 14m26s
+    » progress 307/420 (73.1%)  ETA 14m22s
+    k=0.9 qubo acc=0.6182 solve=16.6s
+    » progress 308/420 (73.3%)  ETA 14m12s
+    » progress 309/420 (73.6%)  ETA 14m01s
+  seed5 R=56 baseline acc=0.5874 train=0.15s
+    » progress 310/420 (73.8%)  ETA 13m59s
+    k=0.6 qubo acc=0.5558 solve=22.2s
+    » progress 311/420 (74.0%)  ETA 13m49s
+    » progress 312/420 (74.3%)  ETA 13m45s
+    k=0.8 qubo acc=0.5686 solve=18.4s
+    » progress 313/420 (74.5%)  ETA 13m35s
+    » progress 314/420 (74.8%)  ETA 13m30s
+    k=0.9 qubo acc=0.5794 solve=16.3s
+    » progress 315/420 (75.0%)  ETA 13m20s
+  [mnist/T2/count] config wall = 4.88 min
+
+--- mnist | T=2 (d_eff=1568) | response=binary ---
+    » progress 316/420 (75.2%)  ETA 13m10s
+  seed1 R=56 baseline acc=0.9200 train=0.15s
+    » progress 317/420 (75.5%)  ETA 13m07s
+    k=0.6 qubo acc=0.9086 solve=21.5s
+    » progress 318/420 (75.7%)  ETA 12m57s
+    » progress 319/420 (76.0%)  ETA 12m53s
+    k=0.8 qubo acc=0.9154 solve=18.9s
+    » progress 320/420 (76.2%)  ETA 12m43s
+    » progress 321/420 (76.4%)  ETA 12m38s
+    k=0.9 qubo acc=0.9176 solve=16.1s
+    » progress 322/420 (76.7%)  ETA 12m28s
+    » progress 323/420 (76.9%)  ETA 12m18s
+  seed2 R=56 baseline acc=0.9178 train=0.15s
+    » progress 324/420 (77.1%)  ETA 12m15s
+    k=0.6 qubo acc=0.8994 solve=21.5s
+    » progress 325/420 (77.4%)  ETA 12m05s
+    » progress 326/420 (77.6%)  ETA 12m01s
+    k=0.8 qubo acc=0.9046 solve=19.1s
+    » progress 327/420 (77.9%)  ETA 11m51s
+    » progress 328/420 (78.1%)  ETA 11m46s
+    k=0.9 qubo acc=0.9118 solve=16.3s
+    » progress 329/420 (78.3%)  ETA 11m36s
+    » progress 330/420 (78.6%)  ETA 11m26s
+  seed3 R=56 baseline acc=0.9158 train=0.14s
+    » progress 331/420 (78.8%)  ETA 11m22s
+    k=0.6 qubo acc=0.9050 solve=21.5s
+    » progress 332/420 (79.0%)  ETA 11m13s
+    » progress 333/420 (79.3%)  ETA 11m08s
+    k=0.8 qubo acc=0.9106 solve=19.1s
+    » progress 334/420 (79.5%)  ETA 10m58s
+    » progress 335/420 (79.8%)  ETA 10m53s
+    k=0.9 qubo acc=0.9148 solve=16.1s
+    » progress 336/420 (80.0%)  ETA 10m43s
+    » progress 337/420 (80.2%)  ETA 10m34s
+  seed4 R=56 baseline acc=0.9154 train=0.15s
+    » progress 338/420 (80.5%)  ETA 10m30s
+    k=0.6 qubo acc=0.9032 solve=21.6s
+    » progress 339/420 (80.7%)  ETA 10m20s
+    » progress 340/420 (81.0%)  ETA 10m15s
+    k=0.8 qubo acc=0.9168 solve=19.1s
+    » progress 341/420 (81.2%)  ETA 10m06s
+    » progress 342/420 (81.4%)  ETA 10m00s
+    k=0.9 qubo acc=0.9126 solve=16.1s
+    » progress 343/420 (81.7%)  ETA 9m51s
+    » progress 344/420 (81.9%)  ETA 9m41s
+  seed5 R=56 baseline acc=0.9176 train=0.15s
+    » progress 345/420 (82.1%)  ETA 9m37s
+    k=0.6 qubo acc=0.9114 solve=21.5s
+    » progress 346/420 (82.4%)  ETA 9m28s
+    » progress 347/420 (82.6%)  ETA 9m22s
+    k=0.8 qubo acc=0.9166 solve=18.9s
+    » progress 348/420 (82.9%)  ETA 9m13s
+    » progress 349/420 (83.1%)  ETA 9m07s
+    k=0.9 qubo acc=0.9172 solve=16.1s
+    » progress 350/420 (83.3%)  ETA 8m58s
+  [mnist/T2/binary] config wall = 4.84 min
+
+--- mnist | T=3 (d_eff=2352) | response=count ---
+    » progress 351/420 (83.6%)  ETA 8m49s
+  seed1 R=84 baseline acc=0.6172 train=0.26s
+    » progress 352/420 (83.8%)  ETA 8m48s
+    k=0.6 qubo acc=0.5922 solve=42.3s
+    » progress 353/420 (84.0%)  ETA 8m39s
+    » progress 354/420 (84.3%)  ETA 8m36s
+    k=0.8 qubo acc=0.6030 solve=36.8s
+    » progress 355/420 (84.5%)  ETA 8m27s
+    » progress 356/420 (84.8%)  ETA 8m24s
+    k=0.9 qubo acc=0.6098 solve=31.1s
+    » progress 357/420 (85.0%)  ETA 8m14s
+    » progress 358/420 (85.2%)  ETA 8m05s
+  seed2 R=84 baseline acc=0.6000 train=0.25s
+    » progress 359/420 (85.5%)  ETA 8m03s
+    k=0.6 qubo acc=0.5654 solve=42.2s
+    » progress 360/420 (85.7%)  ETA 7m54s
+    » progress 361/420 (86.0%)  ETA 7m51s
+    k=0.8 qubo acc=0.5844 solve=37.3s
+    » progress 362/420 (86.2%)  ETA 7m42s
+    » progress 363/420 (86.4%)  ETA 7m38s
+    k=0.9 qubo acc=0.5946 solve=31.6s
+    » progress 364/420 (86.7%)  ETA 7m28s
+    » progress 365/420 (86.9%)  ETA 7m19s
+  seed3 R=84 baseline acc=0.5580 train=0.27s
+    » progress 366/420 (87.1%)  ETA 7m16s
+    k=0.6 qubo acc=0.5126 solve=43.5s
+    » progress 367/420 (87.4%)  ETA 7m07s
+    » progress 368/420 (87.6%)  ETA 7m03s
+    k=0.8 qubo acc=0.5356 solve=37.4s
+    » progress 369/420 (87.9%)  ETA 6m54s
+    » progress 370/420 (88.1%)  ETA 6m49s
+    k=0.9 qubo acc=0.5428 solve=32.0s
+    » progress 371/420 (88.3%)  ETA 6m40s
+    » progress 372/420 (88.6%)  ETA 6m31s
+  seed4 R=84 baseline acc=0.5966 train=0.28s
+    » progress 373/420 (88.8%)  ETA 6m27s
+    k=0.6 qubo acc=0.5706 solve=42.4s
+    » progress 374/420 (89.0%)  ETA 6m18s
+    » progress 375/420 (89.3%)  ETA 6m13s
+    k=0.8 qubo acc=0.5872 solve=36.3s
+    » progress 376/420 (89.5%)  ETA 6m04s
+    » progress 377/420 (89.8%)  ETA 5m58s
+    k=0.9 qubo acc=0.5892 solve=30.8s
+    » progress 378/420 (90.0%)  ETA 5m49s
+    » progress 379/420 (90.2%)  ETA 5m40s
+  seed5 R=84 baseline acc=0.5480 train=0.28s
+    » progress 380/420 (90.5%)  ETA 5m35s
+    k=0.6 qubo acc=0.4956 solve=41.4s
+    » progress 381/420 (90.7%)  ETA 5m26s
+    » progress 382/420 (91.0%)  ETA 5m20s
+    k=0.8 qubo acc=0.5288 solve=35.8s
+    » progress 383/420 (91.2%)  ETA 5m11s
+    » progress 384/420 (91.4%)  ETA 5m05s
+    k=0.9 qubo acc=0.5366 solve=30.4s
+    » progress 385/420 (91.7%)  ETA 4m55s
+  [mnist/T3/count] config wall = 9.36 min
+
+--- mnist | T=3 (d_eff=2352) | response=binary ---
+    » progress 386/420 (91.9%)  ETA 4m46s
+  seed1 R=84 baseline acc=0.9180 train=0.27s
+    » progress 387/420 (92.1%)  ETA 4m41s
+    k=0.6 qubo acc=0.9066 solve=43.8s
+    » progress 388/420 (92.4%)  ETA 4m32s
+    » progress 389/420 (92.6%)  ETA 4m25s
+    k=0.8 qubo acc=0.9144 solve=34.8s
+    » progress 390/420 (92.9%)  ETA 4m16s
+    » progress 391/420 (93.1%)  ETA 4m09s
+    k=0.9 qubo acc=0.9166 solve=31.9s
+    » progress 392/420 (93.3%)  ETA 4m00s
+    » progress 393/420 (93.6%)  ETA 3m51s
+  seed2 R=84 baseline acc=0.9180 train=0.29s
+    » progress 394/420 (93.8%)  ETA 3m45s
+    k=0.6 qubo acc=0.9102 solve=44.4s
+    » progress 395/420 (94.0%)  ETA 3m35s
+    » progress 396/420 (94.3%)  ETA 3m28s
+    k=0.8 qubo acc=0.9178 solve=35.0s
+    » progress 397/420 (94.5%)  ETA 3m19s
+    » progress 398/420 (94.8%)  ETA 3m12s
+    k=0.9 qubo acc=0.9178 solve=30.9s
+    » progress 399/420 (95.0%)  ETA 3m03s
+    » progress 400/420 (95.2%)  ETA 2m53s
+  seed3 R=84 baseline acc=0.9184 train=0.25s
+    » progress 401/420 (95.5%)  ETA 2m46s
+    k=0.6 qubo acc=0.9074 solve=44.0s
+    » progress 402/420 (95.7%)  ETA 2m37s
+    » progress 403/420 (96.0%)  ETA 2m30s
+    k=0.8 qubo acc=0.9136 solve=34.6s
+    » progress 404/420 (96.2%)  ETA 2m20s
+    » progress 405/420 (96.4%)  ETA 2m12s
+    k=0.9 qubo acc=0.9170 solve=30.9s
+    » progress 406/420 (96.7%)  ETA 2m03s
+    » progress 407/420 (96.9%)  ETA 1m54s
+  seed4 R=84 baseline acc=0.9176 train=0.25s
+    » progress 408/420 (97.1%)  ETA 1m46s
+    k=0.6 qubo acc=0.9082 solve=43.8s
+    » progress 409/420 (97.4%)  ETA 1m37s
+    » progress 410/420 (97.6%)  ETA 1m29s
+    k=0.8 qubo acc=0.9126 solve=34.7s
+    » progress 411/420 (97.9%)  ETA 1m20s
+    » progress 412/420 (98.1%)  ETA 1m11s
+    k=0.9 qubo acc=0.9140 solve=31.0s
+    » progress 413/420 (98.3%)  ETA 1m02s
+    » progress 414/420 (98.6%)  ETA 53s
+  seed5 R=84 baseline acc=0.9194 train=0.25s
+    » progress 415/420 (98.8%)  ETA 45s
+    k=0.6 qubo acc=0.9088 solve=43.8s
+    » progress 416/420 (99.0%)  ETA 36s
+    » progress 417/420 (99.3%)  ETA 27s
+    k=0.8 qubo acc=0.9168 solve=34.7s
+    » progress 418/420 (99.5%)  ETA 18s
+    » progress 419/420 (99.8%)  ETA 9s
+    k=0.9 qubo acc=0.9178 solve=30.8s
+    » progress 420/420 (100.0%)  ETA 0s
+  [mnist/T3/binary] config wall = 9.33 min
+
+  ✅ DONE — encoding-sweep  (420/420)  at 2026-06-30T17:26:41
+
+=== SUMMARY ===
+dataset  T response  n_rams  qubo_vars_total  couplers_per_class  baseline_acc  qubo_acc_k0.8  opt_time_per_seed_s
+ emnist  1   binary      28              280                 378        0.9398         0.9327                19.34
+ emnist  1    count      28              280                 378        0.7653         0.7518                19.94
+ emnist  2   binary      56              560                1540        0.9447         0.9395                55.27
+ emnist  2    count      56              560                1540        0.7210         0.7078                55.65
+ emnist  3   binary      84              840                3486        0.9484         0.9464               110.73
+ emnist  3    count      84              840                3486        0.6907         0.6746               109.31
+  mnist  1   binary      28              280                 378        0.9053         0.8978                19.48
+  mnist  1    count      28              280                 378        0.6300         0.6134                19.71
+  mnist  2   binary      56              560                1540        0.9173         0.9128                56.67
+  mnist  2    count      56              560                1540        0.5943         0.5752                57.30
+  mnist  3   binary      84              840                3486        0.9183         0.9150               109.78
+  mnist  3    count      84              840                3486        0.5840         0.5678               110.25
+
+Wrote experiments/encoding/results_summary.csv  (total 63.56 min)

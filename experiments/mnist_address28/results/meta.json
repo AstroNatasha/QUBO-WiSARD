@@ -1,0 +1,32 @@
+{
+  "protocol": "mnist_address28",
+  "dataset": "mnist",
+  "address_size": 28,
+  "input_size": 784,
+  "n_classes": 10,
+  "n_rams_per_class": 28,
+  "qubo_variables_per_class": 28,
+  "qubo_total_variables": 280,
+  "addresses_per_ram": 268435456,
+  "dense_memory_bytes": 150323855360,
+  "search_space_per_class_log2": 28,
+  "k_ratios": [
+    0.6,
+    0.8,
+    0.9
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "solver": {
+    "type": "simulated_annealing",
+    "num_reads": 500,
+    "num_sweeps": 2000
+  },
+  "wall_time_min": 1.666,
+  "generated_at": "2026-06-30T14:22:11"
+}

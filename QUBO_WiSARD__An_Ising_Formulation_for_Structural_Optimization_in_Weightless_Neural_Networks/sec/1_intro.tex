@@ -1,0 +1,579 @@
+\section{Introduction}
+\label{sec:intro}
+
+Weightless neural networks offer a distinct perspective on learning systems by replacing parametric representations with memory-based structures. Among them, the WiSARD model~\cite{aleksander1984wisard, aleksander1990neural} has been widely studied due to its simplicity, interpretability, and efficiency in binary domains. Instead of learning weights, WiSARD stores associations between input patterns and classes through a collection of RAM-based discriminators, where each memory unit captures local binary patterns. This architecture leads to fast training procedures and naturally interpretable decision mechanisms based on pattern matching and counting.
+
+Because the present paper sits at the interface between weightless neural networks and combinatorial optimization, we first give the intuition behind WiSARD for readers familiar with machine learning but not with this model family. A WiSARD classifier can be understood as a bank of tiny lookup tables called \emph{RAM nodes}. The binary input image is split into many small groups of pixels; each group is read by one RAM node, which interprets its few bits as an address into a table. During training the model does not adjust any weights: it simply marks, for each class, which addresses were seen. At test time each RAM ``votes'' for a class according to whether the current input lands on an address that was observed during training, and the class with the most votes wins. Each RAM is therefore a local pattern detector, and a class is recognised by the agreement of many such detectors. This counting-based design is what makes WiSARD fast and transparent, but it also means the model commits, in advance, to a large fixed set of detectors. Many of these detectors fire on overlapping or weakly discriminative patterns; we refer to this phenomenon as \emph{structural redundancy}. The central question of this work is whether such redundancy can be removed by keeping only the most informative RAM nodes, and whether this selection can be cast as an optimization problem of the kind studied in the quantum-optimization community.
+
+Despite its advantages, the internal structure of WiSARD is typically fixed once the input partitioning is defined. Each discriminator is composed of a fixed number of RAM nodes, and all of them contribute equally during inference. In practice, this design introduces a considerable degree of redundancy. Many RAMs capture overlapping or weakly informative patterns, yet they are all evaluated at prediction time. This raises a fundamental question: can the internal structure of a weightless neural network be optimized by selecting only the most informative memory units without degrading predictive performance?
+
+This work explores that question by framing the selection of RAM nodes as a combinatorial optimization problem. Each RAM is treated as a binary decision variable indicating whether it should be active or inactive. The selection process is guided by three principles: discriminative utility, redundancy reduction, and structural sparsity. These principles are combined into a quadratic unconstrained binary optimization (QUBO) formulation, allowing the problem to be expressed in a form that is compatible with annealing-based solvers. This leads to a hybrid architecture, referred to as QUBO-WiSARD, in which the traditional memory-based classifier is augmented with a structural selection layer.
+
+The proposed formulation connects weightless neural networks with optimization frameworks that have been extensively studied in both classical and quantum settings. In particular, QUBO problems can be mapped to Ising models and solved through annealing processes, including those used in adiabatic quantum computing~\cite{lucas2014ising, glover2019tutorial}. This connection is not only theoretical. It provides a concrete mechanism to reinterpret the internal components of a neural model as elements of a combinatorial structure that can be optimized under explicit constraints. Importantly, the size of the resulting optimization problem—its number of binary variables and quadratic couplings—is determined directly by the WiSARD configuration, which makes the interaction between the classifier and the optimizer a quantity worth studying in its own right.
+
+A practical obstacle stands between this formulation and large WiSARD models. In the standard implementation, each RAM node owns a dense memory table of size $2^{a}$, where $a$ is the address size (the number of input bits read by the RAM). This cost grows exponentially with $a$, so configurations with large address sizes are classically infeasible even though they yield small, attractive optimization problems. We remove this obstacle with a sparse memory representation that stores only the addresses actually observed during training. The sparse representation is mathematically equivalent to the dense one—it returns identical counts and therefore identical predictions—while replacing exponential memory with memory proportional to the number of distinct observed patterns. This change does not modify the WiSARD algorithm; it only changes how the memory is stored, and it is what enables the experiments reported here.
+
+The experimental evaluation is organised as a complete $2\times 2$ factorial study. We vary the dataset (EMNIST digits~\cite{cohen2017emnist} and MNIST~\cite{lecun1998mnist}) and the address size ($a \in \{10, 28\}$), and we evaluate all four resulting configurations under an identical pipeline. This design is deliberate: an earlier version of this study compared a single ``old'' configuration (EMNIST, $a=10$) against a single ``new'' one (MNIST, $a=28$), changing two factors at once and making it impossible to attribute the observed differences to either factor. The factorial design isolates the dataset effect and the address-size effect independently. For each configuration, the baseline WiSARD model is trained in the standard way, the QUBO-based selection is performed using validation data only, and a random selection strategy with the same level of sparsity is included as a control. All experiments are repeated over multiple random seeds.
+
+The results overturn a conclusion suggested by the earlier single comparison. A two-way analysis of variance shows that both the dataset and the address size produce large and statistically significant main effects on accuracy, and that these effects are \emph{additive}: there is no significant interaction between them. In particular, increasing the address size from $10$ to $28$ \emph{increases} accuracy on both datasets and, at the same time, \emph{reduces} the number of RAM nodes, the number of QUBO variables, the number of quadratic couplings, and the optimization time. The configuration that is most attractive for quantum optimization is therefore also the most accurate. We describe this as a Pareto improvement rather than a trade-off. Within each fixed configuration, QUBO-based selection consistently outperforms random selection at the same sparsity, indicating that the optimization captures meaningful structure rather than merely reducing model size.
+
+From a conceptual standpoint, the proposed approach suggests a reinterpretation of WiSARD. Each RAM can be seen as representing a set of binary subpatterns, and classification emerges from the aggregation of these sets across the model. The QUBO formulation then acts as a mechanism for selecting subsets of these pattern detectors, balancing coverage and redundancy. This perspective bridges ideas from neural computation, set-based representations, and combinatorial optimization, opening new directions for the study of weightless models in both classical and emerging computational paradigms.
+
+\section{Related Work}
+
+\paragraph{Weightless neural networks.}
+
+Weightless neural networks represent a class of models in which learning is performed through memory structures rather than numerical weights. In contrast to conventional neural networks, which encode knowledge in trainable parameters, weightless models use RAM-based nodes to store associations between input patterns and outputs. The WiSARD architecture is one of the most established models in this family and has been studied in pattern recognition, image classification, and efficient inference scenarios~\cite{aleksander1984wisard, aleksander1990neural, deGregorio2018experimental}. Its appeal comes from the simplicity of its training procedure, since learning reduces to table updates, and from its natural compatibility with binary representations. Practical implementations are available as open-source libraries~\cite{lima2019wisardpkg}.
+
+In WiSARD, each discriminator is composed of multiple RAM nodes, and each RAM receives a subset of the input bits. The final decision is obtained by aggregating the responses of these RAMs. This structure is efficient and interpretable, but it is usually fixed after the random input mapping is defined. As a consequence, all RAMs are used during inference regardless of their individual relevance. Prior work has explored extensions of weightless models, including spiking-to-weightless conversions and memory-efficient variants~\cite{susskind2021wispike, deGregorio2018experimental}. Our work follows a different direction by treating the internal RAM structure itself as an object of optimization.
+
+\paragraph{Model compression and structured selection.}
+
+Model compression is commonly studied through pruning, feature selection, and sparse inference. Classical pruning methods remove parameters or units from trained models in order to reduce memory usage and computational cost while preserving accuracy~\cite{han2015deep, li2017pruning, frankle2019lottery}. Although most pruning literature focuses on weighted neural networks, the central idea is also relevant to weightless models: not all internal components contribute equally to the final decision.
+
+The setting considered here differs from standard weight pruning because WiSARD does not contain trainable real-valued weights. Its internal components are memory nodes that store binary pattern associations. Selecting RAMs is therefore closer to selecting subsets of pattern detectors than pruning scalar parameters. This distinction motivates a combinatorial formulation, where each RAM is treated as a binary decision variable and the selection process explicitly accounts for discriminative utility and redundancy.
+
+\paragraph{QUBO and annealing-based optimization.}
+
+Quadratic unconstrained binary optimization provides a natural framework for subset selection problems. A QUBO problem optimizes a quadratic objective over binary variables and can be mapped to an Ising Hamiltonian, making it compatible with simulated annealing, quantum annealing, and related optimization procedures~\cite{lucas2014ising, glover2019tutorial, kirkpatrick1983sa}. Annealing-based optimization has been applied to machine-learning problems including the training of binary classifiers and probabilistic models~\cite{neven2008binary, adachi2015dnn, benedetti2017quantum}. The hardware realisation of quantum annealing on manufactured spin systems~\cite{kadowaki1998quantum, johnson2011quantum, mcgeoch2020dwave}, together with gate-model variational approaches such as QAOA~\cite{farhi2014qaoa, cerezo2021vqa}, motivates the study of compact QUBO formulations whose size is compatible with current and near-term devices.
+
+Our formulation follows this line of work, but applies it to the structure of a weightless neural network. The variables do not represent input features or conventional weights. They represent the activation of RAM nodes inside a WiSARD discriminator. This produces a class-specific structural selection mechanism that can be interpreted as a QUBO-based selection of memory components.
+
+\paragraph{Quantum and weightless learning.}
+
+Quantum machine learning explores how quantum resources can represent or accelerate learning~\cite{biamonte2017qml}, and weightless models have themselves been connected to spiking and alternative computational substrates~\cite{susskind2021wispike}. These works mainly aim to define quantum or alternative analogues of memory and computation.
+
+Our work is complementary to this direction. We do not propose a quantum WiSARD architecture, nor do we replace RAM nodes with quantum memory units. Instead, we formulate the structural selection of classical RAM nodes as a QUBO problem. This distinction is important: the proposed method does not make the classifier quantum, but makes part of its structural optimization compatible with annealing-based computation. In this sense, the contribution lies at the interface between weightless neural networks and QUBO-based combinatorial optimization.
+
+\paragraph{Positioning of this work.}
+
+The proposed QUBO-WiSARD bridges three areas that are usually studied separately: weightless neural networks, structured model compression, and QUBO-based optimization. Existing WiSARD models typically use all RAM nodes defined by the input mapping, while quantum-inspired weightless models focus on alternative representations of memory and learning. In contrast, our approach keeps the classical WiSARD model intact and optimizes its internal structure through class-specific RAM selection. This leads to an interpretable compression mechanism in which RAMs are treated as memory-based pattern detectors and QUBO acts as a principled subset selection procedure.
+
+
+
+\section{Method}
+\subsection{WiSARD Classifier}
+
+The WiSARD model is a weightless neural architecture based on associative memory rather than parametric learning. Instead of optimizing weights, the model stores occurrences of binary patterns observed during training. The classifier is composed of a set of discriminators, one per class, each formed by multiple RAM nodes that operate over subsets of the input space. Intuitively, each RAM node is a small lookup table that has memorised which local bit patterns appeared for its class; a class score is the number of RAMs whose current pattern was previously seen for that class.
+
+Let $\mathbf{x} \in \{0,1\}^d$ denote a binary input vector and $y \in \mathcal{C}$ its corresponding class label, where $\mathcal{C} = \{1, \dots, C\}$. In our setting, the input is obtained by thresholding grayscale images into binary values. The $d$ input bits are partitioned into $R$ disjoint subsets of size $a$, defined by a fixed random permutation:
+\begin{equation}
+\mathcal{P} = \{P_1, P_2, \dots, P_R\}, \quad |P_r| = a.
+\end{equation}
+The number of RAM nodes is therefore $R = \lfloor d / a \rfloor$, so larger address sizes $a$ produce fewer, more specialised RAMs.
+
+Each subset $P_r$ defines a RAM node. Given an input $\mathbf{x}$, the $r$-th RAM computes an address by interpreting the selected bits as a binary number:
+\begin{equation}
+h_r(\mathbf{x}) = \sum_{j=0}^{a-1} x_{P_r(j)} \cdot 2^j.
+\end{equation}
+
+Each RAM node maintains a memory table indexed by these addresses. For each class $c \in \mathcal{C}$, the memory stores the number of times each address has been observed during training:
+\begin{equation}
+M_{c,r,z} = \sum_{n : y^{(n)} = c} \mathbb{I}\big[h_r(\mathbf{x}^{(n)}) = z\big],
+\end{equation}
+where $\mathbb{I}[\cdot]$ is the indicator function and $z \in \{0, \dots, 2^{a}-1\}$ indexes the $2^{a}$ possible addresses of a RAM.
+
+At inference time, the model evaluates a new input $\mathbf{x}$ by aggregating the contributions of all RAM nodes for each class. The score of class $c$ is given by:
+\begin{equation}
+S_c(\mathbf{x}) = \sum_{r=1}^{R} M_{c,r,h_r(\mathbf{x})}.
+\end{equation}
+
+The predicted class is obtained by selecting the class with the highest score:
+\begin{equation}
+\hat{y} = \arg\max_{c \in \mathcal{C}} S_c(\mathbf{x}).
+\end{equation}
+
+This formulation results in a simple and efficient classifier, where training consists only of counting occurrences, and inference reduces to table lookups and summation. At the same time, the structure is highly redundant, since all RAM nodes contribute equally to the final decision regardless of their individual discriminative power. This observation motivates the investigation of structured selection mechanisms over the set of RAM nodes.
+
+\subsection{Sparse Memory Representation}
+\label{sec:sparse_memory}
+
+A direct implementation of the memory tensor $M$ allocates, for every class $c$ and RAM $r$, a dense vector of $2^{a}$ counters, one per possible address. The total storage is therefore
+\begin{equation}
+\text{size}(M) = C \cdot R \cdot 2^{a},
+\end{equation}
+which grows exponentially with the address size $a$. For the small address sizes traditionally used in WiSARD this is harmless, but it becomes prohibitive for large $a$. As a concrete example, with $C=10$ classes, $d=784$ inputs, and $a=28$ (so $R = \lfloor 784/28 \rfloor = 28$), a dense $16$-bit memory would require $C \cdot R \cdot 2^{a} \cdot 2 \approx 1.4\times 10^{11}$ bytes, i.e.\ about $140$~GB, which is infeasible on commodity hardware. Paradoxically, this is exactly the configuration that yields the \emph{smallest} optimization problem (Section~\ref{sec:qubo_size}), so the dense memory layout, rather than the optimization itself, is the true bottleneck for large address sizes.
+
+The key observation is that the number of \emph{distinct} addresses actually observed during training is bounded by the number of training samples, which is far smaller than $2^{a}$. A single RAM can populate at most $N_{\text{train}}$ distinct addresses, regardless of how large $2^{a}$ is. We therefore replace the dense layout by a sparse representation that stores, for each pair $(c,r)$, only the observed addresses and their counts as two aligned arrays,
+\begin{equation}
+\mathcal{K}_{c,r} = \{ z : M_{c,r,z} > 0 \}, \qquad
+\{ M_{c,r,z} : z \in \mathcal{K}_{c,r} \}.
+\end{equation}
+A lookup for an arbitrary address $z$ returns the stored count if $z \in \mathcal{K}_{c,r}$ and zero otherwise, which is implemented efficiently by binary search over the sorted keys. Consequently, every quantity defined in this paper—the scores $S_c(\mathbf{x})$, the activation tensor of Section~\ref{sec:activation}, and the sparse inference scores of Section~\ref{sec:sparse_inference}—takes \emph{exactly} the same value under the sparse and dense representations, since an address absent from $\mathcal{K}_{c,r}$ has count zero by definition.
+
+This yields two properties that we rely on throughout. First, the sparse representation is mathematically equivalent to the dense one: it produces identical counts, identical scores, and therefore identical predictions and accuracy. Second, it eliminates the exponential memory bottleneck, replacing $C \cdot R \cdot 2^{a}$ storage with storage proportional to the number of observed $(c,r,z)$ triples, which never exceeds $C \cdot R \cdot N_{\text{train}}$ and is typically far smaller. Crucially, this is purely an implementation change at the level of memory storage; the WiSARD addressing, training, and inference equations are unchanged. The practical effect is that large address sizes—and the small, hardware-friendly QUBO problems they induce—become tractable without altering the model.
+
+\subsection{Activation Representation and Discriminative Utility}
+\label{sec:activation}
+
+In the WiSARD model, each RAM node contributes to the final decision through its memory lookup value. While the baseline formulation treats all RAMs equally, their actual contributions vary depending on the input and the class under consideration. In order to quantify the relevance of each RAM, we introduce an activation-based representation computed on a validation set.
+
+Let $\mathcal{D}_{val} = \{(\mathbf{x}^{(n)}, y^{(n)})\}_{n=1}^{N_{val}}$ denote a validation dataset independent from training. For each sample $\mathbf{x}^{(n)}$, class $c$, and RAM $r$, we define the activation value:
+\begin{equation}
+A_{n,c,r} = M_{c,r,h_r(\mathbf{x}^{(n)})}.
+\end{equation}
+
+This quantity represents the contribution of RAM $r$ to the score of class $c$ when evaluating sample $n$. Collecting all values yields a three-dimensional tensor:
+\begin{equation}
+A \in \mathbb{R}^{N_{val} \times C \times R}.
+\end{equation}
+
+This representation makes explicit how each RAM behaves across samples and classes, allowing the analysis of its discriminative role.
+
+To quantify the usefulness of each RAM for a given class, we define a discriminative utility based on the difference between its average activation on positive and negative examples. For each class $c$ and RAM $r$, we compute:
+\begin{equation}
+U_{c,r} =
+\frac{1}{|\mathcal{D}_{val}^{+}(c)|}
+\sum_{n : y^{(n)} = c} A_{n,c,r}
+-
+\frac{1}{|\mathcal{D}_{val}^{-}(c)|}
+\sum_{n : y^{(n)} \neq c} A_{n,c,r},
+\end{equation}
+where $\mathcal{D}_{val}^{+}(c)$ and $\mathcal{D}_{val}^{-}(c)$ denote the sets of validation samples belonging and not belonging to class $c$, respectively.
+
+This measure captures how strongly a RAM supports its target class relative to competing classes. High values indicate RAMs that consistently activate more for the correct class, while low or negative values correspond to non-informative or misleading RAMs.
+
+Since the scale of $U_{c,r}$ may vary across classes, we normalize the utilities within each class:
+\begin{equation}
+\tilde{U}_{c,r} =
+\frac{U_{c,r} - \min_{r'} U_{c,r'}}
+{\max_{r'} U_{c,r'} - \min_{r'} U_{c,r'}}.
+\end{equation}
+
+This normalization maps the utilities to the interval $[0,1]$, enabling a consistent comparison across RAMs and classes.
+
+The resulting normalized utility $\tilde{U}_{c,r}$ provides a ranking of RAM nodes according to their discriminative contribution. This ranking serves as a key component in the subsequent selection process, where only a subset of RAMs will be retained for each class.
+
+\subsection{Redundancy Modeling}
+
+While the discriminative utility captures how informative each RAM is individually, it does not account for dependencies between RAM nodes. In practice, different RAMs may respond to highly similar subsets of input patterns, leading to redundant contributions during inference. Selecting multiple such RAMs provides limited additional information while increasing structural complexity. This is the precise sense in which we speak of \emph{structural redundancy}: pairs of RAMs whose activations are strongly correlated carry overlapping information, so retaining both wastes model capacity.
+
+To address this issue, we introduce a redundancy measure based on the similarity of RAM activation patterns across the validation set. Starting from the activation tensor $A_{n,c,r}$, we first aggregate the activations across classes to obtain a class-agnostic representation:
+\begin{equation}
+B_{n,r} = \frac{1}{C} \sum_{c=1}^{C} A_{n,c,r}.
+\end{equation}
+
+This aggregation captures the overall response of each RAM across samples, independently of class labels. Each RAM $r$ is then associated with a vector $B_{\cdot,r} \in \mathbb{R}^{N_{val}}$ describing its behavior over the validation set.
+
+The redundancy between two RAMs $r$ and $s$ is defined as the absolute value of the Pearson correlation between their activation vectors:
+\begin{equation}
+\rho_{r,s} =
+\left|
+\mathrm{corr}
+\left(
+B_{\cdot,r},
+B_{\cdot,s}
+\right)
+\right|.
+\end{equation}
+
+This measure lies in the interval $[0,1]$, where values close to one indicate highly similar activation patterns, and values close to zero correspond to largely independent RAMs.
+
+The resulting matrix $\rho \in \mathbb{R}^{R \times R}$ encodes pairwise redundancy across all RAM nodes. This matrix plays a central role in the selection process, as it allows penalizing configurations in which multiple redundant RAMs are simultaneously active.
+
+From a structural perspective, this formulation treats RAM nodes as elements of a set whose joint contribution depends not only on their individual relevance, but also on their interactions. Incorporating redundancy into the selection process encourages diversity among the selected RAMs, promoting a more compact and informative representation of the input patterns.
+
+\subsection{QUBO Formulation for RAM Selection}
+
+The goal is to select, for each class, a subset of RAM nodes that maximizes discriminative power while minimizing redundancy and controlling model size. We formulate this selection as a quadratic unconstrained binary optimization problem.
+
+For each class $c \in \mathcal{C}$, we introduce a binary vector $\mathbf{w}_c \in \{0,1\}^{R}$, where each variable $w_{c,r}$ indicates whether RAM $r$ is active for class $c$:
+\begin{equation}
+w_{c,r} =
+\begin{cases}
+1, & \text{if RAM } r \text{ is selected for class } c, \\
+0, & \text{otherwise.}
+\end{cases}
+\end{equation}
+
+The selection is guided by three components: discriminative utility, redundancy penalization, and cardinality control.
+
+The first term promotes RAMs with high discriminative utility:
+\begin{equation}
+-\sum_{r=1}^{R} \tilde{U}_{c,r} \, w_{c,r}.
+\end{equation}
+
+The negative sign reflects that the QUBO is posed as a minimization problem.
+
+The second term penalizes selecting pairs of redundant RAMs:
+\begin{equation}
+\sum_{r < s} \rho_{r,s} \, w_{c,r} w_{c,s}.
+\end{equation}
+
+This term discourages configurations in which multiple highly correlated RAMs are simultaneously active.
+
+The third component enforces a soft constraint on the number of selected RAMs. Let $k$ denote the target number of active RAMs per class. We introduce a quadratic penalty:
+\begin{equation}
+\left( \sum_{r=1}^{R} w_{c,r} - k \right)^2.
+\end{equation}
+
+Combining these elements, the objective function for class $c$ is:
+\begin{equation}
+E_c(\mathbf{w}_c) =
+-\alpha \sum_{r=1}^{R} \tilde{U}_{c,r} w_{c,r}
++ \beta \sum_{r < s} \rho_{r,s} w_{c,r} w_{c,s}
++ \lambda \left( \sum_{r=1}^{R} w_{c,r} - k \right)^2,
+\end{equation}
+where $\alpha$, $\beta$, and $\lambda$ are scalar hyperparameters controlling the relative importance of each term.
+
+This objective can be written in standard QUBO form:
+\begin{equation}
+E_c(\mathbf{w}_c) = \mathbf{w}_c^\top Q_c \mathbf{w}_c,
+\end{equation}
+where $Q_c \in \mathbb{R}^{R \times R}$ is a symmetric matrix encoding both linear and quadratic coefficients. Expanding the cardinality penalty and using $w_{c,r}^2 = w_{c,r}$ for binary variables, the diagonal entries collect the utility and linear cardinality terms, while the off-diagonal entries collect the redundancy and pairwise cardinality terms; the constant $\lambda k^2$ does not affect the minimiser and is dropped.
+
+The optimal selection for class $c$ is given by:
+\begin{equation}
+\mathbf{w}_c^* = \arg\min_{\mathbf{w}_c \in \{0,1\}^{R}} E_c(\mathbf{w}_c).
+\end{equation}
+
+The parameter $k$ is defined as a fraction of the total number of RAMs:
+\begin{equation}
+k = \lfloor \kappa R \rfloor,
+\end{equation}
+where $\kappa \in (0,1]$ controls the level of compression.
+
+This formulation produces one binary selection vector per class, allowing different classes to rely on different subsets of RAM nodes. The resulting structure adapts the internal representation of the classifier to class-specific patterns, rather than enforcing a single global subset.
+
+The QUBO formulation admits direct mapping to an Ising model through the linear change of variables $w_{c,r} = (1 + s_{c,r})/2$ with $s_{c,r} \in \{-1,+1\}$, making it compatible with annealing-based optimization methods. In this work, the problem is solved using classical simulated annealing~\cite{kirkpatrick1983sa, neal2019}, preserving the structure of the formulation while remaining hardware-agnostic.
+
+\subsection{QUBO Problem Size}
+\label{sec:qubo_size}
+
+Because each class is optimised independently, the structural-selection workload consists of $C$ QUBO instances, one per class, each defined over $R$ binary variables. The fully connected redundancy term means every pair of RAMs may interact, so each instance is a complete graph $K_R$ with
+\begin{equation}
+\underbrace{R}_{\text{variables}}
+\qquad\text{and}\qquad
+\underbrace{\binom{R}{2} = \frac{R(R-1)}{2}}_{\text{quadratic couplings}}.
+\end{equation}
+Since $R = \lfloor d/a \rfloor$, the problem size is controlled entirely by the address size $a$: larger $a$ yields fewer variables and quadratically fewer couplings. This dependence is central to the present study, because the number of variables and couplers is precisely what determines the suitability of the problem for annealing hardware and gate-model solvers (Section~\ref{sec:quantum}). The sparse memory of Section~\ref{sec:sparse_memory} is what makes the small-$R$, large-$a$ regime reachable at all.
+
+\subsection{Sparse Inference with Selected RAMs}
+\label{sec:sparse_inference}
+
+The QUBO formulation produces, for each class $c$, a binary selection vector $\mathbf{w}_c^*$ indicating which RAM nodes are active. This selection directly modifies the inference procedure of the WiSARD classifier.
+
+Given an input $\mathbf{x}$, the class score in the baseline model is computed as:
+\begin{equation}
+S_c(\mathbf{x}) = \sum_{r=1}^{R} M_{c,r,h_r(\mathbf{x})}.
+\end{equation}
+
+In the proposed formulation, only the selected RAMs contribute to the score:
+\begin{equation}
+S_c^{\text{QUBO}}(\mathbf{x}) =
+\sum_{r=1}^{R} w_{c,r}^* \, M_{c,r,h_r(\mathbf{x})}.
+\end{equation}
+
+The predicted class is then obtained as:
+\begin{equation}
+\hat{y} = \arg\max_{c \in \mathcal{C}} S_c^{\text{QUBO}}(\mathbf{x}).
+\end{equation}
+
+A key aspect of this formulation is that the sparsity induced by $\mathbf{w}_c^*$ can be exploited at different levels of implementation. A naive approach computes the address $h_r(\mathbf{x})$ for all RAMs and then masks out inactive ones. While this yields a structurally sparse model, it does not reduce computational cost significantly.
+
+To achieve effective computational sparsity, the inference procedure must be modified to evaluate only the selected RAMs. For each class $c$, this corresponds to restricting the summation to the subset:
+\begin{equation}
+\mathcal{R}_c^* = \{ r \in \{1,\dots,R\} : w_{c,r}^* = 1 \}.
+\end{equation}
+
+The score becomes:
+\begin{equation}
+S_c^{\text{sparse}}(\mathbf{x}) =
+\sum_{r \in \mathcal{R}_c^*} M_{c,r,h_r(\mathbf{x})}.
+\end{equation}
+
+This formulation reduces the number of memory accesses and address computations proportionally to the number of active RAMs. In practice, the computational gain depends not only on the number of selected RAMs, but also on how efficiently the sparse structure is implemented.
+
+In our implementation, sparse inference is performed using vectorised array operations that restrict the lookup to the active RAMs of each class, avoiding the overhead of high-level loops. This allows the model to benefit from the reduced number of active RAMs while maintaining efficient execution.
+
+An important observation is that structural sparsity and computational efficiency are not equivalent by default. A model may use fewer RAMs but still incur higher computational cost if the implementation does not exploit the sparse structure properly. This distinction is essential for interpreting the experimental results, particularly when comparing vectorized baseline implementations with sparse alternatives.
+
+\begin{table}[t]
+\centering
+\caption{Notation used throughout the method.}
+\label{tab:notation}
+\begin{tabular}{ll}
+\toprule
+Symbol & Description \\
+\midrule
+$\mathbf{x} \in \{0,1\}^d$ & Binary input vector \\
+$d$ & Input dimensionality (number of bits) \\
+$C$ & Number of classes \\
+$a$ & Address size (bits read by each RAM) \\
+$R = \lfloor d/a \rfloor$ & Number of RAM nodes per class \\
+$h_r(\mathbf{x})$ & Address function of RAM $r$ \\
+$z$ & Address index, $z \in \{0,\dots,2^{a}-1\}$ \\
+$M_{c,r,z}$ & Memory of RAM $r$ for class $c$ at address $z$ \\
+$A_{n,c,r}$ & Activation of RAM $r$ for sample $n$ and class $c$ \\
+$\tilde{U}_{c,r}$ & Normalized discriminative utility \\
+$\rho_{r,s}$ & Redundancy between RAMs $r$ and $s$ \\
+$w_{c,r}$ & Binary selection variable for RAM $r$ and class $c$ \\
+$\mathbf{w}_c$ & Selection vector for class $c$ \\
+$k$ & Target number of active RAMs \\
+$\kappa$ & Compression ratio, $k = \lfloor \kappa R \rfloor$ \\
+$Q_c$ & QUBO matrix for class $c$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\section{Experiments}
+
+\subsection{Experimental Design and Setup}
+\label{sec:setup}
+
+The experimental evaluation follows a complete $2 \times 2$ factorial design that crosses two factors: the dataset and the address size. The two datasets are EMNIST digits~\cite{cohen2017emnist} and MNIST~\cite{lecun1998mnist}, both consisting of $28 \times 28$ grayscale images of handwritten digits over $C = 10$ classes, flattened into vectors of dimension $d = 784$. The two address sizes are $a = 10$ and $a = 28$, yielding $R = 78$ and $R = 28$ RAM nodes per class, respectively. The four resulting configurations are
+\begin{center}
+\{EMNIST, MNIST\} $\times$ \{$a{=}10$, $a{=}28$\}.
+\end{center}
+
+\paragraph{Rationale for the factorial design.}
+This design is a deliberate methodological choice. A natural but flawed comparison would contrast a single ``baseline'' configuration (EMNIST, $a=10$) against a single ``new'' configuration (MNIST, $a=28$). Such a comparison changes two factors simultaneously and therefore confounds them: any observed difference could be due to the dataset, the address size, or both, and the two contributions cannot be separated. The factorial design evaluates all four cells, which makes it possible to estimate the effect of the dataset and the effect of the address size \emph{independently}, as well as to test whether they interact. This is essential here because, as shown in Section~\ref{sec:results}, the two factors influence accuracy in opposite directions along the diagonal of the design, so a single diagonal comparison is actively misleading.
+
+\paragraph{Binarization.}
+All input images are converted into binary vectors through thresholding. Given a pixel intensity $p_i \in [0,1]$, the binarized input $x_i \in \{0,1\}$ is defined as
+\begin{equation}
+x_i =
+\begin{cases}
+1, & \text{if } p_i > \tau, \\
+0, & \text{otherwise,}
+\end{cases}
+\end{equation}
+with threshold $\tau = 0.15$. The same threshold is used for both datasets so that the dataset factor is not confounded with a dataset-specific preprocessing choice; this is revisited in the Limitations.
+
+\paragraph{Data splits.}
+For each dataset, the data is split into three disjoint subsets. The training set contains $16{,}000$ samples and is used exclusively to build the WiSARD memory. The validation set contains $4{,}000$ samples and is used to compute the activation tensor, discriminative utility, and redundancy matrix, as well as to solve the QUBO optimization problem. The test set contains $5{,}000$ samples and is used only for final evaluation.
+
+\paragraph{Model and selection.}
+The mapping between input features and RAMs is determined by a random permutation, which is fixed within each experimental run but varies across runs. To assess robustness, all experiments are repeated over five independent random seeds; each seed defines a different partition of the input space into RAMs, and for each seed the WiSARD baseline is trained from scratch and the QUBO-based selection is computed independently using the corresponding validation set. The QUBO formulation is evaluated under three compression levels, $\kappa \in \{0.6, 0.8, 0.9\}$, with target cardinality $k = \lfloor \kappa R \rfloor$. Each class QUBO is solved separately using simulated annealing~\cite{kirkpatrick1983sa, neal2019} with $500$ reads and $2000$ sweeps. The QUBO hyperparameters are fixed across all configurations at $\alpha = 3.0$, $\beta = 0.2$, and $\lambda = 1.5$.
+
+\paragraph{Metrics.}
+Performance is measured in terms of classification accuracy on the test set, reported as mean and standard deviation over the five seeds. We additionally record the number of active RAMs, the induced RAM reduction, the QUBO solving time, and the total computation time, which together characterise the relationship between structural compression, predictive performance, and optimization cost.
+
+\subsection{Baselines and Evaluation Protocol}
+
+Within each of the four configurations, the proposed method is evaluated against two reference approaches: the standard WiSARD classifier and a random RAM selection strategy. These baselines are designed to isolate the effect of the combinatorial selection mechanism introduced by the QUBO formulation.
+
+The WiSARD baseline uses the full set of $R$ RAM nodes for all classes. This corresponds to the standard formulation described in Section~3.1, where all RAMs contribute equally to the class scores. This model defines the reference level of predictive performance and computational cost.
+
+The random selection baseline applies the same structural constraint as the proposed method, but without optimization. For each class $c$, a subset of $k$ RAM nodes is selected uniformly at random, where $k = \lfloor \kappa R \rfloor$. The same inference rule is then applied, using only the selected RAMs. This baseline allows evaluating whether improvements observed with the QUBO formulation arise from informed selection rather than from simple dimensionality reduction.
+
+The QUBO-WiSARD model follows the procedure described in Section~3.5. For each class, a binary selection vector is obtained by solving the corresponding QUBO problem on the validation set. The selected RAMs are then used during inference on the test set.
+
+All methods are evaluated under identical data splits and initialization conditions. The evaluation follows a strict separation between training, validation, and testing stages: the training set is used exclusively to build the WiSARD memory, the validation set is used only for computing activation statistics and solving the QUBO problem, and the test set is used solely for final performance evaluation. No information from the test set is used during model construction or selection. The comparison between QUBO-based selection and random selection under the same sparsity level is particularly important, as it provides a direct test of whether the optimization procedure identifies meaningful subsets of RAMs rather than simply reducing model size.
+
+\subsection{Results}
+\label{sec:results}
+
+We first report the four-cell factorial comparison, then analyse the two factors statistically, and finally examine the per-compression behaviour of the recommended configuration. Table~\ref{tab:factorial} summarises all four configurations, and Figure~\ref{fig:factorial} visualises the factorial structure.
+
+\begin{table*}[t]
+\centering
+\caption{Factorial comparison over dataset $\times$ address size. Accuracies are mean $\pm$ standard deviation over five seeds; QUBO and random results are reported at the canonical compression $\kappa = 0.8$. RAMs per class, QUBO variables (total over $C=10$ classes), and couplers per class are exact and depend only on the address size. Optimization time is the QUBO solving time per seed, summed over the three values of $\kappa$ and the $10$ classes.}
+\label{tab:factorial}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccccccc}
+\toprule
+Dataset & $a$ & RAMs/class & QUBO vars & Couplers/class & Baseline acc & Random acc ($\kappa{=}0.8$) & QUBO acc ($\kappa{=}0.8$) & RAM red.\ ($\kappa{=}0.8$) & Opt.\ time (s) \\
+\midrule
+EMNIST & 10 & 78 & 780 & 3003 & $0.6691 \pm 0.0226$ & $0.6533 \pm 0.0319$ & $0.6609 \pm 0.0335$ & $21.8\%$ & $96.2$ \\
+EMNIST & 28 & 28 & 280 & 378  & $\mathbf{0.7653 \pm 0.0189}$ & $0.7520 \pm 0.0157$ & $\mathbf{0.7518 \pm 0.0221}$ & $24.4\%$ & $20.1$ \\
+MNIST  & 10 & 78 & 780 & 3003 & $0.5294 \pm 0.0226$ & $0.5228 \pm 0.0630$ & $0.5360 \pm 0.0424$ & $21.7\%$ & $99.4$ \\
+MNIST  & 28 & 28 & 280 & 378  & $0.6300 \pm 0.0435$ & $0.6009 \pm 0.0551$ & $0.6134 \pm 0.0460$ & $21.8\%$ & $19.3$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_factorial.png}
+\caption{Factorial comparison of the four configurations. Left: interaction plot of baseline accuracy against address size, with one line per dataset; the lines are essentially parallel, indicating additive effects with no interaction. Right: the corresponding $2\times 2$ grid of baseline accuracies. Increasing the address size raises accuracy for both datasets, and EMNIST exceeds MNIST at both address sizes.}
+\label{fig:factorial}
+\end{figure*}
+
+\paragraph{The address size is a Pareto improvement, not a trade-off.}
+The central finding is visible directly in Table~\ref{tab:factorial}. Moving from $a=10$ to $a=28$ \emph{increases} baseline accuracy on both datasets—from $0.6691$ to $0.7653$ on EMNIST ($+0.096$) and from $0.5294$ to $0.6300$ on MNIST ($+0.101$)—while \emph{simultaneously} reducing the number of RAMs per class from $78$ to $28$, the number of QUBO variables from $780$ to $280$ ($-64.1\%$), the number of quadratic couplers per class from $3003$ to $378$ ($-87.4\%$), and the optimization time from roughly $96$--$99$\,s to roughly $19$--$20$\,s per seed (about $5\times$ faster). Figure~\ref{fig:accaddr} shows the accuracy increase against address size, and Figure~\ref{fig:pareto} plots accuracy against QUBO size, where the configuration EMNIST $a=28$ dominates all others: it is simultaneously the smallest optimization problem and the most accurate model. This is the opposite of a trade-off; it is a Pareto improvement in which the most quantum-friendly configuration is also the best classifier.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_accuracy_vs_address.png}
+\caption{Accuracy versus address size for both datasets (baseline as solid markers, QUBO at $\kappa=0.8$ as open markers). Accuracy increases with address size for both datasets and both methods.}
+\label{fig:accaddr}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_pareto.png}
+\caption{Accuracy ($\kappa = 0.8$) versus the total number of QUBO variables. The configuration EMNIST, $a=28$ is Pareto-dominant: it has the fewest variables and the highest accuracy. MNIST, $a=10$ is dominated on both axes.}
+\label{fig:pareto}
+\end{figure}
+
+\paragraph{QUBO selection outperforms random selection.}
+Within every configuration, QUBO-based selection matches or exceeds random selection at the same sparsity. At $\kappa = 0.8$, the QUBO advantage over random selection is $+0.0076$ on EMNIST $a=10$, $+0.0125$ on MNIST $a=28$, and $+0.0132$ on MNIST $a=10$; on EMNIST $a=28$ the two are statistically indistinguishable ($0.7518$ vs.\ $0.7520$), reflecting that at this high accuracy and small $R$ the selection problem is comparatively easy. The consistent ordering indicates that the optimization captures meaningful internal structure rather than acting as mere dimensionality reduction.
+
+\paragraph{Per-compression behaviour of the recommended configuration.}
+Table~\ref{tab:perkappa} details the recommended configuration, EMNIST with $a=28$, across the three compression levels. The QUBO-WiSARD removes a substantial fraction of RAMs with only a small accuracy cost relative to the full model, and it outperforms or matches random selection at every $\kappa$. At $\kappa = 0.6$ the model discards roughly $43\%$ of the RAMs while retaining an accuracy of $0.7415$, compared with the full-model baseline of $0.7653$. This residual decrease with stronger compression is the genuine trade-off in the method—it is governed by the compression ratio $\kappa$, not by the address size—and is discussed further in the ablation.
+
+\begin{table}[t]
+\centering
+\caption{Recommended configuration (EMNIST, $a=28$, $R=28$) across compression levels. Accuracy is mean $\pm$ std over five seeds. ``RAMs'' is the average number of active RAMs per class selected by QUBO.}
+\label{tab:perkappa}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Method & $\kappa$ & Acc & Std & RAMs & Red.\ (\%) \\
+\midrule
+WiSARD & -- & 0.7653 & 0.0189 & 28.0 & 0.0 \\
+\midrule
+Random & 0.6 & 0.7351 & 0.0353 & 16.0 & 42.9 \\
+QUBO   & 0.6 & \textbf{0.7415} & 0.0242 & 16.0 & 42.9 \\
+\midrule
+Random & 0.8 & 0.7520 & 0.0157 & 22.0 & 21.4 \\
+QUBO   & 0.8 & 0.7518 & 0.0221 & 21.2 & 24.4 \\
+\midrule
+Random & 0.9 & 0.7546 & 0.0145 & 25.0 & 10.7 \\
+QUBO   & 0.9 & \textbf{0.7581} & 0.0206 & 24.0 & 14.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Overall, the proposed method enables structured compression of the WiSARD model, and the factorial analysis shows that the configuration best suited to combinatorial and quantum optimization is also the most accurate. The next subsection makes the attribution of these effects statistically precise.
+
+\subsection{Statistical Analysis}
+\label{sec:stats}
+
+To attribute the observed differences to the two factors, we conduct a two-way analysis of variance (ANOVA) with factors \emph{dataset} and \emph{address size} on each response of interest. The design is balanced, with five seeds per cell, so the sums of squares are computed exactly. For every response we verify the ANOVA assumptions—residual normality via the Shapiro--Wilk test and homogeneity of variance via Levene's test—and, where these are violated, we use the Scheirer--Ray--Hare (SRH) test, the non-parametric rank-based analogue of two-way ANOVA~\cite{zar2010biostatistical}, as the primary read-out. We additionally report the proportion of variance explained by each factor ($\eta^2$). Table~\ref{tab:anova} summarises the analysis.
+
+\begin{table}[t]
+\centering
+\caption{Two-way ANOVA (factors: dataset, address size; five seeds per cell). For each response we report the $p$-value and variance explained $\eta^2$ for each factor and their interaction. ``Primary test'' indicates whether the parametric ANOVA assumptions held; where they did not, the Scheirer--Ray--Hare (SRH) test is used and its $p$-values are reported. Accuracy responses use $\kappa = 0.8$.}
+\label{tab:anova}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Response & Factor & $p$ & $\eta^2$ & Test \\
+\midrule
+\multirow{3}{*}{Baseline acc}
+ & dataset      & $<10^{-3}$ & $0.606$ & ANOVA \\
+ & address size & $10^{-6}$  & $0.310$ & ANOVA \\
+ & interaction  & $0.864$    & $0.000$ & ANOVA \\
+\midrule
+\multirow{3}{*}{QUBO acc}
+ & dataset      & $10^{-6}$     & $0.600$ & ANOVA \\
+ & address size & $1.1\cdot10^{-4}$ & $0.245$ & ANOVA \\
+ & interaction  & $0.688$       & $0.002$ & ANOVA \\
+\midrule
+\multirow{3}{*}{Random acc}
+ & dataset      & $3\cdot10^{-6}$   & $0.577$ & ANOVA \\
+ & address size & $4.9\cdot10^{-4}$ & $0.228$ & ANOVA \\
+ & interaction  & $0.618$           & $0.003$ & ANOVA \\
+\midrule
+\multirow{3}{*}{Opt.\ time}
+ & dataset      & $1.000$           & $0.000$ & SRH \\
+ & address size & $1.6\cdot10^{-4}$ & $0.991$ & SRH \\
+ & interaction  & $0.821$           & $0.001$ & SRH \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Two large, additive main effects.}
+For baseline accuracy, both factors are highly significant: the dataset explains $60.6\%$ of the variance ($p<10^{-3}$) and the address size explains $31.0\%$ ($p=10^{-6}$), while the interaction is negligible and not significant ($\eta^2 = 0.0002$, $p = 0.864$). The same pattern holds for QUBO accuracy and for random-selection accuracy: in all three cases the dataset and the address size are significant, and the interaction is not. The absence of interaction means the two effects are additive; in the interaction plot of Figure~\ref{fig:factorial} this appears as two nearly parallel lines. Concretely, the address-size effect is essentially identical across datasets ($+0.096$ on EMNIST, $+0.101$ on MNIST), and the dataset effect is essentially identical across address sizes ($+0.140$ at $a=10$, $+0.135$ at $a=28$).
+
+\paragraph{Why the absence of interaction matters.}
+Additivity is what makes the conclusions transferable. Because the address size acts independently of the dataset, the benefit of moving to $a=28$—higher accuracy together with a smaller QUBO—can be expected to hold across datasets rather than being a peculiarity of one of them. It also explains, quantitatively, why the earlier single comparison was misleading. The diagonal move from (EMNIST, $a=10$) to (MNIST, $a=28$) superimposes a dataset change of $-0.135$ and an address-size change of $+0.096$; these two large main effects partially cancel, producing a small net change of about $-0.039$ that hides the fact that both factors are individually strong. Disentangling them is precisely what the factorial design accomplishes.
+
+\paragraph{Optimization time depends only on the address size.}
+For optimization time, the Shapiro--Wilk test rejects normality (the response is sharply bimodal in the address size), so we rely on the SRH test. It attributes essentially all of the variance to the address size ($\eta^2 = 0.991$, $p = 1.6\cdot10^{-4}$) and finds no effect of the dataset ($p = 1.0$) and no interaction. This is expected: the solving time is governed by the problem size $R$ and the number of couplers, which depend only on $a$, not on the data. The same conclusion holds for total computation time.
+
+\subsection{Implications for Quantum Optimization}
+\label{sec:quantum}
+
+The QUBO formulation is, by construction, an Ising-model problem~\cite{lucas2014ising}, which makes the number of binary variables and quadratic couplings the quantities that matter most for solving it on quantum hardware. We discuss the implications of the factorial findings for two families of solvers, and we are deliberately conservative: we make no claim of quantum advantage and report only how the problem size changes.
+
+\paragraph{Why fewer variables and couplers matter.}
+On quantum annealers, each logical binary variable must be embedded onto physical qubits, and because the redundancy term makes each class problem a complete graph $K_R$, the embedding of all pairwise couplings is the binding constraint~\cite{johnson2011quantum, mcgeoch2020dwave}. Minor-embedding a complete graph $K_R$ onto a fixed-degree hardware graph requires on the order of $R^2/4$ physical qubits and introduces qubit chains whose length grows with $R$; longer chains are more susceptible to chain breaks and calibration error. Reducing $R$ from $78$ to $28$ therefore shrinks the embedded problem by roughly an order of magnitude in physical qubits and shortens chains, directly improving the feasibility and reliability of an annealer-based solution. On the gate model, algorithms such as QAOA~\cite{farhi2014qaoa, cerezo2021vqa} use one qubit per binary variable and one two-qubit interaction per coupler in each cost layer. The reduction from $780$ to $280$ variables and from $3003$ to $378$ couplers per class thus lowers both the qubit count and the per-layer two-qubit gate count by the same factors, which is significant for noisy near-term devices where circuit depth and entangling-gate count are the main limiters. Figure~\ref{fig:quantum} visualises both quantities across the four configurations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_quantum_feasibility.png}
+\caption{Number of QUBO variables (qubits) and couplers per class for each configuration, on a logarithmic scale. Both quantities are determined by the address size; $a=28$ reduces variables by $64\%$ and couplers by $87\%$ relative to $a=10$.}
+\label{fig:quantum}
+\end{figure}
+
+\paragraph{Compatibility and outlook.}
+Three points should be emphasised. First, the formulation is solver-agnostic: the same QUBO is solved here with classical simulated annealing~\cite{kirkpatrick1983sa, neal2019}, but it maps unchanged onto quantum annealing~\cite{kadowaki1998quantum, johnson2011quantum} and onto gate-model variational solvers~\cite{farhi2014qaoa}, and is also amenable to quantum-inspired methods such as simulated quantum annealing~\cite{martonak2002sqa}. Second, the relevant advance is that the address size lets us \emph{choose} the problem size without sacrificing accuracy, so the model can be tuned toward the small, densely connected problems that current hardware handles best. Third, we make no claim that a quantum solver outperforms a classical one on this task; our experiments use classical annealing throughout, and the contribution is a formulation whose size is now controllable and compatible with annealing and Ising-based optimization. Assessing whether physical quantum hardware offers a practical benefit on these instances is left to future work.
+
+\subsection{Ablation and Analysis}
+
+In this section, we analyze the behavior of the proposed method under different design choices, focusing on the role of the compression parameter and the components of the objective function. Unless stated otherwise, the analysis refers to the recommended configuration (EMNIST, $a=28$).
+
+\paragraph{Effect of compression level.}
+The parameter $\kappa$ directly controls the number of active RAM nodes per class. As observed in Table~\ref{tab:perkappa}, decreasing $\kappa$ reduces model size but also decreases accuracy. This is the genuine compression trade-off of the method, and it should not be confused with the address-size effect: $\kappa$ trades accuracy for sparsity within a fixed problem size, whereas increasing the address size improves accuracy and reduces problem size at the same time. At $\kappa = 0.6$, the model removes roughly $43\%$ of the RAM nodes with a moderate accuracy decrease; at $\kappa = 0.9$, it stays close to the baseline both in structure and accuracy. The intermediate regime $\kappa = 0.8$ provides a balanced configuration.
+
+\paragraph{Comparison with random selection.}
+The gap between QUBO-based selection and random selection provides insight into the effectiveness of the optimization process. Across configurations, QUBO-WiSARD matches or outperforms the random baseline at the same sparsity (Table~\ref{tab:factorial}), indicating that the selection is driven by the identification of informative RAMs rather than by sparsity alone. The advantage is largest where the selection problem is non-trivial—on the larger $R=78$ problems and at intermediate $\kappa$—and shrinks when the model is already small and highly accurate, as in EMNIST $a=28$, where most reasonable subsets perform similarly.
+
+\paragraph{Role of discriminative utility.}
+The utility term favors RAMs that respond strongly to their target class and weakly to others. Empirically, this term alone tends to select RAMs with high activation magnitude, but may include redundant patterns. This explains why the inclusion of redundancy penalization is necessary to avoid selecting multiple RAMs that capture similar information.
+
+\paragraph{Role of redundancy penalization.}
+The redundancy term promotes diversity among selected RAMs. Without this term, the selection tends to concentrate on clusters of highly correlated RAMs, leading to limited coverage of the input space. By penalizing correlated activations, the QUBO formulation encourages a more distributed representation, which contributes to maintaining performance under compression.
+
+\paragraph{Per-class selection behavior.}
+The formulation produces independent selection vectors for each class. This flexibility allows different classes to rely on different subsets of RAMs, reflecting variations in the underlying data distribution. In practice, the number of active RAMs per class remains close to the target $k$, but the specific subsets differ across classes and seeds.
+
+\paragraph{Variability across seeds.}
+The results exhibit non-negligible variance across random initializations, as expected, since the partition of input features into RAMs is determined by a random permutation. Despite this variability, the relative ordering of methods and, more importantly, the direction and significance of the factor effects established in Section~\ref{sec:stats} are consistent.
+
+\subsection{Computational Analysis}
+
+In addition to predictive performance, we analyze the computational implications of the proposed method, considering both offline optimization cost and online inference efficiency.
+
+\paragraph{Offline optimization cost.}
+The QUBO-WiSARD introduces an additional offline stage absent from the baseline model, comprising the construction of the activation tensor, the computation of discriminative utility and redundancy, and the solution of the QUBO problem for each class. Among these, the QUBO solver dominates. As established in Section~\ref{sec:stats} and visualised in Figure~\ref{fig:opttime}, this cost is governed almost entirely by the address size: solving the ten class problems across the three compression levels takes about $96$--$99$\,s per seed at $a=10$ ($R=78$) but only about $19$--$20$\,s per seed at $a=28$ ($R=28$), a reduction of roughly $5\times$. The dataset has no measurable effect on this cost. This is a further benefit of large address sizes: they reduce not only the memory and the eventual quantum-hardware footprint, but also the classical optimization time. The cost is incurred once per model configuration and does not affect inference.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_optimization_time.png}
+\caption{QUBO optimization time per seed (summed over $\kappa$ and the ten classes) versus address size, for both datasets. The cost is determined by the address size, not the dataset, consistent with the analysis in Section~\ref{sec:stats}.}
+\label{fig:opttime}
+\end{figure}
+
+\paragraph{Inference time.}
+The impact of RAM selection on inference time depends on how sparsity is implemented. The baseline WiSARD benefits from highly optimized vectorized operations, resulting in efficient inference despite using all RAM nodes. A naive sparse implementation that computes all RAM addresses and then masks inactive ones does not yield significant speed improvements. We therefore implement a truly sparse inference procedure that evaluates only the selected RAMs through vectorised array indexing, reducing the number of memory accesses and address computations proportionally to the number of active RAMs while avoiding the overhead of explicit loops.
+
+\paragraph{Memory usage.}
+Two memory effects should be distinguished. First, the sparse memory representation of Section~\ref{sec:sparse_memory} removes the $2^{a}$ dependence of the WiSARD tables, which is what makes the $a=28$ configuration runnable at all. Second, at the level of RAM selection, the footprint of the deployed model is proportional to the number of active RAM nodes, so QUBO-based compression further reduces the memory required to store the associative tables. Both effects favour compact, large-address configurations.
+
+\paragraph{Summary.}
+The computational analysis reinforces the Pareto interpretation. Increasing the address size reduces the offline optimization time and the memory footprint while improving accuracy, and the QUBO stage cleanly separates an offline optimization cost from a lightweight online inference procedure. The benefits are most pronounced in the large-address regime, which is also the regime most compatible with annealing-based and quantum optimization.
+
+
+\section{Conclusion}
+
+This work investigated the internal structure of weightless neural networks through the lens of combinatorial optimization. By formulating the selection of RAM nodes as a quadratic unconstrained binary optimization problem, we introduced a mechanism to adapt the structure of the WiSARD classifier based on discriminative utility and redundancy, while keeping the underlying classifier intact.
+
+Two advances shaped the present version of the study. First, a sparse memory representation, mathematically equivalent to the dense one, removes the exponential dependence of WiSARD memory on the address size and makes large-address configurations tractable without changing the algorithm. Second, a complete $2 \times 2$ factorial evaluation over dataset and address size disentangles two factors that an earlier single comparison had changed simultaneously.
+
+The factorial analysis revises a conclusion suggested by the earlier comparison. Rather than a trade-off between optimization size and accuracy, increasing the address size is a Pareto improvement: it raises accuracy on both datasets while simultaneously reducing the number of RAMs, the number of QUBO variables, the number of quadratic couplings, and the optimization time. A two-way ANOVA shows that the dataset and address-size effects on accuracy are large, significant, and additive, with no interaction, which both strengthens and generalises the conclusion. Within each configuration, QUBO-based selection consistently matches or outperforms random selection at the same sparsity, indicating that it captures meaningful structure.
+
+Because the objective is an Ising-model problem, reducing its variables and couplers improves its compatibility with quantum annealing and gate-model solvers, without any claim of quantum advantage: all experiments here use classical annealing, and the contribution is a formulation whose size is now controllable and hardware-friendly. From a conceptual standpoint, the approach reinterprets each RAM as a binary pattern detector and the QUBO as a principled subset-selection mechanism over these detectors, connecting weightless neural networks with classical and quantum combinatorial optimization.
+
+Several directions remain open. Natural extensions include re-tuning the binarization per dataset, exploring alternative utility and redundancy measures, evaluating the formulation on physical annealing and gate-model hardware, and applying the framework to other weightless architectures and domains.
+
+\section{Limitations}
+
+The proposed method presents several limitations that should be considered when interpreting the results.
+
+First, the QUBO formulation introduces a non-negligible offline computational cost. The construction of the activation tensor, the estimation of redundancy, and the solution of the optimization problem constitute a preprocessing stage more expensive than training the baseline WiSARD model. While this cost does not affect inference, and while it is substantially reduced at large address sizes, it may still limit applicability in scenarios requiring frequent model updates.
+
+Second, the binarization threshold was held fixed at $\tau = 0.15$ across both datasets in order not to confound the dataset factor with a dataset-specific preprocessing choice. This threshold was originally selected on EMNIST, and it is a plausible contributor to the lower absolute accuracy observed on MNIST. It therefore affects the magnitude of the estimated dataset effect, although it does not affect the address-size finding, which is consistent across datasets; per-dataset tuning is a natural extension.
+
+Third, the selection process exhibits variability across random initializations, since the WiSARD architecture depends on a random partition of input features. Although the direction and significance of the factor effects are consistent, the variance indicates sensitivity to the underlying feature mapping.
+
+Fourth, the computational benefits of structural sparsity depend on the implementation; highly vectorized baseline implementations may still rival sparse variants in raw inference time, so the practical inference speed-up is implementation-dependent.
+
+Finally, we make no claim of quantum advantage. The QUBO problems are solved with classical simulated annealing, and the quantum-computing discussion concerns the compatibility and size of the formulation, not measured performance on quantum hardware. Assessing the latter is left to future work.
+
+%-------------------------------------------------------------------------

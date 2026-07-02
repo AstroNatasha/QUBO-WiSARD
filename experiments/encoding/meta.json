@@ -1,0 +1,23 @@
+{
+  "address_size": 28,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "k_ratios": [
+    0.6,
+    0.8,
+    0.9
+  ],
+  "alpha": 3.0,
+  "beta": 0.2,
+  "lam": 1.5,
+  "num_reads": 500,
+  "num_sweeps": 2000,
+  "tau_base": 0.15,
+  "total_runtime_min": 63.56,
+  "generated_at": "2026-06-30T17:26:41"
+}

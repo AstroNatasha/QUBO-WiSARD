@@ -1,0 +1,5 @@
+Protocol,Dataset,Address Size,RAMs/Class,QUBO vars (total),Couplers/class,Baseline acc,Random acc (κ=0.8),QUBO acc (κ=0.8),RAM reduction (κ=0.8),QUBO solve/seed (s),Wall time (min)
+emnist_address10,EMNIST,10,78,780,3003,0.6691 ± 0.0226,0.6533 ± 0.0319,0.6609 ± 0.0335,21.8%,96.20,7.603
+emnist_address28,EMNIST,28,28,280,378,0.7653 ± 0.0189,0.7520 ± 0.0157,0.7518 ± 0.0221,24.4%,20.09,1.573
+mnist_address10,MNIST,10,78,780,3003,0.5294 ± 0.0226,0.5228 ± 0.0630,0.5360 ± 0.0424,21.7%,99.42,1.607
+mnist_address28,MNIST,28,28,280,378,0.6300 ± 0.0435,0.6009 ± 0.0551,0.6134 ± 0.0460,21.8%,19.30,1.666

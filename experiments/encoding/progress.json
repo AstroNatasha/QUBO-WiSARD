@@ -1,0 +1,20 @@
+{
+  "title": "encoding-sweep",
+  "pid": 90464,
+  "status": "done",
+  "protocol": "mnist/T3/binary",
+  "dataset": "mnist",
+  "address_size": 28,
+  "current_seed": 5,
+  "current_k": 0.9,
+  "stage": "finished",
+  "completed": 420,
+  "total": 420,
+  "percentage": 100.0,
+  "executed_this_run": 420,
+  "elapsed_s": 3813.5,
+  "eta_s": 0.0,
+  "eta_human": "0s",
+  "started_at": "2026-06-30T16:23:07",
+  "updated_at": "2026-06-30T17:26:41"
+}
