@@ -77,7 +77,7 @@ def build_activation_tensor(
 
         for ram_id in range(n_rams):
             addr = addresses[:, ram_id]
-            # memory[:, ram_id, addr] → [n_classes, batch]; transpose to [batch, n_classes]
-            A[start:end, :, ram_id] = model.memory[:, ram_id, addr].T
+            # all_classes → [n_classes, batch]; transpose to [batch, n_classes]
+            A[start:end, :, ram_id] = model.memory.all_classes(ram_id, addr).T
 
     return A

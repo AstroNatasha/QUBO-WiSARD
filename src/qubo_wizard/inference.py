@@ -5,20 +5,17 @@ Sparse inference only computes scores for RAMs that are active (weight=1)
 in the binary selection matrix. For each class, inactive RAMs are skipped
 entirely — their addresses are never looked up in memory.
 
-Core indexing trick (per class c, per batch):
+Core lookup (per class c, per batch):
     active_rams  = np.where(weights[c])[0]        # [n_active]
     addr_active  = addresses[:, active_rams]       # [n_batch, n_active]
-    memory_c     = model.memory[c]                 # [n_rams, n_addresses]
 
-    hits = memory_c[active_rams[:, None], addr_active.T]
-    #   active_rams[:, None] : [n_active, 1]
-    #   addr_active.T        : [n_active, n_batch]
-    #   → hits               : [n_active, n_batch]
+    hits = model.memory.class_rams(c, active_rams, addr_active)
+    #   → hits : [n_active, n_batch]  (0 for unobserved addresses)
 
     scores[:, c] = hits.sum(axis=0, dtype=np.uint32)
 
-This is equivalent to the Numba loop in the notebook but uses pure NumPy
-vectorised indexing. No Numba dependency required.
+This is equivalent to the Numba loop in the notebook. The SparseRAMMemory
+backend stores only observed addresses, so it works for any address size.
 """
 
 from __future__ import annotations
@@ -102,13 +99,12 @@ def predict_sparse(
                 continue
 
             addr_active = addresses[:, active_rams]        # [n_batch, n_active]
-            memory_c    = model.memory[c_idx]              # [n_rams, n_addresses]
 
-            # Vectorised lookup for all active RAMs of this class:
-            #   active_rams[:, None] : [n_active, 1]
-            #   addr_active.T        : [n_active, n_batch]
-            #   → hits               : [n_active, n_batch]  (uint16 values)
-            hits = memory_c[active_rams[:, None], addr_active.T]
+            # Sparse lookup for all active RAMs of this class:
+            #   ram_ids   = active_rams        [n_active]
+            #   addr_cols = addr_active        [n_batch, n_active]
+            #   → hits    : [n_active, n_batch]  (uint32 counts)
+            hits = model.memory.class_rams(c_idx, active_rams, addr_active)
             scores[:, c_idx] = hits.sum(axis=0, dtype=np.uint32)
 
         pred_idx = np.argmax(scores, axis=1)
