@@ -3,6 +3,15 @@ data/raw/
 data/processed/
 data/cache/
 
+# Raw EMNIST/MNIST datasets — public, auto-downloaded by torchvision, too large
+# for GitHub (>100 MB per file). Kept locally, never versioned. See analysis/DATA_SETUP.md
+analysis/data/
+# Local torchvision download roots
+**/data/EMNIST/
+**/data/MNIST/
+*.ubyte
+*-idx*-ubyte
+
 # Verbose logs
 results/logs/
 
