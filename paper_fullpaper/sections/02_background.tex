@@ -1,0 +1,43 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{WiSARD Weightless Neural Networks}
+
+WiSARD classifiers are composed of discriminators, typically one per class. Each discriminator contains RAM nodes. A binary input pattern is permuted and partitioned into tuples, and each tuple addresses a RAM location. During training, the addressed locations are written into the discriminator of the corresponding class. During inference, each discriminator is queried, and the predicted class is determined by the discriminator response.
+
+In the standard binary WiSARD response, each RAM contributes one vote if the addressed memory location was observed during training and zero otherwise. This differs from a frequency-count response, where raw address counts are summed. The binary response is the configuration adopted in the final experiments.
+
+\subsection{Thermometer Encoding}
+
+WiSARD operates on binary patterns, so continuous or grayscale inputs must first be
+discretized. Thermometer encoding maps each feature into an ordered binary vector of
+resolution $T$ by comparing it against $T$ thresholds, so an input with $d$ features
+becomes a binary vector of dimension $d_{\mathrm{eff}} = dT$. Since each RAM reads a
+tuple of $a$ bits, this effective dimensionality also fixes the number of RAM nodes per
+discriminator, $R = \lfloor d_{\mathrm{eff}}/a \rfloor$, and hence the size of the
+optimization problem introduced later.
+
+A thermometer encoding is defined not only by its resolution $T$ but also by the
+\emph{placement} of its thresholds. Uniform placement spreads the thresholds evenly
+over the (min--max scaled) feature range, whereas data-adaptive placements position
+them according to the feature's distribution — for example at Gaussian quantiles or at
+empirical (distributive) quantiles. Because all of these variants emit exactly $T$ bits
+per feature, they yield identical $d_{\mathrm{eff}}$, RAM count, and QUBO size at a fixed
+$T$; they differ only in how faithfully the bits represent the input.
+
+The appropriate operating point is domain-dependent. High-dimensional image inputs are
+well served by a low resolution: this work uses $T=3$ with uniform placement, following
+the configuration common in the WiSARD and Dynamic WiSARD Network literature.
+% TODO(cite): WiSARD/DWN thermometer references (replace placeholder keys).
+Low-dimensional tabular inputs, in contrast, require a substantially higher resolution
+and data-adaptive placement, since a low $T$ leaves too few RAM nodes for a meaningful
+optimization problem. Sections~\ref{sec:protocols} and~\ref{sec:design} make this
+distinction precise and motivate the two encoding protocols adopted in this paper.
+
+\subsection{QUBO and Ising Optimization}
+
+A QUBO problem minimizes an objective of the form
+\begin{equation}
+    E(x) = x^\top Q x, \quad x \in \{0,1\}^n.
+\end{equation}
+QUBO formulations are widely used for combinatorial optimization because linear rewards, pairwise penalties, and cardinality terms can be expressed in a single quadratic objective. They can be mapped to Ising Hamiltonians and solved with simulated annealing, quantum annealing, or other Ising optimization methods.
