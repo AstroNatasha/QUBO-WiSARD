@@ -1,0 +1,675 @@
+\section{Proposed Method}
+\label{sec:method}
+
+The proposed method formulates the structural optimization of WiSARD classifiers as a
+Quadratic Unconstrained Binary Optimization (QUBO) problem. Unlike conventional model
+compression techniques, which typically modify network parameters through weight
+pruning, quantization, or retraining, the proposed approach operates exclusively on the
+architecture of an already trained WiSARD network. The optimization therefore does not
+alter the learning algorithm, stored memory contents, or input representation.
+Instead, it identifies the subset of RAM nodes that provides the best compromise
+between discriminative performance and structural compactness.
+
+QUBO-WiSARD is a \emph{post-training structural compression} method. It does not retrain
+the WiSARD classifier and does not modify the stored RAM contents; it only selects,
+per class, which already-trained RAM nodes remain active during inference. The method is
+therefore not intended to outperform the full uncompressed classifier: the full WiSARD is
+the uncompressed upper reference, and the meaningful comparison is between QUBO-WiSARD and
+random RAM selection at the \emph{same} RAM budget, which isolates the quality of
+structural selection from the effect of reducing model size. The formulation is
+independent of the input encoding and address size — it applies unchanged to any trained
+WiSARD discriminator — and the specific image and tabular protocols used in the
+experiments are established in Section~\ref{sec:design}.
+
+The motivation for this formulation originates from the observation that WiSARD
+discriminators frequently contain substantial structural redundancy. Since each
+discriminator is composed of multiple RAM nodes that independently memorize different
+projections of the input space, distinct RAMs often learn highly correlated activation
+patterns. Consequently, multiple memories may repeatedly contribute nearly identical
+information during inference, increasing computational cost without providing
+proportional improvements in classification performance.
+
+This redundancy naturally motivates the structural optimization problem considered in
+this work. Rather than asking how the parameters of a neural network should be
+optimized, the objective becomes determining which RAM nodes should remain active after
+training. Because WiSARD is intrinsically weightless, architectural selection
+constitutes the primary mechanism for reducing model complexity while preserving its
+decision boundaries.
+
+An attractive characteristic of this problem is that RAM selection is inherently
+combinatorial. For a discriminator composed of $R$ RAM nodes, every possible subset of
+memories represents a distinct classifier. The search space therefore contains
+$2^{R}$ possible structural configurations, making exhaustive evaluation rapidly
+intractable as the number of RAM nodes increases. This observation motivates the use
+of combinatorial optimization techniques capable of directly exploring binary decision
+spaces.
+
+Among the available optimization paradigms, Quadratic Unconstrained Binary
+Optimization provides a particularly convenient representation. QUBO models express
+optimization problems entirely through binary variables and quadratic interactions,
+making them compatible with a broad family of optimization algorithms, including
+classical simulated annealing, quantum annealing, digital annealers, and gate-based
+quantum algorithms after the standard QUBO-to-Ising transformation. Consequently, the
+same mathematical formulation can be optimized by different computational backends
+without modifying the underlying objective function.
+
+\begin{algorithm}[t]
+\caption{QUBO-WiSARD Structural Optimization}
+\label{alg:qubo_wisard}
+\begin{algorithmic}[1]
+
+\Require
+Training set $\mathcal D_{tr}$,
+validation set $\mathcal D_{val}$,
+compression ratio $\kappa$,
+QUBO parameters $\alpha,\beta,\lambda$
+
+\Ensure
+Compressed WiSARD classifier
+
+\State Train a standard WiSARD classifier using $\mathcal D_{tr}$
+\State Freeze the learned RAM memories
+
+\State Compute binary RAM activations on $\mathcal D_{val}$
+
+\For{each class $c$}
+
+    \State Estimate discriminative utility $U_{c,r}$ for every RAM
+
+    \State Estimate pairwise redundancy $\rho_{r,s}$ from validation activations
+
+    \State Normalize utilities $\tilde U_{c,r}$
+
+    \State Set target number of selected RAMs
+    \[
+        k=\max(1,\lfloor \kappa R\rfloor)
+    \]
+
+    \State Construct the class-specific QUBO
+
+    \[
+    E_c(\mathbf w)=
+    -\alpha\sum_r \tilde U_{c,r}w_r
+    +\beta\sum_{r<s}\rho_{r,s}w_rw_s
+    +\lambda\left(\sum_rw_r-k\right)^2
+    \]
+
+    \State Solve the QUBO using the selected optimizer
+
+    \State Store the optimal RAM mask $\mathbf w_c$
+
+\EndFor
+
+\For{each test sample}
+
+    \For{each class}
+
+        \State Evaluate only RAMs with $w_{c,r}=1$
+
+        \State Compute the standard binary WiSARD score
+
+    \EndFor
+
+    \State Predict the class with the highest score
+
+\EndFor
+
+\end{algorithmic}
+\end{algorithm}
+
+
+The proposed optimization combines three complementary objectives. First, the selected
+RAM nodes should individually exhibit high discriminative capability. Second, selected
+RAMs should provide complementary rather than redundant information. Finally, the
+number of retained RAMs should satisfy a predefined compression budget in order to
+enable direct control over the structural complexity of the resulting classifier. These
+three requirements naturally lead to a constrained binary optimization problem that is
+subsequently rewritten as a standard QUBO objective.
+
+Algorithm~\ref{alg:qubo_wisard} summarizes the complete workflow. A conventional WiSARD
+network is first trained using the entire set of RAM nodes. The trained model is then
+analyzed to estimate the discriminative utility and structural redundancy associated
+with every RAM node. These statistics are incorporated into a class-specific QUBO
+model, whose solution determines the subset of memories employed during inference. The
+optimization therefore constitutes a post-training structural refinement stage,
+remaining entirely independent of the original learning procedure.
+
+\subsection{Discriminative Utility}
+
+The first objective of the proposed optimization is to preserve the RAM nodes that
+contribute most effectively to the classification task. Intuitively, an informative
+RAM should respond consistently to samples belonging to its own class while remaining
+inactive for samples from competing classes. RAMs that activate indiscriminately across
+multiple classes provide little discriminative information, even if they are frequently
+accessed during inference.
+
+To quantify this behavior, the proposed method evaluates every RAM using an independent validation set after the WiSARD training phase has been completed. The validation set is not used to update the stored memories; instead, it serves exclusively to estimate how informative each RAM is with respect to the final classification task. This post-training evaluation separates the learning procedure from the structural optimization stage, allowing the same trained classifier to generate different compressed architectures without retraining.
+
+Let
+
+\[
+A_{n,c,r}\in\{0,1\}
+\]
+
+denote the binary response of RAM node $r$ belonging to discriminator $c$ when
+evaluating validation sample $n$. Since the standard WiSARD response is binary,
+$A_{n,c,r}=1$ indicates that the queried address was previously observed during
+training for class $c$, whereas $A_{n,c,r}=0$ indicates that the corresponding memory
+location has not been stored.
+
+The discriminative utility of RAM $r$ is defined as the difference between its expected
+activation for samples belonging to its own class and its expected activation for
+samples belonging to all remaining classes,
+
+\begin{equation}
+U_{c,r}
+=
+\mathbb{E}
+\left[
+A_{n,c,r}
+\,\middle|\,
+y_n=c
+\right]
+-
+\mathbb{E}
+\left[
+A_{n,c,r}
+\,\middle|\,
+y_n\neq c
+\right].
+\label{eq:utility}
+\end{equation}
+
+This quantity measures the extent to which a RAM behaves as a class-specific detector.
+Large positive values indicate memories that are frequently activated by samples of
+their own class while remaining relatively inactive for competing classes. Conversely,
+values close to zero correspond to RAMs whose activation patterns exhibit little
+discriminative power, whereas negative values indicate memories that respond more often
+to samples from other classes than to their own, making them undesirable candidates for
+selection.
+
+Unlike frequency-based importance measures, the proposed utility does not reward RAMs
+simply because they activate often. Instead, it explicitly measures class selectivity.
+This distinction is particularly important in WiSARD classifiers because certain input
+patterns may occur frequently across multiple classes, especially those associated with
+background regions or low-information portions of the input space. Such RAMs may
+produce high activation frequencies while contributing little to the final decision.
+Equation~(\ref{eq:utility}) naturally suppresses these non-discriminative memories by
+contrasting within-class and between-class activations.
+
+The utility values are computed independently for every discriminator. Consequently,
+each class is allowed to preserve a different subset of RAM nodes according to its own
+activation statistics. This class-specific optimization is consistent with the
+one-discriminator-per-class architecture of WiSARD and avoids forcing all classes to
+share the same structural configuration.
+
+Although the utility term alone favors individually informative RAMs, it does not
+prevent the optimization from selecting multiple memories that encode essentially the
+same information. In practice, several RAM nodes may exhibit nearly identical
+activation patterns because they memorize highly correlated regions of the input
+representation. Selecting all of them would unnecessarily increase the size of the
+compressed classifier without substantially improving its predictive capability.
+Therefore, a second objective is required to explicitly discourage redundant structural
+representations.
+
+\subsection{Structural Redundancy}
+
+Maximizing discriminative utility alone is insufficient to produce compact WiSARD
+architectures. In practice, several RAM nodes frequently respond to nearly identical
+subsets of the input space, causing multiple memories to encode essentially the same
+decision evidence. If these memories are selected simultaneously, the resulting
+classifier contains unnecessary structural duplication, increasing inference cost while
+providing little additional discriminative information.
+
+This phenomenon naturally arises from the random addressing strategy employed by
+WiSARD. Although the tuples associated with different RAMs are generated
+independently, many of them observe highly correlated portions of the encoded input
+space. Furthermore, thermometer encoding introduces additional correlation between
+neighboring binary variables because adjacent thermometer levels are not statistically
+independent. As a consequence, distinct RAM nodes may repeatedly activate together,
+even though they correspond to different address subsets.
+
+From an optimization perspective, selecting two highly correlated RAMs provides
+diminishing returns. Once one memory has been selected, the second contributes only a
+small amount of novel information. The optimization problem therefore should not only
+identify informative RAMs, but also encourage diversity among the selected memories.
+This observation constitutes the principal motivation for introducing pairwise
+interactions in the objective function.
+
+To estimate structural redundancy, every RAM is represented by its activation pattern
+over the validation set. Let
+
+\[
+B_{\cdot,r}
+=
+\left(
+B_{1,r},
+B_{2,r},
+\ldots,
+B_{N,r}
+\right)
+\]
+
+denote the binary activation vector associated with RAM node $r$, where
+$B_{n,r}=1$ indicates that the RAM recognizes validation sample $n$, and
+$B_{n,r}=0$ otherwise. Two RAMs exhibiting similar activation vectors are considered
+to encode similar structural information regardless of the particular addresses stored
+internally.
+
+The redundancy between RAM nodes $r$ and $s$ is quantified by the absolute Pearson
+correlation coefficient
+
+\begin{equation}
+\rho_{r,s}
+=
+\left|
+\mathrm{corr}
+\left(
+B_{\cdot,r},
+B_{\cdot,s}
+\right)
+\right|.
+\label{eq:redundancy}
+\end{equation}
+
+The absolute value is employed because both strong positive and strong negative
+correlations indicate statistical dependence between activation patterns. While
+positively correlated RAMs tend to fire simultaneously, negatively correlated RAMs may
+still convey highly predictable information about one another. In both cases, the
+second RAM contributes less novel information once the first has already been selected.
+
+Pearson correlation was chosen because it provides a simple, computationally efficient,
+and symmetric measure of linear dependence between activation vectors. More elaborate
+similarity measures, including mutual information, cosine similarity, or kernel-based
+metrics, could also be incorporated into the formulation without modifying the
+optimization framework. The proposed QUBO model therefore remains independent of the
+particular redundancy metric adopted, requiring only that pairwise relationships be
+represented by a symmetric matrix.
+
+The redundancy matrix
+
+\[
+\mathbf{P}
+=
+\left[
+\rho_{r,s}
+\right]
+\]
+
+defines the structural interactions between RAM nodes. Unlike the discriminative
+utility, which evaluates each RAM individually, redundancy is inherently a pairwise
+property. Consequently, it cannot be represented by independent linear rewards.
+Instead, redundancy naturally induces quadratic interactions between decision
+variables, making QUBO an appropriate mathematical framework for expressing the
+optimization problem.
+
+An important consequence of this formulation is that redundancy is evaluated entirely
+after training. The stored contents of the WiSARD memories are never modified, nor are
+the activation statistics used to retrain the classifier. The optimization merely
+decides which already-trained memories should remain active during inference. This
+separation between learning and structural optimization considerably simplifies the
+overall pipeline and allows the same trained WiSARD network to generate multiple
+compressed architectures corresponding to different compression budgets.
+
+From an information-theoretic perspective, the redundancy term promotes diversity
+rather than sparsity itself. Sparsity is enforced independently through the
+cardinality constraint introduced in the following subsection, whereas the redundancy
+term determines which subset of memories provides the largest amount of complementary
+information under the available structural budget. The resulting optimization
+therefore seeks not simply fewer RAMs, but a collection of RAMs whose activation
+patterns collectively cover the largest amount of discriminative information contained
+in the original network.
+
+\subsection{Cardinality-Constrained QUBO Formulation}
+
+The previous subsections introduced two complementary criteria for evaluating the
+quality of a subset of RAM nodes. The discriminative utility term favors memories that
+provide strong evidence for their corresponding class, whereas the redundancy term
+discourages selecting RAMs that encode overlapping activation patterns. However, these
+criteria alone do not determine how many RAM nodes should remain active after
+optimization.
+
+The desired model size is instead controlled by a user-defined compression ratio,
+allowing the optimization to be performed under different structural budgets. Rather
+than allowing the optimizer to freely determine the number of retained RAMs, the
+proposed formulation specifies the approximate fraction of memories that should remain
+active. This strategy enables a direct investigation of the trade-off between
+classification performance and structural complexity.
+
+Let
+
+\[
+\kappa\in(0,1]
+\]
+
+denote the retention ratio, where $\kappa=1$ corresponds to the original WiSARD
+architecture and smaller values represent progressively stronger compression. For a
+discriminator containing $R$ RAM nodes, the target number of selected memories is
+
+\begin{equation}
+k=\max\!\left(1,\;\lfloor \kappa R\rfloor\right).
+\label{eq:kappa}
+\end{equation}
+
+The floor operation yields an integer target, and the lower bound of one guarantees that
+at least one RAM is retained even under aggressive compression. The quadratic penalty
+introduced below then drives the optimization toward solutions with approximately $k$
+active RAMs. Throughout the experimental evaluation, several values of $\kappa$ are
+investigated in order to characterize the behavior of the proposed method under different
+compression levels.
+
+The structural optimization is represented through a binary decision vector
+
+\[
+\mathbf{w}
+=
+(w_1,\ldots,w_R),
+\]
+
+where
+
+\[
+w_r=
+\begin{cases}
+1,&\text{if RAM }r\text{ is retained,}\\
+0,&\text{otherwise.}
+\end{cases}
+\]
+
+Unlike feature-selection methods, the variables of the optimization problem do not
+represent input dimensions. Instead, each decision variable corresponds to an entire
+RAM node together with all memory locations stored within that RAM. Consequently, the
+optimization modifies the architecture of the discriminator while leaving both the
+training algorithm and the stored memories unchanged.
+
+Using the utility and redundancy measures introduced previously, the structural
+selection problem can be expressed as the following Quadratic Unconstrained Binary
+Optimization problem,
+
+\begin{equation}
+E(\mathbf{w})
+=
+-\alpha
+\sum_{r=1}^{R}
+\widetilde{U}_{r}w_r
++
+\beta
+\sum_{r<s}
+\rho_{r,s}
+w_rw_s
++
+\lambda
+\left(
+\sum_{r=1}^{R}w_r-k
+\right)^2.
+\label{eq:qubo}
+\end{equation}
+
+The first term rewards RAM nodes exhibiting high discriminative utility. Since the
+optimization minimizes the objective function, utility appears with a negative sign,
+making informative RAMs more likely to be retained in the final solution. The utility
+scores are normalized to the interval $[0,1]$ before optimization, ensuring numerical
+compatibility with the remaining objective components.
+
+The second term penalizes the simultaneous selection of highly correlated RAM nodes.
+Unlike the utility contribution, which acts independently on each decision variable,
+the redundancy penalty depends on pairs of RAMs and therefore introduces quadratic
+interactions into the optimization problem. This pairwise coupling is precisely what
+distinguishes the formulation from a conventional linear feature-selection problem and
+naturally leads to the QUBO representation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/structural/fig_qubo_interaction_graph.pdf}
+\caption{Structure of a class-specific QUBO. Each node is one binary RAM-selection
+variable $w_r$ (keep or remove RAM $r$); each edge is a redundancy coupler
+$\rho_{r,s}$. One such QUBO is built and solved independently per class.}
+\label{fig:qubo_graph}
+\end{figure}
+
+The third term imposes the desired structural budget by penalizing deviations from the
+target number of selected RAMs. Rather than enforcing the constraint explicitly, the
+quadratic penalty incorporates it directly into the objective function, producing a
+standard unconstrained binary optimization problem. The parameter $\lambda$ controls
+the relative importance of satisfying the compression budget with respect to the
+utility and redundancy objectives.
+
+An important characteristic of Equation~(\ref{eq:qubo}) is that each objective captures
+a distinct aspect of the structural optimization problem. The utility term measures the
+individual quality of each RAM, the redundancy term evaluates interactions between RAM
+pairs, and the cardinality penalty regulates the overall model size. None of these
+components alone is sufficient to produce compact and informative classifiers.
+Maximizing utility without redundancy control often leads to selecting several RAMs
+that encode nearly identical information, whereas redundancy minimization alone may
+retain structurally diverse but weakly discriminative memories. Likewise, omitting the
+cardinality constraint allows the trivial solution in which every RAM remains active.
+Only the combination of the three objectives simultaneously promotes informative,
+diverse, and compact WiSARD architectures.
+
+Finally, because Equation~(\ref{eq:qubo}) follows the standard QUBO formalism, it is
+independent of the optimization algorithm used to solve it. In the present work the
+optimization is performed using simulated annealing, providing a reproducible
+classical baseline. However, the same mathematical formulation can be directly executed
+on quantum annealers or transformed into an Ising Hamiltonian for gate-based quantum
+optimization algorithms, making the proposed method compatible with both classical and
+quantum optimization frameworks without any modification to the objective function.
+
+\subsection{Sparse Memory Representation}
+
+A practical limitation of conventional WiSARD implementations arises from the memory
+requirements imposed by large address sizes. Since each RAM is traditionally
+implemented as a dense lookup table containing every possible address, its storage
+requirement grows exponentially with the address size. For an address composed of $a$
+bits, each RAM contains
+
+\[
+2^{a}
+\]
+
+possible memory locations, regardless of how many addresses are actually observed
+during training.
+
+This dense representation is appropriate for small address sizes but rapidly becomes
+impractical as $a$ increases. For example, increasing the address size from
+$a=10$ to $a=28$ enlarges the address space from $2^{10}=1\,024$ to
+$2^{28}=268\,435\,456$ possible locations per RAM. Even though only a very small
+fraction of these addresses are ever encountered during training, the conventional
+implementation must still allocate memory for every possible entry. Consequently, the
+memory requirement becomes dominated by unobserved addresses, making large tuple sizes
+effectively infeasible.
+
+This limitation is particularly restrictive in the context of the present work. The
+dimensionality of the QUBO formulation is directly determined by the number of RAM
+nodes rather than by the size of their internal memories. Larger address sizes reduce
+the number of RAMs per discriminator and therefore produce substantially smaller QUBO
+instances. However, without modifying the underlying memory representation, increasing
+the address size would simultaneously make the WiSARD implementation prohibitively
+expensive.
+
+To overcome this limitation, the proposed implementation replaces the conventional
+dense RAM allocation with a sparse associative memory. Instead of explicitly storing
+all possible addresses, each RAM stores only the addresses that are actually observed
+during training together with their corresponding occurrence counts. Unseen addresses
+are implicitly assumed to have zero count and therefore require no memory allocation.
+
+This modification preserves the mathematical behavior of the original WiSARD model.
+During inference, address lookup produces exactly the same binary response that would
+be obtained using the dense representation. The optimization procedure, activation
+patterns, utility estimates, redundancy statistics, and QUBO formulation therefore
+remain completely unchanged. Only the internal storage mechanism differs.
+
+An important consequence of the sparse representation is that memory consumption
+becomes proportional to the number of observed addresses rather than to the size of the
+entire address space. Let $M$ denote the number of distinct addresses memorized by a
+RAM during training. Whereas the dense implementation requires storage proportional to
+
+\[
+\mathcal{O}(2^{a}),
+\]
+
+the sparse representation requires only
+
+\[
+\mathcal{O}(M),
+\]
+
+with
+
+\[
+M \ll 2^{a}
+\]
+
+for typical classification datasets.
+
+The practical impact of this modification is substantial. In the experimental
+evaluation, moving from $a=10$ to $a=28$ would increase the theoretical dense memory
+requirement from only a few megabytes to well over one hundred gigabytes, rendering
+the experiments infeasible on commodity hardware. The sparse representation eliminates
+this exponential memory growth, enabling address sizes that were previously
+impractical while preserving exactly the same classifier behavior.
+
+Although introduced primarily as an implementation improvement, the sparse memory
+representation has important methodological implications. By removing the exponential
+memory bottleneck, it allows the structural optimization problem to be investigated in
+a regime where the number of RAM nodes is substantially reduced. Since the size of the
+QUBO depends on the number of RAMs rather than on the number of addresses stored by
+each RAM, larger address sizes simultaneously produce smaller optimization problems.
+Consequently, the sparse implementation indirectly enables the compact QUBO
+formulations explored throughout this work and considerably improves the feasibility
+of executing the resulting optimization problems on emerging quantum hardware.
+
+\subsection{Computational Complexity and Quantum Scalability}
+
+An important characteristic of the proposed formulation is that the complexity of the
+optimization problem is determined by the architecture of the WiSARD classifier rather
+than by any set of learned weights, since weightless neural networks do not adjust
+numerical parameters. Consequently, the dimensionality of the QUBO depends directly
+on the number of RAM nodes composing each discriminator.
+
+Let the encoded input vector contain $d_{\mathrm{eff}}$ binary variables and let each
+RAM receive tuples of length $a$. Assuming non-overlapping tuples, the number of RAM
+nodes composing one discriminator is
+
+\begin{equation}
+R=
+\left\lfloor
+\frac{d_{\mathrm{eff}}}{a}
+\right\rfloor.
+\label{eq:number_rams_complexity}
+\end{equation}
+
+Therefore, increasing the address size decreases the number of RAM nodes almost
+linearly, while simultaneously increasing the address space associated with each RAM.
+The sparse memory representation introduced in the previous subsection removes the
+otherwise prohibitive exponential storage cost, making larger address sizes
+computationally feasible.
+
+Since one independent QUBO is constructed for each discriminator, every optimization
+problem contains exactly $R$ binary decision variables. For a classification problem
+with $C$ classes, the total number of optimization variables becomes
+
+\begin{equation}
+N_{\mathrm{QUBO}}
+=
+CR.
+\label{eq:qubo_variables}
+\end{equation}
+
+This total refers to $C$ \emph{separate} QUBO instances of $R$ variables each, one per
+class, solved independently; it is a convenience measure of the overall optimization
+scale and not a single joint $CR$-variable problem. In all experiments reported here the
+class-specific QUBOs are constructed and solved independently.
+
+The pairwise redundancy term introduces quadratic interactions between RAM nodes.
+Assuming that all pairwise interactions are potentially present, the maximum number of
+quadratic coefficients for each class is
+
+\begin{equation}
+N_{\mathrm{couplers}}
+=
+\frac{R(R-1)}{2}.
+\label{eq:couplers}
+\end{equation}
+
+Unlike the number of variables, which decreases linearly with increasing address size,
+the number of quadratic interactions decreases quadratically. Consequently, relatively
+small reductions in the number of RAM nodes may produce substantially smaller QUBO
+instances.
+
+This observation has important consequences for both classical and quantum
+optimization. Classical optimization algorithms such as simulated annealing generally
+experience increasing computational cost as the number of quadratic interactions grows.
+Similarly, quantum optimization hardware must physically represent these interactions
+through couplers (quantum annealing) or two-qubit gates (gate-based algorithms). The
+quadratic reduction in pairwise interactions therefore directly translates into simpler
+optimization instances regardless of the computational backend employed.
+
+The relationship between the WiSARD architecture and the optimization problem may be
+summarized as
+
+\[
+\text{Input Encoding}
+\rightarrow
+d_{\mathrm{eff}}
+\rightarrow
+R
+\rightarrow
+N_{\mathrm{QUBO}}
+\rightarrow
+N_{\mathrm{couplers}},
+\]
+
+illustrating how design choices made at the representation level propagate through the
+entire optimization pipeline. Increasing the thermometer resolution enlarges the
+effective input dimensionality and therefore increases the number of RAM nodes.
+Conversely, increasing the address size reduces the number of RAMs while enlarging the
+address space handled by each memory. The sparse memory representation decouples these
+two effects by eliminating the exponential memory overhead traditionally associated
+with large address sizes.
+
+The experimental study presented in Section~\ref{sec:results} demonstrates that these
+architectural parameters produce markedly different optimization regimes, and that the
+appropriate configuration is domain-specific rather than universal
+(Section~\ref{sec:design}). For high-dimensional image inputs, the image protocol
+(uniform thermometer $T=3$, address size $a=28$) gives $d_{\mathrm{eff}}=2352$ and
+$R=\lfloor 2352/28\rfloor = 84$ RAM nodes per class, i.e.\ class-specific QUBOs with
+$84$ binary variables and up to $84\cdot 83/2 = 3486$ quadratic couplings; a lower
+resolution ($T=1$, $a=28$) would instead give $R=28$ variables and $378$ couplings. For
+low-dimensional tabular inputs, the tabular protocol (Gaussian thermometer $T=20$,
+address size $a=20$) gives $R=16$ variables and $120$ couplings for the $16$-feature
+datasets (PenDigits and Letter Recognition), and $R=36$ variables and $630$ couplings for
+Satimage. In every case the number of variables and couplers is a direct, controllable
+consequence of the encoding and address size rather than a fixed property of the method.
+
+From the perspective of quantum optimization, the proposed formulation possesses two
+important characteristics. First, the objective is expressed directly as a standard
+QUBO without requiring auxiliary variables or additional constraints beyond the
+quadratic penalty already incorporated into the formulation. Second, the optimization
+variables correspond to physically meaningful architectural decisions rather than
+artificial binary encodings introduced solely for optimization purposes. Consequently,
+the same formulation can be executed using classical simulated annealing, quantum
+annealing, digital annealers, or converted into an equivalent Ising Hamiltonian for
+gate-based quantum algorithms such as the Quantum Approximate Optimization Algorithm
+(QAOA)~\cite{farhi2014qaoa}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/structural/fig_ising_graph.pdf}
+\caption{The class-specific QUBO maps directly to an Ising interaction graph, where RAM
+variables become spins and redundancy couplers become pairwise couplings. All results in
+this work use classical simulated annealing; the mapping only indicates compatibility
+with Ising-based solvers and does not imply any quantum advantage.}
+\label{fig:ising_graph}
+\end{figure}
+
+It is important to emphasize that the present work does not claim computational
+advantage for quantum optimization. Instead, the contribution lies in demonstrating
+that structural optimization of WiSARD classifiers naturally admits a compact QUBO
+representation whose dimensionality can be controlled through architectural design
+choices. The resulting optimization problems are sufficiently small to motivate future
+experimental evaluation on emerging quantum optimization hardware while remaining fully
+solvable using classical optimization algorithms.
+
+
+
+

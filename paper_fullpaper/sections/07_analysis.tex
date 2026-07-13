@@ -1,0 +1,191 @@
+\section{Discussion}
+\label{sec:discussion}
+
+The experiments show that, at a fixed RAM budget, QUBO-WiSARD selects RAM subsets that
+preserve more discriminative information than random selection. This section interprets
+that finding rather than restating it: it explains the mechanism behind the observed
+behaviour, clarifies why a better encoding can \emph{reduce} the measured
+QUBO$-$Random gap, and discusses when the method is most useful, why the final
+methodology is domain-specific, and what its optimization-complexity and
+hardware-oriented implications are. Throughout, QUBO-WiSARD is understood as a
+post-training structural compression method; it is not an accuracy-improvement method
+over the full uncompressed classifier.
+
+\subsection{Structural Selection versus Representation Quality}
+\label{sec:disc-axes}
+
+A recurring source of confusion in structural-compression studies is the conflation of
+distinct quantities. Our results are best understood along four separate axes:
+\begin{itemize}
+    \item \emph{representation quality} — the accuracy of the uncompressed (Full)
+    classifier, which reflects the WiSARD configuration and the input encoding;
+    \item \emph{selection quality} — the QUBO$-$Random accuracy difference at the same
+    $\kappa$, which reflects how well the objective chooses \emph{which} RAMs to keep;
+    \item \emph{compression damage} — the Full$-$QUBO difference, the accuracy given up
+    to compress;
+    \item \emph{optimization cost} — the number of variables ($R$), couplers
+    ($R(R-1)/2$), and the solve time.
+\end{itemize}
+These axes are not interchangeable, and a change that moves one need not move the others
+in the same direction. Full accuracy measures the representation; QUBO$-$Random measures
+selection. The central mechanistic observation of this work is that improving the
+representation raises Full, Random, \emph{and} QUBO accuracy together, and therefore can
+\emph{shrink} the QUBO$-$Random gap even though the QUBO formulation itself is unchanged.
+A smaller gap under a better encoding is thus not evidence that the optimizer became
+worse; it is evidence that random selection had less to lose.
+Figure~\ref{fig:repr_vs_selection} makes this trade-off explicit: as representation
+quality (horizontal axis) improves, the selection gain (vertical axis) tends to
+contract.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/final_decision/fig6_representation_vs_selection.png}
+\caption{Representation quality (Full accuracy) versus selection quality
+(QUBO $-$ Random) on the tabular datasets. Each point is a (dataset, encoding)
+configuration at $T=20$, $a=20$. Better representations (to the right) tend to have a
+smaller selection gain, because a stronger representation also strengthens random
+selection and leaves less headroom for the optimizer to recover.}
+\label{fig:repr_vs_selection}
+\end{figure}
+
+\subsection{Why Better Encodings Shrink the QUBO$-$Random Gap}
+\label{sec:disc-headroom}
+
+Two independent lines of evidence support this interpretation. First, raising the tabular
+thermometer resolution from $T=15$ to $T=20$ increases the Full, Random, and QUBO
+accuracies together — by $+0.019$, $+0.029$, and $+0.027$ on average, respectively —
+while the QUBO$-$Random gain is essentially unchanged ($+0.022$ at $T=15$ versus $+0.020$
+at $T=20$). Notably, Random improves the \emph{most}: a finer thermometer makes every
+individual RAM more informative, so even an arbitrary subset classifies better. Second,
+at fixed $T=20$ and $a=20$, replacing uniform threshold placement with the Gaussian or
+quantile placement raises mean Full accuracy from $0.891$ to about $0.931$ and mean QUBO
+accuracy from $0.875$ to about $0.921$, while the QUBO$-$Random gain \emph{falls} from
+$+0.020$ to $+0.004$.
+
+Both observations reflect the same mechanism: the selection headroom, which we take to be
+the accuracy that random compression gives up relative to Full, shrinks as the
+representation improves, because Random rises toward Full. The optimizer's job — to
+recover part of that headroom — does not become easier or harder, but there is simply
+less headroom left to recover. Consequently, the \emph{absolute} QUBO$-$Random gain can
+be larger under a weaker encoding, not because the QUBO formulation is better there but
+because random selection suffers more.
+
+This has a direct methodological consequence: the QUBO$-$Random gap is the wrong quantity
+by which to choose an encoding. The better scientific choice is the encoding with higher
+absolute accuracy and lower compression damage. On that basis, Gaussian placement is
+adopted as the headline tabular encoding because it attains the best mean QUBO accuracy
+($0.921$); quantile placement is a near-equivalent, fully distribution-free alternative
+($0.919$). The difference between the two is small, and we do not interpret it as a
+decisive advantage of Gaussian over quantile.
+
+\subsection{When QUBO-WiSARD Is Most Useful}
+\label{sec:disc-when}
+
+Because the selection advantage depends on the available headroom, QUBO-WiSARD is most
+informative under fixed-budget compression in regimes where the choice of RAM subset
+actually matters. This is expected when: (i) compression is aggressive (e.g.\
+$\kappa=0.6$), so that many RAMs are removed and a poor choice is costly; (ii) the task
+is hard enough that random removal noticeably damages accuracy; (iii) the discriminator
+retains enough RAMs for non-trivial structural redundancy to exist; and (iv) the
+representation is not so saturated that almost any subset performs similarly.
+
+The results illustrate each condition. \emph{Letter Recognition} is the clearest tabular
+case: with $26$ classes it is hard enough that random removal hurts, so informed
+selection helps most, and QUBO exceeds Random at every compression level. \emph{PenDigits}
+sits near saturation, so both random and optimized subsets already approach Full and the
+advantage is small but non-negative. \emph{Satimage} at $\kappa=0.9$ removes only a
+handful of its $36$ RAMs, leaving essentially no headroom, so QUBO and Random are
+indistinguishable — a limitation of the operating point, not of the method. On the image
+side, the advantage at $\kappa=0.8$ is small because the classifier is already strong,
+and grows under the more aggressive $\kappa=0.6$. In all cases the pattern is consistent:
+selection quality is most visible where compression is strong or the task is difficult.
+
+\subsection{Domain-Specific WiSARD Design}
+\label{sec:disc-domain}
+
+A central conclusion is that there is no single universal WiSARD configuration. The QUBO
+formulation is general — it applies unchanged to any trained discriminator — but the
+WiSARD \emph{representation} must be matched to the data domain, because the encoding and
+address size jointly determine both accuracy and the very existence of a non-trivial
+optimization problem.
+
+For high-dimensional image inputs ($d=784$), the uniform $T=3$, $a=28$ configuration
+yields $R=84$ RAMs per class and a meaningfully sized QUBO. For low-dimensional tabular
+inputs the same configuration collapses: a $16$-feature dataset gives
+$d_{\mathrm{eff}}=48$ and $R=\lfloor 48/28\rfloor = 1$ RAM per class, so there is nothing
+to select. Restoring a meaningful problem requires both a higher resolution and a smaller
+address size ($T=20$, $a=20$), together with a data-adaptive threshold placement. The
+practical message is that the optimization method and the representation are separate
+design concerns: the former transfers across domains, while the latter must be designed
+for the input distribution at hand.
+
+\subsection{Optimization Complexity and Hardware-Aware Implications}
+\label{sec:disc-hardware}
+
+The optimization variables in QUBO-WiSARD are RAM nodes, not individual input features,
+and the number of couplers grows quadratically as $R(R-1)/2$. The architecture therefore
+controls the size of the optimization problem \emph{before} optimization begins: the
+address size sets $R$ through $R=\lfloor d_{\mathrm{eff}}/a\rfloor$, and the sparse memory
+representation makes large address sizes — and hence small variable counts — practical by
+removing the $\mathcal{O}(2^{a})$ dense-storage cost. This yields compact, per-class QUBOs
+whose size is a deliberate design outcome rather than a fixed consequence of the data.
+
+The formulation is naturally an Ising/QUBO problem~\cite{lucas2014ising,glover2019tutorial}:
+every variable is a physically meaningful binary decision (keep or remove one RAM), and
+no auxiliary variables are needed beyond the quadratic cardinality penalty. We emphasize
+that the present experiments are classical simulated annealing experiments (via
+\texttt{dwave-neal}); \emph{no quantum advantage is claimed}. The contribution is that the
+RAM-selection problem produces a compact, hardware-compatible formulation. This suggests a
+co-design perspective on hardware-aware machine learning, in which the classifier
+architecture is chosen so that the induced optimization problem matches the capabilities
+of the target solver. The small tabular QUBOs (Letter Recognition and PenDigits, $R=16$)
+are plausible first proof-of-concept candidates for quantum annealing~\cite{johnson2011quantum,mcgeoch2020dwave}
+or QAOA-style pipelines~\cite{farhi2014qaoa}; the image QUBOs ($R=84$) are more demanding
+but remain a useful benchmark for classical or hybrid solvers. Testing these instances on
+physical hardware is left to future work.
+
+\subsection{Limitations}
+\label{sec:disc-limitations}
+
+Several limitations should temper the interpretation of these results.
+\begin{itemize}
+    \item \textbf{Small-sample statistics.} Each configuration is evaluated over five
+    seeds; with $n=5$ the minimum achievable two-sided $p$-value is $0.0625$, so we report
+    effect sizes and seed-level consistency rather than conventional significance, and
+    statistical claims should be read cautiously.
+    \item \textbf{Classical solver only.} All optimization uses classical simulated
+    annealing; no physical quantum-hardware execution is reported.
+    \item \textbf{Fixed objective coefficients.} The utility, redundancy, and cardinality
+    weights ($\alpha,\beta,\lambda$) are fixed across all datasets and not extensively
+    tuned; a sensitivity analysis is left to future work.
+    \item \textbf{Per-class optimization.} Each discriminator is optimized independently;
+    joint optimization across classes may capture additional structure at a larger
+    optimization cost.
+    \item \textbf{Limited benchmark.} Results are reported for five completed datasets
+    (two image, three tabular); broader coverage is future work.
+    \item \textbf{No non-QUBO baselines yet.} We compare against random selection and the
+    uncompressed model, but not against heuristic pruning or feature-selection algorithms.
+    \item \textbf{Encoding choice.} The Gaussian versus quantile difference is small and
+    should not be over-interpreted; both are reasonable tabular defaults.
+    % TODO: the redundancy-component (objective ablation) evidence exists only for the
+    % image experiments (paper/ exp06) and is not yet migrated into paper_fullpaper; when
+    % migrated it can substantiate the role of the redundancy term more directly.
+\end{itemize}
+
+\subsection{Future Work}
+\label{sec:future}
+
+Several directions follow naturally from this study. The benchmark can be broadened to
+additional image and tabular datasets, and the comparison strengthened by adding
+non-QUBO structural baselines such as magnitude- or saliency-based
+pruning~\cite{han2015deep,li2017pruning,frankle2019lottery} and standard feature-selection
+methods. A sensitivity analysis of the objective coefficients ($\alpha,\beta,\lambda$),
+and alternative information-theoretic or probabilistic utility and redundancy measures,
+may further improve selection quality. Optimizing all class discriminators jointly, rather
+than independently, is a natural extension that trades a larger QUBO for potentially richer
+cross-class structure. On the hardware side, the compact per-class QUBOs invite execution
+on physical quantum annealers~\cite{johnson2011quantum,mcgeoch2020dwave} or QAOA
+simulators and devices~\cite{farhi2014qaoa}, starting from the small $R=16$ tabular
+instances. Finally, because the formulation only requires a set of discrete structural
+components with a utility and a pairwise redundancy, it may generalize to other weightless
+neural network architectures and, more broadly, to other structural-selection problems.
