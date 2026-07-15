@@ -1,0 +1,413 @@
+{
+  "datasets_run": [
+    "PenDigits",
+    "LetterRecognition",
+    "Satimage"
+  ],
+  "datasets_skipped": [],
+  "grid_16feature": {
+    "T": [
+      3,
+      5,
+      10
+    ],
+    "a": [
+      5,
+      8,
+      10
+    ]
+  },
+  "grid_satimage": {
+    "T": [
+      3,
+      5
+    ],
+    "a": [
+      5,
+      10
+    ]
+  },
+  "outer_split_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "outer_test_size": 0.25,
+  "inner_val_fraction": 0.25,
+  "inner_seed_rule": "1000 + outer_seed (stratified)",
+  "n_probe_random": 50,
+  "n_final_random": 100,
+  "score_estimation_subsample": 4000,
+  "scipy_available": true,
+  "optimizer": "feasible-space local search, CandidateB ClassRewardOnly (no SA-QUBO)",
+  "ls_restarts": 12,
+  "ls_iters": 3000,
+  "binary_response": true,
+  "count_response": false,
+  "bleaching": false,
+  "encoder_and_scores_fit_on": "inner train (validation stage) / outer train (test stage) only; never on test",
+  "n_cells": 22,
+  "n_evaluated_splits": 110,
+  "all_mappings_feasible": true,
+  "corr_valcorr_vs_testgap_per_dataset": {
+    "LetterRecognition": 0.5675,
+    "PenDigits": 0.2996,
+    "Satimage": -0.033
+  },
+  "corr_valcorr_vs_testgap_pooled_CONFOUNDED": 0.6369,
+  "corr_q4q1_vs_testgap_per_dataset": {
+    "LetterRecognition": 0.5454,
+    "PenDigits": 0.333,
+    "Satimage": -0.1027
+  },
+  "corr_q4q1_vs_testgap_pooled_CONFOUNDED": 0.4773,
+  "corr_val_estimate_vs_test_oracle_fidelity": 0.5114,
+  "baseline_precision_accept_everything": 84.5,
+  "val_ls_acc_pct_by_dataset": {
+    "LetterRecognition": {
+      "mean": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "PenDigits": {
+      "mean": 79.1,
+      "min": 2.0,
+      "max": 100.0
+    },
+    "Satimage": {
+      "mean": 29.4,
+      "min": 6.0,
+      "max": 64.0
+    }
+  },
+  "trust_rules": {
+    "val_corr>0.0": {
+      "n_accept": 85,
+      "coverage": 77.3,
+      "precision_beats_mean": 90.6,
+      "precision_beats_best": 56.5,
+      "mean_gap_accepted": 0.0737,
+      "mean_gap_rejected": 0.0109,
+      "rejected_that_fail": 36.0,
+      "satimage_rejected": "9/20",
+      "satimage_accepted_gap": -0.0184,
+      "accepted_composition": {
+        "LetterRecognition": 43,
+        "PenDigits": 31,
+        "Satimage": 11
+      },
+      "within_dataset": {
+        "LetterRecognition": {
+          "base_rate": 100.0,
+          "n_accept": 43,
+          "precision": 100.0,
+          "rejected_succeed": 100.0
+        },
+        "PenDigits": {
+          "base_rate": 88.9,
+          "n_accept": 31,
+          "precision": 96.8,
+          "rejected_succeed": 71.4
+        },
+        "Satimage": {
+          "base_rate": 40.0,
+          "n_accept": 11,
+          "precision": 36.4,
+          "rejected_succeed": 44.4
+        }
+      }
+    },
+    "val_corr>0.1": {
+      "n_accept": 73,
+      "coverage": 66.4,
+      "precision_beats_mean": 94.5,
+      "precision_beats_best": 63.0,
+      "mean_gap_accepted": 0.0838,
+      "mean_gap_rejected": 0.0113,
+      "rejected_that_fail": 35.1,
+      "satimage_rejected": "15/20",
+      "satimage_accepted_gap": -0.0221,
+      "accepted_composition": {
+        "LetterRecognition": 41,
+        "PenDigits": 27,
+        "Satimage": 5
+      },
+      "within_dataset": {
+        "LetterRecognition": {
+          "base_rate": 100.0,
+          "n_accept": 41,
+          "precision": 100.0,
+          "rejected_succeed": 100.0
+        },
+        "PenDigits": {
+          "base_rate": 88.9,
+          "n_accept": 27,
+          "precision": 96.3,
+          "rejected_succeed": 77.8
+        },
+        "Satimage": {
+          "base_rate": 40.0,
+          "n_accept": 5,
+          "precision": 40.0,
+          "rejected_succeed": 40.0
+        }
+      }
+    },
+    "val_corr>0.2": {
+      "n_accept": 60,
+      "coverage": 54.5,
+      "precision_beats_mean": 98.3,
+      "precision_beats_best": 66.7,
+      "mean_gap_accepted": 0.093,
+      "mean_gap_rejected": 0.0192,
+      "rejected_that_fail": 32.0,
+      "satimage_rejected": "17/20",
+      "satimage_accepted_gap": -0.0096,
+      "accepted_composition": {
+        "LetterRecognition": 35,
+        "PenDigits": 22,
+        "Satimage": 3
+      },
+      "within_dataset": {
+        "LetterRecognition": {
+          "base_rate": 100.0,
+          "n_accept": 35,
+          "precision": 100.0,
+          "rejected_succeed": 100.0
+        },
+        "PenDigits": {
+          "base_rate": 88.9,
+          "n_accept": 22,
+          "precision": 100.0,
+          "rejected_succeed": 78.3
+        },
+        "Satimage": {
+          "base_rate": 40.0,
+          "n_accept": 3,
+          "precision": 66.7,
+          "rejected_succeed": 35.3
+        }
+      }
+    },
+    "val_corr>0.3": {
+      "n_accept": 46,
+      "coverage": 41.8,
+      "precision_beats_mean": 100.0,
+      "precision_beats_best": 73.9,
+      "mean_gap_accepted": 0.1046,
+      "mean_gap_rejected": 0.027,
+      "rejected_that_fail": 26.6,
+      "satimage_rejected": "19/20",
+      "satimage_accepted_gap": 0.0123,
+      "accepted_composition": {
+        "LetterRecognition": 30,
+        "PenDigits": 15,
+        "Satimage": 1
+      },
+      "within_dataset": {
+        "LetterRecognition": {
+          "base_rate": 100.0,
+          "n_accept": 30,
+          "precision": 100.0,
+          "rejected_succeed": 100.0
+        },
+        "PenDigits": {
+          "base_rate": 88.9,
+          "n_accept": 15,
+          "precision": 100.0,
+          "rejected_succeed": 83.3
+        },
+        "Satimage": {
+          "base_rate": 40.0,
+          "n_accept": 1,
+          "precision": 100.0,
+          "rejected_succeed": 36.8
+        }
+      }
+    },
+    "val_q4_q1>0.005": {
+      "n_accept": 72,
+      "coverage": 65.5,
+      "precision_beats_mean": 91.7,
+      "precision_beats_best": 55.6,
+      "mean_gap_accepted": 0.0771,
+      "mean_gap_rejected": 0.0259,
+      "rejected_that_fail": 28.9,
+      "satimage_rejected": "12/20",
+      "satimage_accepted_gap": -0.0211,
+      "accepted_composition": {
+        "LetterRecognition": 35,
+        "PenDigits": 29,
+        "Satimage": 8
+      },
+      "within_dataset": {
+        "LetterRecognition": {
+          "base_rate": 100.0,
+          "n_accept": 35,
+          "precision": 100.0,
+          "rejected_succeed": 100.0
+        },
+        "PenDigits": {
+          "base_rate": 88.9,
+          "n_accept": 29,
+          "precision": 96.6,
+          "rejected_succeed": 75.0
+        },
+        "Satimage": {
+          "base_rate": 40.0,
+          "n_accept": 8,
+          "precision": 37.5,
+          "rejected_succeed": 41.7
+        }
+      }
+    },
+    "val_corr>0 AND q4_q1>0.005": {
+      "n_accept": 70,
+      "coverage": 63.6,
+      "precision_beats_mean": 92.9,
+      "precision_beats_best": 57.1,
+      "mean_gap_accepted": 0.0791,
+      "mean_gap_rejected": 0.025,
+      "rejected_that_fail": 30.0,
+      "satimage_rejected": "13/20",
+      "satimage_accepted_gap": -0.0224,
+      "accepted_composition": {
+        "LetterRecognition": 35,
+        "PenDigits": 28,
+        "Satimage": 7
+      },
+      "within_dataset": {
+        "LetterRecognition": {
+          "base_rate": 100.0,
+          "n_accept": 35,
+          "precision": 100.0,
+          "rejected_succeed": 100.0
+        },
+        "PenDigits": {
+          "base_rate": 88.9,
+          "n_accept": 28,
+          "precision": 96.4,
+          "rejected_succeed": 76.5
+        },
+        "Satimage": {
+          "base_rate": 40.0,
+          "n_accept": 7,
+          "precision": 42.9,
+          "rejected_succeed": 38.5
+        }
+      }
+    },
+    "val_ls_acc_pct>50": {
+      "n_accept": 89,
+      "coverage": 80.9,
+      "precision_beats_mean": 93.3,
+      "precision_beats_best": 58.4,
+      "mean_gap_accepted": 0.0756,
+      "mean_gap_rejected": -0.0089,
+      "rejected_that_fail": 52.4,
+      "satimage_rejected": "16/20",
+      "satimage_accepted_gap": 0.0069,
+      "accepted_composition": {
+        "LetterRecognition": 45,
+        "PenDigits": 40,
+        "Satimage": 4
+      },
+      "within_dataset": {
+        "LetterRecognition": {
+          "base_rate": 100.0,
+          "n_accept": 45,
+          "precision": 100.0,
+          "rejected_succeed": null
+        },
+        "PenDigits": {
+          "base_rate": 88.9,
+          "n_accept": 40,
+          "precision": 87.5,
+          "rejected_succeed": 100.0
+        },
+        "Satimage": {
+          "base_rate": 40.0,
+          "n_accept": 4,
+          "precision": 75.0,
+          "rejected_succeed": 31.2
+        }
+      }
+    },
+    "val_ls_acc_pct>60": {
+      "n_accept": 85,
+      "coverage": 77.3,
+      "precision_beats_mean": 94.1,
+      "precision_beats_best": 61.2,
+      "mean_gap_accepted": 0.0788,
+      "mean_gap_rejected": -0.0063,
+      "rejected_that_fail": 48.0,
+      "satimage_rejected": "19/20",
+      "satimage_accepted_gap": 0.0123,
+      "accepted_composition": {
+        "LetterRecognition": 45,
+        "PenDigits": 39,
+        "Satimage": 1
+      },
+      "within_dataset": {
+        "LetterRecognition": {
+          "base_rate": 100.0,
+          "n_accept": 45,
+          "precision": 100.0,
+          "rejected_succeed": null
+        },
+        "PenDigits": {
+          "base_rate": 88.9,
+          "n_accept": 39,
+          "precision": 87.2,
+          "rejected_succeed": 100.0
+        },
+        "Satimage": {
+          "base_rate": 40.0,
+          "n_accept": 1,
+          "precision": 100.0,
+          "rejected_succeed": 36.8
+        }
+      }
+    },
+    "val_ls_acc_pct>75": {
+      "n_accept": 73,
+      "coverage": 66.4,
+      "precision_beats_mean": 94.5,
+      "precision_beats_best": 69.9,
+      "mean_gap_accepted": 0.0859,
+      "mean_gap_rejected": 0.0072,
+      "rejected_that_fail": 35.1,
+      "satimage_rejected": "20/20",
+      "satimage_accepted_gap": null,
+      "accepted_composition": {
+        "LetterRecognition": 45,
+        "PenDigits": 28,
+        "Satimage": 0
+      },
+      "within_dataset": {
+        "LetterRecognition": {
+          "base_rate": 100.0,
+          "n_accept": 45,
+          "precision": 100.0,
+          "rejected_succeed": null
+        },
+        "PenDigits": {
+          "base_rate": 88.9,
+          "n_accept": 28,
+          "precision": 85.7,
+          "rejected_succeed": 94.1
+        },
+        "Satimage": {
+          "base_rate": 40.0,
+          "n_accept": 0,
+          "precision": null,
+          "rejected_succeed": 40.0
+        }
+      }
+    }
+  },
+  "note": "Evaluates whether Candidate B can be made safe by a validation-based trust criterion. Classical optimizer only; does NOT validate a quantum-compatible solver.",
+  "total_runtime_s": 1052.6
+}

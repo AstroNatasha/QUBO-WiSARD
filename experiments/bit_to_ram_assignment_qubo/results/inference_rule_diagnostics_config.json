@@ -1,0 +1,419 @@
+{
+  "step": "13 \u2014 inference-rule diagnostics (is binary argmax suppressing accuracy?)",
+  "motivation": "Step 12: accuracy = correct_in_top_tie - correct_tied_not_selected (exact), so correct_in_top_tie is the oracle tie-break ceiling; the binary rule loses 0.16-0.87 accuracy to tie-breaking in every regime.",
+  "framing": "INFERENCE DIAGNOSTIC. Rule 1 (binary_argmax) is the intact baseline and reproduces Steps 3-12. Rules 2-7 are DIAGNOSTIC VARIANTS and are NOT proposed as the final protocol.",
+  "baseline_rule": "binary_argmax",
+  "diagnostic_variants": [
+    "binary_expected_tie",
+    "binary_prior_tie",
+    "count_raw",
+    "count_norm",
+    "count_log",
+    "bleaching"
+  ],
+  "rules_described": {
+    "binary_argmax": "score_c=#RAMs count>0; argmax (ties -> lowest class index) [BASELINE]",
+    "binary_expected_tie": "exact expected accuracy under uniform random tie-breaking (1/k if correct in top tie of size k); no sampling",
+    "binary_prior_tie": "binary scores; ties broken toward highest TRAIN prior",
+    "count_raw": "score_c = sum_r count_c,r,addr",
+    "count_norm": "count_raw normalised by class training size",
+    "count_log": "score_c = sum_r log1p(count_c,r,addr)",
+    "bleaching": "score_c(h)=#RAMs count>h; raise h until unique top; stop before all scores vanish; deterministic fallback if unresolved (diagnostic, not a canonical bleaching implementation)"
+  },
+  "datasets_run": [
+    "LetterRecognition",
+    "PenDigits",
+    "USPS",
+    "OptDigits",
+    "Satimage",
+    "Spambase",
+    "WineQualityWhite"
+  ],
+  "datasets_skipped": [],
+  "health_labels": {
+    "LetterRecognition": "healthy",
+    "PenDigits": "healthy",
+    "USPS": "healthy",
+    "OptDigits": "healthy",
+    "Satimage": "failing",
+    "Spambase": "degenerate-reference",
+    "WineQualityWhite": "weak-model-sanity"
+  },
+  "settings": {
+    "LetterRecognition": [
+      "T5_a10",
+      "T10_a10"
+    ],
+    "PenDigits": [
+      "T5_a5",
+      "T10_a10"
+    ],
+    "USPS": [
+      "T5_a10"
+    ],
+    "OptDigits": [
+      "T5_a10"
+    ],
+    "Satimage": [
+      "T5_a5",
+      "T5_a10"
+    ],
+    "Spambase": [
+      "T5_a5",
+      "T5_a10"
+    ],
+    "WineQualityWhite": [
+      "T5_a5"
+    ]
+  },
+  "split_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_random": 100,
+  "h_cap": 64,
+  "optimizer": "feasible-space local search, CandidateB ClassRewardOnly (no SA-QUBO)",
+  "ls_restarts": 12,
+  "ls_iters": 3000,
+  "baseline_is_binary_response": true,
+  "count_memory_fit_on": "train only",
+  "train_only_fitting": true,
+  "test_labels_used_for": "evaluation only",
+  "mnist_or_emnist_used": false,
+  "wisard_module_modified": false,
+  "n_cells": 77,
+  "n_rows": 385,
+  "all_mappings_feasible": true,
+  "per_rule": {
+    "binary_argmax": {
+      "kind": "baseline (Steps 3-12)",
+      "ls_accuracy": 0.6183,
+      "rand_accuracy": 0.579,
+      "ls_gain_over_baseline": 0.0,
+      "rand_gain_over_baseline": 0.0,
+      "tie_break_loss": 0.3471,
+      "frac_top_tie": 0.5823,
+      "oracle_ceiling": 0.9654,
+      "beats_mean": "38/55",
+      "beats_best": "18/55",
+      "avg_pct_rank": 70.2364
+    },
+    "binary_expected_tie": {
+      "kind": "diagnostic variant",
+      "ls_accuracy": 0.6179,
+      "rand_accuracy": 0.5715,
+      "ls_gain_over_baseline": -0.0003,
+      "rand_gain_over_baseline": -0.0074,
+      "tie_break_loss": 0.3471,
+      "frac_top_tie": 0.5823,
+      "oracle_ceiling": 0.9654,
+      "beats_mean": "49/55",
+      "beats_best": "28/55",
+      "avg_pct_rank": 85.3091
+    },
+    "binary_prior_tie": {
+      "kind": "diagnostic variant",
+      "ls_accuracy": 0.6872,
+      "rand_accuracy": 0.6492,
+      "ls_gain_over_baseline": 0.0689,
+      "rand_gain_over_baseline": 0.0702,
+      "tie_break_loss": 0.2782,
+      "frac_top_tie": 0.5823,
+      "oracle_ceiling": 0.9654,
+      "beats_mean": "42/55",
+      "beats_best": "19/55",
+      "avg_pct_rank": 72.6
+    },
+    "count_raw": {
+      "kind": "diagnostic variant",
+      "ls_accuracy": 0.6516,
+      "rand_accuracy": 0.6515,
+      "ls_gain_over_baseline": 0.0334,
+      "rand_gain_over_baseline": 0.0725,
+      "tie_break_loss": 0.0004,
+      "frac_top_tie": 0.0013,
+      "oracle_ceiling": 0.652,
+      "beats_mean": "38/55",
+      "beats_best": "17/55",
+      "avg_pct_rank": 52.4182
+    },
+    "count_norm": {
+      "kind": "diagnostic variant",
+      "ls_accuracy": 0.6705,
+      "rand_accuracy": 0.6738,
+      "ls_gain_over_baseline": 0.0522,
+      "rand_gain_over_baseline": 0.0948,
+      "tie_break_loss": 0.0,
+      "frac_top_tie": 0.0,
+      "oracle_ceiling": 0.6705,
+      "beats_mean": "36/55",
+      "beats_best": "15/55",
+      "avg_pct_rank": 61.8182
+    },
+    "count_log": {
+      "kind": "diagnostic variant",
+      "ls_accuracy": 0.7702,
+      "rand_accuracy": 0.7574,
+      "ls_gain_over_baseline": 0.1519,
+      "rand_gain_over_baseline": 0.1784,
+      "tie_break_loss": 0.0,
+      "frac_top_tie": 0.0,
+      "oracle_ceiling": 0.7702,
+      "beats_mean": "48/55",
+      "beats_best": "28/55",
+      "avg_pct_rank": 85.9273
+    },
+    "bleaching": {
+      "kind": "diagnostic variant",
+      "ls_accuracy": 0.793,
+      "rand_accuracy": 0.7713,
+      "ls_gain_over_baseline": 0.1747,
+      "rand_gain_over_baseline": 0.1923,
+      "tie_break_loss": 0.0565,
+      "frac_top_tie": 0.1398,
+      "oracle_ceiling": 0.8495,
+      "beats_mean": "46/55",
+      "beats_best": "16/55",
+      "avg_pct_rank": 79.1455
+    }
+  },
+  "per_rule_by_health": {
+    "healthy": {
+      "binary_argmax": {
+        "ls_accuracy": 0.7163,
+        "gain": 0.0,
+        "tie_break_loss": 0.2333,
+        "gap": 0.0716,
+        "pct": 89.8667,
+        "beats_mean": "27/30"
+      },
+      "binary_expected_tie": {
+        "ls_accuracy": 0.7071,
+        "gain": -0.0092,
+        "tie_break_loss": 0.2333,
+        "gap": 0.0798,
+        "pct": 97.9667,
+        "beats_mean": "30/30"
+      },
+      "binary_prior_tie": {
+        "ls_accuracy": 0.7415,
+        "gain": 0.0252,
+        "tie_break_loss": 0.2081,
+        "gap": 0.0698,
+        "pct": 92.3,
+        "beats_mean": "29/30"
+      },
+      "count_raw": {
+        "ls_accuracy": 0.6616,
+        "gain": -0.0547,
+        "tie_break_loss": 0.0006,
+        "gap": -0.0096,
+        "pct": 56.2667,
+        "beats_mean": "18/30"
+      },
+      "count_norm": {
+        "ls_accuracy": 0.668,
+        "gain": -0.0483,
+        "tie_break_loss": 0.0,
+        "gap": -0.0086,
+        "pct": 55.6,
+        "beats_mean": "18/30"
+      },
+      "count_log": {
+        "ls_accuracy": 0.8435,
+        "gain": 0.1272,
+        "tie_break_loss": 0.0,
+        "gap": 0.0196,
+        "pct": 93.6667,
+        "beats_mean": "28/30"
+      },
+      "bleaching": {
+        "ls_accuracy": 0.8582,
+        "gain": 0.1419,
+        "tie_break_loss": 0.0003,
+        "gap": 0.0309,
+        "pct": 92.0667,
+        "beats_mean": "29/30"
+      }
+    },
+    "failing": {
+      "binary_argmax": {
+        "ls_accuracy": 0.5807,
+        "gain": 0.0,
+        "tie_break_loss": 0.393,
+        "gap": -0.0224,
+        "pct": 34.0,
+        "beats_mean": "3/10"
+      },
+      "binary_expected_tie": {
+        "ls_accuracy": 0.6027,
+        "gain": 0.0221,
+        "tie_break_loss": 0.393,
+        "gap": 0.001,
+        "pct": 53.0,
+        "beats_mean": "5/10"
+      },
+      "binary_prior_tie": {
+        "ls_accuracy": 0.7119,
+        "gain": 0.1312,
+        "tie_break_loss": 0.2618,
+        "gap": -0.0001,
+        "pct": 49.1,
+        "beats_mean": "5/10"
+      },
+      "count_raw": {
+        "ls_accuracy": 0.7678,
+        "gain": 0.1872,
+        "tie_break_loss": 0.0,
+        "gap": 0.0297,
+        "pct": 99.7,
+        "beats_mean": "10/10"
+      },
+      "count_norm": {
+        "ls_accuracy": 0.819,
+        "gain": 0.2383,
+        "tie_break_loss": 0.0,
+        "gap": 0.0252,
+        "pct": 98.3,
+        "beats_mean": "10/10"
+      },
+      "count_log": {
+        "ls_accuracy": 0.8318,
+        "gain": 0.2511,
+        "tie_break_loss": 0.0,
+        "gap": 0.0075,
+        "pct": 94.7,
+        "beats_mean": "10/10"
+      },
+      "bleaching": {
+        "ls_accuracy": 0.8442,
+        "gain": 0.2636,
+        "tie_break_loss": 0.0013,
+        "gap": 0.0028,
+        "pct": 58.4,
+        "beats_mean": "6/10"
+      }
+    },
+    "degenerate-reference": {
+      "binary_argmax": {
+        "ls_accuracy": 0.615,
+        "gain": 0.0,
+        "tie_break_loss": 0.3808,
+        "gap": -0.0019,
+        "pct": 32.7,
+        "beats_mean": "3/10"
+      },
+      "binary_expected_tie": {
+        "ls_accuracy": 0.5495,
+        "gain": -0.0655,
+        "tie_break_loss": 0.3808,
+        "gap": 0.0028,
+        "pct": 72.3,
+        "beats_mean": "9/10"
+      },
+      "binary_prior_tie": {
+        "ls_accuracy": 0.615,
+        "gain": 0.0,
+        "tie_break_loss": 0.3808,
+        "gap": -0.0019,
+        "pct": 32.7,
+        "beats_mean": "3/10"
+      },
+      "count_raw": {
+        "ls_accuracy": 0.6057,
+        "gain": -0.0093,
+        "tie_break_loss": 0.0003,
+        "gap": 0.0002,
+        "pct": 19.8,
+        "beats_mean": "10/10"
+      },
+      "count_norm": {
+        "ls_accuracy": 0.6906,
+        "gain": 0.0756,
+        "tie_break_loss": 0.0,
+        "gap": -0.0167,
+        "pct": 51.3,
+        "beats_mean": "5/10"
+      },
+      "count_log": {
+        "ls_accuracy": 0.6432,
+        "gain": 0.0282,
+        "tie_break_loss": 0.0,
+        "gap": 0.0004,
+        "pct": 47.0,
+        "beats_mean": "5/10"
+      },
+      "bleaching": {
+        "ls_accuracy": 0.7089,
+        "gain": 0.0938,
+        "tie_break_loss": 0.2242,
+        "gap": 0.0035,
+        "pct": 53.7,
+        "beats_mean": "6/10"
+      }
+    },
+    "weak-model-sanity": {
+      "binary_argmax": {
+        "ls_accuracy": 0.1121,
+        "gain": 0.0,
+        "tie_break_loss": 0.871,
+        "gap": 0.0513,
+        "pct": 100.0,
+        "beats_mean": "5/5"
+      },
+      "binary_expected_tie": {
+        "ls_accuracy": 0.2501,
+        "gain": 0.1381,
+        "tie_break_loss": 0.871,
+        "gap": 0.0238,
+        "pct": 100.0,
+        "beats_mean": "5/5"
+      },
+      "binary_prior_tie": {
+        "ls_accuracy": 0.4566,
+        "gain": 0.3445,
+        "tie_break_loss": 0.5265,
+        "gap": 0.0033,
+        "pct": 81.2,
+        "beats_mean": "5/5"
+      },
+      "count_raw": {
+        "ls_accuracy": 0.4512,
+        "gain": 0.3391,
+        "tie_break_loss": 0.0,
+        "gap": -0.0,
+        "pct": 0.0,
+        "beats_mean": "0/5"
+      },
+      "count_norm": {
+        "ls_accuracy": 0.3485,
+        "gain": 0.2364,
+        "tie_break_loss": 0.0,
+        "gap": -0.0017,
+        "pct": 47.2,
+        "beats_mean": "3/5"
+      },
+      "count_log": {
+        "ls_accuracy": 0.461,
+        "gain": 0.349,
+        "tie_break_loss": 0.0,
+        "gap": 0.0073,
+        "pct": 99.8,
+        "beats_mean": "5/5"
+      },
+      "bleaching": {
+        "ls_accuracy": 0.4678,
+        "gain": 0.3557,
+        "tie_break_loss": 0.1682,
+        "gap": 0.0406,
+        "pct": 94.0,
+        "beats_mean": "5/5"
+      }
+    }
+  },
+  "note": "Diagnoses classical WiSARD inference. Does NOT validate the SA-QUBO solver or any quantum-compatible implementation.",
+  "total_runtime_s": 486.9
+}

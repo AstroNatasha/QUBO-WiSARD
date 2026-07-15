@@ -1,0 +1,342 @@
+{
+  "step": "16 \u2014 re-base of the CandidateB benchmark under count_log",
+  "protocol_decision": {
+    "primary": "count_log",
+    "reference_only": "binary_argmax",
+    "diagnostic": "bleaching",
+    "source": "Steps 14-15 protocol memo + storage audit"
+  },
+  "rule_roles": {
+    "count_log": "PRIMARY (practical protocol, Steps 14-15)",
+    "binary_argmax": "REFERENCE ONLY (simplified binary model of Steps 3-12)",
+    "bleaching": "DIAGNOSTIC variant (not the primary protocol)"
+  },
+  "motivation": "Step 13: binary_argmax distorts mapping comparison (rewards tie-gaming), inflating CandidateB's effect and manufacturing the Satimage failure. Step 14: count_log primary on validity grounds. Step 15: storage cost bounded (~2x at a=10).",
+  "datasets_run": [
+    "LetterRecognition",
+    "PenDigits",
+    "USPS",
+    "OptDigits",
+    "Satimage",
+    "Spambase",
+    "WineQualityWhite"
+  ],
+  "datasets_skipped": [],
+  "settings": {
+    "LetterRecognition": [
+      "T5_a10",
+      "T10_a10"
+    ],
+    "PenDigits": [
+      "T5_a5",
+      "T10_a10"
+    ],
+    "USPS": [
+      "T5_a10"
+    ],
+    "OptDigits": [
+      "T5_a10"
+    ],
+    "Satimage": [
+      "T5_a5",
+      "T5_a10"
+    ],
+    "Spambase": [
+      "T5_a5",
+      "T5_a10"
+    ],
+    "WineQualityWhite": [
+      "T5_a5"
+    ]
+  },
+  "dataset_kind": {
+    "LetterRecognition": "tabular",
+    "PenDigits": "tabular",
+    "USPS": "tabular",
+    "OptDigits": "tabular",
+    "Satimage": "tabular",
+    "Spambase": "tabular",
+    "WineQualityWhite": "weak-model-sanity"
+  },
+  "split_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_random": 100,
+  "strategies": [
+    "CandidateB_LS",
+    "RedundancyOnly_LS"
+  ],
+  "redundancy_only_note": "RedundancyOnly_LS is the Step-2/3 objective, included here as a NEGATIVE CONTROL: it is the only genuinely new measurement in this step.",
+  "optimizer": "feasible-space local search (no SA-QUBO)",
+  "ls_restarts": 12,
+  "ls_iters": 3000,
+  "train_only_fitting": true,
+  "fitted_on_train_only": [
+    "thermometer encoder",
+    "Candidate B scores",
+    "redundancy matrix",
+    "count memory"
+  ],
+  "test_labels_used_for": "evaluation only",
+  "mnist_or_emnist_used": false,
+  "wisard_module_modified": false,
+  "scipy_available": true,
+  "n_cells": 11,
+  "n_rows": 165,
+  "all_mappings_feasible": true,
+  "step13_reproduction_check": {
+    "status": "checked",
+    "n_compared": 165,
+    "max_abs_deviation": 0.0,
+    "exact_matches": 165,
+    "reproduces": true
+  },
+  "aggregates": {
+    "count_log": {
+      "CandidateB_LS": {
+        "n_splits": 50,
+        "mean_gap": 0.01333,
+        "median_gap": 0.00881,
+        "std_gap": 0.01438,
+        "paired_effect_size_d": 0.9268,
+        "splits_beating_mean": 43,
+        "splits_beating_best": 24,
+        "cells_positive": 9,
+        "n_cells": 10,
+        "avg_pct_rank": 84.5,
+        "sign_test_p": 1.049338713698944e-07,
+        "per_cell_mean_gap": {
+          "LetterRecognition|T10_a10": 0.03925,
+          "LetterRecognition|T5_a10": 0.04027,
+          "OptDigits|T5_a10": 0.01241,
+          "PenDigits|T10_a10": 0.0063,
+          "PenDigits|T5_a5": 0.00827,
+          "Satimage|T5_a10": 0.01111,
+          "Satimage|T5_a5": 0.00396,
+          "Spambase|T5_a10": -0.00059,
+          "Spambase|T5_a5": 0.00138,
+          "USPS|T5_a10": 0.0109
+        }
+      },
+      "RedundancyOnly_LS": {
+        "n_splits": 50,
+        "mean_gap": 0.00257,
+        "median_gap": 0.00343,
+        "std_gap": 0.0053,
+        "paired_effect_size_d": 0.4845,
+        "splits_beating_mean": 39,
+        "splits_beating_best": 4,
+        "cells_positive": 8,
+        "n_cells": 10,
+        "avg_pct_rank": 66.8,
+        "sign_test_p": 4.5107450535653015e-05,
+        "per_cell_mean_gap": {
+          "LetterRecognition|T10_a10": -0.00407,
+          "LetterRecognition|T5_a10": -0.00369,
+          "OptDigits|T5_a10": 0.00743,
+          "PenDigits|T10_a10": 0.00492,
+          "PenDigits|T5_a5": 0.00267,
+          "Satimage|T5_a10": 0.0065,
+          "Satimage|T5_a5": 0.00384,
+          "Spambase|T5_a10": 0.00288,
+          "Spambase|T5_a5": 0.00103,
+          "USPS|T5_a10": 0.00419
+        }
+      }
+    },
+    "binary_argmax": {
+      "CandidateB_LS": {
+        "n_splits": 50,
+        "mean_gap": 0.0381,
+        "median_gap": 0.01786,
+        "std_gap": 0.06891,
+        "paired_effect_size_d": 0.553,
+        "splits_beating_mean": 33,
+        "splits_beating_best": 13,
+        "cells_positive": 6,
+        "n_cells": 10,
+        "avg_pct_rank": 67.3,
+        "sign_test_p": 0.016419568782134242,
+        "per_cell_mean_gap": {
+          "LetterRecognition|T10_a10": 0.17572,
+          "LetterRecognition|T5_a10": 0.15391,
+          "OptDigits|T5_a10": 0.0196,
+          "PenDigits|T10_a10": 0.0079,
+          "PenDigits|T5_a5": 0.04562,
+          "Satimage|T5_a10": -0.00181,
+          "Satimage|T5_a5": -0.04309,
+          "Spambase|T5_a10": -0.00061,
+          "Spambase|T5_a5": -0.00325,
+          "USPS|T5_a10": 0.02705
+        }
+      },
+      "RedundancyOnly_LS": {
+        "n_splits": 50,
+        "mean_gap": 0.01275,
+        "median_gap": 0.00827,
+        "std_gap": 0.0221,
+        "paired_effect_size_d": 0.577,
+        "splits_beating_mean": 36,
+        "splits_beating_best": 4,
+        "cells_positive": 7,
+        "n_cells": 10,
+        "avg_pct_rank": 64.2,
+        "sign_test_p": 0.0013010857283610733,
+        "per_cell_mean_gap": {
+          "LetterRecognition|T10_a10": 0.02276,
+          "LetterRecognition|T5_a10": 0.02647,
+          "OptDigits|T5_a10": 0.02102,
+          "PenDigits|T10_a10": 0.00368,
+          "PenDigits|T5_a5": 0.04074,
+          "Satimage|T5_a10": -0.00454,
+          "Satimage|T5_a5": 0.01351,
+          "Spambase|T5_a10": -0.00444,
+          "Spambase|T5_a5": -0.00081,
+          "USPS|T5_a10": 0.00916
+        }
+      }
+    },
+    "bleaching": {
+      "CandidateB_LS": {
+        "n_splits": 50,
+        "mean_gap": 0.01984,
+        "median_gap": 0.01036,
+        "std_gap": 0.02661,
+        "paired_effect_size_d": 0.7455,
+        "splits_beating_mean": 41,
+        "splits_beating_best": 16,
+        "cells_positive": 10,
+        "n_cells": 10,
+        "avg_pct_rank": 77.7,
+        "sign_test_p": 2.8070500466270687e-06,
+        "per_cell_mean_gap": {
+          "LetterRecognition|T10_a10": 0.06859,
+          "LetterRecognition|T5_a10": 0.07129,
+          "OptDigits|T5_a10": 0.01413,
+          "PenDigits|T10_a10": 0.00463,
+          "PenDigits|T5_a5": 0.0091,
+          "Satimage|T5_a10": 0.00408,
+          "Satimage|T5_a5": 0.00158,
+          "Spambase|T5_a10": 0.00607,
+          "Spambase|T5_a5": 0.00093,
+          "USPS|T5_a10": 0.01796
+        }
+      },
+      "RedundancyOnly_LS": {
+        "n_splits": 50,
+        "mean_gap": 0.005,
+        "median_gap": 0.00481,
+        "std_gap": 0.00942,
+        "paired_effect_size_d": 0.5305,
+        "splits_beating_mean": 33,
+        "splits_beating_best": 1,
+        "cells_positive": 7,
+        "n_cells": 10,
+        "avg_pct_rank": 63.8,
+        "sign_test_p": 0.016419568782134242,
+        "per_cell_mean_gap": {
+          "LetterRecognition|T10_a10": 0.00935,
+          "LetterRecognition|T5_a10": 0.01849,
+          "OptDigits|T5_a10": 0.01328,
+          "PenDigits|T10_a10": 0.00244,
+          "PenDigits|T5_a5": 0.00604,
+          "Satimage|T5_a10": 0.00122,
+          "Satimage|T5_a5": -0.00725,
+          "Spambase|T5_a10": -0.00523,
+          "Spambase|T5_a5": -0.00028,
+          "USPS|T5_a10": 0.01194
+        }
+      }
+    }
+  },
+  "head_to_head_candb_vs_control": {
+    "count_log": {
+      "n_splits": 50,
+      "mean_diff": 0.01076,
+      "median_diff": 0.00409,
+      "std_diff": 0.01741,
+      "paired_effect_size_d": 0.6179,
+      "splits_candb_better": 37,
+      "sign_test_p": 0.0004681114554259125,
+      "cells_candb_better": 9,
+      "n_cells": 10,
+      "cells_margin_over_0p005": 4,
+      "per_cell_mean_diff": {
+        "LetterRecognition|T10_a10": 0.04332,
+        "LetterRecognition|T5_a10": 0.04396,
+        "OptDigits|T5_a10": 0.00498,
+        "PenDigits|T10_a10": 0.00138,
+        "PenDigits|T5_a5": 0.0056,
+        "Satimage|T5_a10": 0.0046,
+        "Satimage|T5_a5": 0.00013,
+        "Spambase|T5_a10": -0.00348,
+        "Spambase|T5_a5": 0.00035,
+        "USPS|T5_a10": 0.00671
+      }
+    },
+    "binary_argmax": {
+      "n_splits": 50,
+      "mean_diff": 0.02535,
+      "median_diff": 0.00885,
+      "std_diff": 0.06519,
+      "paired_effect_size_d": 0.3889,
+      "splits_candb_better": 32,
+      "sign_test_p": 0.03245432353613609,
+      "cells_candb_better": 7,
+      "n_cells": 10,
+      "cells_margin_over_0p005": 3,
+      "per_cell_mean_diff": {
+        "LetterRecognition|T10_a10": 0.15296,
+        "LetterRecognition|T5_a10": 0.12744,
+        "OptDigits|T5_a10": -0.00143,
+        "PenDigits|T10_a10": 0.00422,
+        "PenDigits|T5_a5": 0.00488,
+        "Satimage|T5_a10": 0.00274,
+        "Satimage|T5_a5": -0.05659,
+        "Spambase|T5_a10": 0.00382,
+        "Spambase|T5_a5": -0.00243,
+        "USPS|T5_a10": 0.01789
+      }
+    },
+    "bleaching": {
+      "n_splits": 50,
+      "mean_diff": 0.01484,
+      "median_diff": 0.00795,
+      "std_diff": 0.02258,
+      "paired_effect_size_d": 0.657,
+      "splits_candb_better": 35,
+      "sign_test_p": 0.003300223983405459,
+      "cells_candb_better": 10,
+      "n_cells": 10,
+      "cells_margin_over_0p005": 5,
+      "per_cell_mean_diff": {
+        "LetterRecognition|T10_a10": 0.05924,
+        "LetterRecognition|T5_a10": 0.0528,
+        "OptDigits|T5_a10": 0.00085,
+        "PenDigits|T10_a10": 0.00218,
+        "PenDigits|T5_a5": 0.00306,
+        "Satimage|T5_a10": 0.00286,
+        "Satimage|T5_a5": 0.00883,
+        "Spambase|T5_a10": 0.0113,
+        "Spambase|T5_a5": 0.00122,
+        "USPS|T5_a10": 0.00602
+      }
+    }
+  },
+  "step15_storage_readback": {
+    "mean_overhead_x": 2.82,
+    "a10_overhead_x": 1.99,
+    "a5_overhead_x": 4.27,
+    "min_x": 1.86,
+    "max_x": 5.33,
+    "cells_sparse_count_cheaper_than_dense_binary": "5/11",
+    "mean_occupancy": 0.123,
+    "counter_bits_needed": 10.3
+  },
+  "note": "Re-bases the CLASSICAL evaluation under a sounder inference rule. Does NOT validate the SA-QUBO solver or a quantum implementation.",
+  "total_runtime_s": 725.6
+}

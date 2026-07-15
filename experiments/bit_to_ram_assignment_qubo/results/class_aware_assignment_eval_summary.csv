@@ -1,0 +1,12 @@
+strategy,n,acc_mean,acc_std,acc_best,acc_worst,red_mean,red_best,classA_mean,classB_mean
+Random,20,0.7242,0.0235,0.7849,0.6799,29.2995,24.983,69.5152,82.2192
+RedundancyOnly,2,0.7187,0.0366,0.7553,0.6821,,,,
+ClassRewardOnly[A]g1.0,2,0.6321,0.0837,0.7158,0.5484,,,,
+ClassRewardMinusRedundancy[A]g0.5,2,0.7372,0.0241,0.7613,0.7131,,,,
+ClassRewardMinusRedundancy[A]g1.0,2,0.7196,0.0056,0.7253,0.714,,,,
+ClassRewardMinusRedundancy[A]g2.0,2,0.6971,0.0,0.6971,0.6971,,,,
+ClassRewardOnly[B]g1.0,2,0.7108,0.0154,0.7262,0.6953,,,,
+ClassRewardMinusRedundancy[B]g0.5,2,0.7363,0.0073,0.7435,0.729,,,,
+ClassRewardMinusRedundancy[B]g1.0,2,0.7578,0.008,0.7658,0.7499,,,,
+ClassRewardMinusRedundancy[B]g2.0,2,0.7608,0.0009,0.7617,0.7599,,,,
+Greedy-ClassMinusRed[A]g1.0,1,0.7281,0.0,0.7281,0.7281,,,,
