@@ -1,0 +1,34 @@
+{
+  "datasets_run": [
+    "PenDigits",
+    "LetterRecognition"
+  ],
+  "datasets_skipped": [
+    "Satimage (36 feat -> d_eff=180, R=36; larger QUBO)"
+  ],
+  "split_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "T": 5,
+  "a": 5,
+  "R": 16,
+  "d_eff": 80,
+  "n_random": 50,
+  "gammas": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "sa_reads": 100,
+  "sa_sweeps": 1000,
+  "lambda0": 10.0,
+  "class_score": "Candidate B (label-separation mutual information)",
+  "binary_response": true,
+  "count_response": false,
+  "bleaching": false,
+  "total_runtime_s": 332.6
+}

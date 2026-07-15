@@ -1,0 +1,65 @@
+{
+  "datasets_run": [
+    "PenDigits",
+    "LetterRecognition",
+    "Satimage"
+  ],
+  "datasets_skipped": [],
+  "grid_16feature": {
+    "T": [
+      3,
+      5,
+      10
+    ],
+    "a": [
+      5,
+      8,
+      10
+    ]
+  },
+  "grid_satimage": {
+    "T": [
+      3,
+      5
+    ],
+    "a": [
+      5,
+      10
+    ]
+  },
+  "split_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_random": 100,
+  "score_estimation_subsample": 4000,
+  "optimizer": "feasible-space local search, CandidateB ClassRewardOnly (no SA-QUBO in this step)",
+  "ls_restarts": 12,
+  "ls_iters": 3000,
+  "bit_selection_rule": "deterministic top-variance subset of size R*a (train-only variance, index tie-break) when d_eff not divisible by a; else all bits",
+  "binary_response": true,
+  "count_response": false,
+  "bleaching": false,
+  "train_only_fitting": true,
+  "n_cells": 22,
+  "n_evaluated_splits": 110,
+  "all_mappings_feasible": true,
+  "ceiling_corr_per_dataset": {
+    "LetterRecognition": 0.9012,
+    "PenDigits": -0.1353,
+    "Satimage": 0.6337
+  },
+  "ceiling_corr_pooled_CONFOUNDED": -0.5521,
+  "proxy_corr_z_per_dataset": {
+    "LetterRecognition": 0.4001,
+    "PenDigits": -0.1569,
+    "Satimage": -0.6816
+  },
+  "proxy_corr_z_pooled_CONFOUNDED": 0.745,
+  "fidelity_corr_withincorr_vs_zacc": 0.9439,
+  "note": "Classical assignment objective only; does NOT validate the SA-QUBO solver. A quantum-compatible implementation would need a better constrained formulation.",
+  "total_runtime_s": 595.6
+}
