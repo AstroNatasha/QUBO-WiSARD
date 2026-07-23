@@ -619,6 +619,52 @@ SA-QUBO solver or a quantum implementation.
   be needed to firm up class count *as such* as the driver; do **not** scale the QUBO/QC pipeline
   (Steps 6, 11 stand).
 
+### Step 20 — class count vs difficulty, disentangled (difficulty-matched; final diagnostic)
+
+- `run_candidateB_difficulty_matched_sweep.py` — the decisive confound-breaker Steps 18–19 asked
+  for, and the **last targeted classical diagnostic** before freezing. **Letter only** (feature
+  semantics fixed), K∈{5,10,15,20,26}, `count_log`, T5_a10. For each K and split, a per-class
+  **training-sample cap** is chosen on **train/validation data only** so the random-mapping
+  accuracy approximately matches a common target; then CandidateB-LS, RedundancyOnly-LS and 100
+  random mappings are evaluated on the **untouched outer test**. Because on Letter a few-class task
+  stays easy even with little data, difficulty is matched by **data starvation** (low-K tasks
+  subsampled hard, high-K tasks keep most data). A train-only calibration set **target = 0.71**
+  (the narrow common overlap: K=5 floor ~0.70 at 15/class, K=26 ceiling ~0.72 at ~400/class) and
+  extended the brief's caps downward to {15,25,50,100,150,250,400,all}, since {50,…} can't reach a
+  common target for low K (K=5 ≈0.79 even at 50/class). Test labels never used to pick target/cap.
+- `results/candidateB_difficulty_matched_sweep_{report.md,summary.csv,details.csv,config.json}`
+  — generated outputs.
+
+**Step 20 finding — the trend was mostly difficulty; the class-aware benefit itself survives:**
+
+- **Difficulty was approximately matched** across K (achieved random means 0.698–0.732, spread
+  0.034; corr(K, random) −0.26, vs −0.96 unmatched).
+- **The class-aware benefit survives matching.** At matched difficulty CandidateB still beats
+  random (mean gap **+0.0093**, 18/25 splits, p=0.02) and, more tellingly, the class-blind
+  RedundancyOnly control (margin **+0.0151**, 21/25 splits, **p=0.0005**). So the benefit is not a
+  difficulty artifact.
+- **But the class-count TREND is mostly a difficulty effect.** Once difficulty is equalized the gap
+  is **flat and small for K=5,10,15,20** (+0.007, −0.007, +0.008, +0.007) and rises only at the
+  extreme **K=26** (+0.032). The linear slope (+0.00126, r=0.54, nominally ~81% of Step 18) is an
+  **artifact of that one point**: dropping K=26 collapses it to +0.0003 (r=0.12), and the margin
+  slope to +0.00007 (r=0.02). Steps 18–19's smooth monotone rise was **largely task difficulty**,
+  not class count as such — with a residual many-class bump only at K=26.
+- **Net:** both effects are present but unequal — **difficulty accounts for most of the scaling**;
+  class count adds a smaller residual visible only at the many-class extreme. The class-aware edge
+  over a class-blind objective is real at matched difficulty but roughly **level across K=5–20**.
+- **Limitation:** matching by data starvation trades the old confound for a new one (matched cells
+  differ hugely in training-set size and score-estimation noise), so this is a diagnostic, not
+  proof. Letter only, one setting, 5 splits.
+- **Explicit scope / no claims:** classical diagnostic of *when* the objective helps; **does not
+  validate the SA-QUBO solver or a quantum implementation**; no quantum-advantage, hardware,
+  general-superiority, or large-gain claim.
+- **Recommendation: freeze the classical experiments here.** This was the last targeted
+  diagnostic; the Steps 16–20 picture is coherent and bounded. Write up the bounded classical
+  result (Step-16 Option 1) leading with the inference-protocol finding (the inference rule matters
+  ~5× more than the assignment objective), and take the **QC-ambition decision** (annealer-solving
+  the assignment QUBO vs reversible/qRAM model representation) to the authors rather than running
+  more sweeps.
+
 ## Run
 
 ```bash
@@ -656,6 +702,8 @@ SA-QUBO solver or a quantum implementation.
 .venv/bin/python experiments/bit_to_ram_assignment_qubo/run_candidateB_class_count_sweep.py
 # Step 19 (is the class-count trend Letter-specific? cross-dataset; ~14 min)
 .venv/bin/python experiments/bit_to_ram_assignment_qubo/run_candidateB_cross_dataset_class_sweep.py
+# Step 20 (class count vs difficulty, disentangled; difficulty-matched; ~6 min)  <-- final diagnostic
+.venv/bin/python experiments/bit_to_ram_assignment_qubo/run_candidateB_difficulty_matched_sweep.py
 ```
 
 (Step 14 is `protocol_decision_memo.md` — a decision document, no script.)
@@ -744,12 +792,27 @@ about equally, and the fixed-K=10 slice (which decouples them) gives only a mode
 difficulty signal (r=0.43). Neither class count nor difficulty cleanly dominates. The honest,
 defensible framing is therefore **CandidateB helps most in harder, richer (many-class) mapping
 regimes** — with "class count" and "difficulty" entangled — rather than a clean "scales with class
-count as such" law. A **difficulty-matched** sweep would be needed to isolate class count; still
-**do not** scale the QUBO/QC pipeline (Steps 6, 11 stand).
+count as such" law. A **difficulty-matched** sweep would be needed to isolate class count.
 
-Still open and author's call: **what the QC ambition is** (solving the assignment QUBO on an
-annealer — inference-agnostic; vs representing the WiSARD on quantum/reversible hardware, where
-Step 15's ~2–5× count overhead and 16-bit counters are real constraints).
+**Step 20 ran that difficulty-matched sweep — and it is the point at which experiments freeze.**
+Holding random-mapping accuracy ≈0.71 across K (matched via train-only per-class sample capping;
+corr(K, random) −0.26 vs −0.96 unmatched), the class-aware **benefit** survives (margin +0.0151,
+21/25 splits, p=0.0005 over the class-blind control), but the class-count **trend** largely does
+not: the gap is flat and small for K=5–20 (~+0.007) and rises only at K=26 (+0.032); dropping that
+one point collapses the slope from +0.00126 (r=0.54) to +0.0003 (r=0.12). **So Steps 18–19's
+monotone rise was mostly a task-difficulty effect**, with only a residual many-class bump at the
+extreme. Both class count and difficulty contribute, unequally — difficulty dominates the scaling.
 
-A better-constrained (or hardware-compatible) optimizer remains a separate, later question
-for the QUBO route. See `docs/bit_to_ram_qubo_assignment_plan.md` for the full plan.
+**Bottom line for the Steps 1–20 line.** The classical result is a **small, consistent class-aware
+gain** (survives at matched difficulty), most useful in **harder/richer mapping regimes** — but
+its apparent "scales with class count" behaviour is largely difficulty, and the **inference rule
+matters ~5× more** than the assignment objective (Steps 13–16). This is a bounded, honest,
+publishable result; further classical sweeps have diminishing returns.
+
+**Recommendation: freeze the classical experiments.** Write up the bounded result (Step-16
+Option 1) leading with the inference-protocol finding. The one genuinely open question is not
+empirical but strategic — **what the QC ambition is**: solving the assignment QUBO on an annealer
+(inference-agnostic; blocked on a constrained formulation, not SA tuning — Step 6) vs representing
+the WiSARD on quantum/reversible hardware (where Step 15's ~2–5× count overhead, 16-bit counters,
+and the binary tie-artifact are the real constraints). Take that decision to the authors rather
+than running more sweeps. See `docs/bit_to_ram_qubo_assignment_plan.md` for the full plan.
