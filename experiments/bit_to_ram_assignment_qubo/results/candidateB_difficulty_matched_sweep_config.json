@@ -1,0 +1,1812 @@
+{
+  "step": "20 \u2014 difficulty-matched class-count sweep (separate class count from difficulty)",
+  "scientific_question": "At approximately matched random-mapping accuracy, does CandidateB still become more useful as the number of classes increases?",
+  "motivation": "Steps 18-19: CandidateB gains grow with class count, but class count and task difficulty are confounded. This matches difficulty across K by class-balanced training-sample capping, chosen on train/val only.",
+  "links": {
+    "step16": "run_candidateB_countlog_rebase.py",
+    "step18": "run_candidateB_class_count_sweep.py",
+    "step19": "run_candidateB_cross_dataset_class_sweep.py"
+  },
+  "dataset": "LetterRecognition",
+  "dataset_only": true,
+  "class_counts": [
+    5,
+    10,
+    15,
+    20,
+    26
+  ],
+  "class_subset_rule": "alphabetically first K classes (deterministic)",
+  "setting": "T5_a10",
+  "primary_inference_rule": "count_log",
+  "difficulty_target": 0.71,
+  "candidate_caps": [
+    15,
+    25,
+    50,
+    100,
+    150,
+    250,
+    400,
+    "all"
+  ],
+  "calibration_note": "Train-only calibration (inner-val random mean, count_log, seed 0, 15 random maps): per-K attainable ranges barely overlap -- K=5 floor ~0.70 (15/class) .. K=26 ceiling ~0.72 (~400/class). Common target = 0.71. Suggested caps {50,100,200,400,all} could not reach it for K in {5,10} (K=5 random mean ~0.79 at 50/class), so caps were extended downward to {15,25,50,100,150,250,400,all}. Target/caps fixed BEFORE any test evaluation; test labels never used to choose them.",
+  "calibration_procedure": "inner train/val split of OUTER TRAIN (val=0.25, seed 1000+s); per cap, class-balanced subsample of inner-train, fit encoder on it, evaluate 20 random mappings on inner-val (count_log); pick cap with val random mean closest to target. TEST NEVER USED for selection.",
+  "calib_n_random": 20,
+  "split_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_random": 100,
+  "test_size": 0.25,
+  "inner_val_size": 0.25,
+  "strategies": [
+    "Random",
+    "CandidateB_LS",
+    "RedundancyOnly_LS"
+  ],
+  "optimizer": "feasible-space local search (no SA-QUBO)",
+  "ls_restarts": 12,
+  "ls_iters": 3000,
+  "train_only_fitting": true,
+  "fitted_on_train_only": [
+    "thermometer encoder",
+    "Candidate B scores",
+    "redundancy matrix",
+    "count memory"
+  ],
+  "test_labels_used_for": "final evaluation only (never for cap selection or target choice)",
+  "mnist_or_emnist_used": false,
+  "wisard_module_modified": false,
+  "scipy_available": true,
+  "all_mappings_feasible": true,
+  "n_rows": 25,
+  "matching_quality": {
+    "target": 0.71,
+    "per_K_achieved_random_mean": {
+      "5": 0.7316,
+      "10": 0.69794,
+      "15": 0.7064,
+      "20": 0.70765,
+      "26": 0.71064
+    },
+    "per_K_std": {
+      "5": 0.01384,
+      "10": 0.01974,
+      "15": 0.01069,
+      "20": 0.01027,
+      "26": 0.00223
+    },
+    "across_K_spread": 0.03366,
+    "mean_abs_dev_from_target": 0.01199,
+    "corr_K_vs_achieved_random": -0.259
+  },
+  "matched_trend": {
+    "n_points": 25,
+    "K_values": [
+      5,
+      10,
+      15,
+      20,
+      26
+    ],
+    "max_K": 26,
+    "gap_vs_random_vs_K": {
+      "slope": 0.001255,
+      "pearson": 0.5375,
+      "spearman": 0.4942,
+      "n": 25
+    },
+    "gap_vs_best_vs_K": {
+      "slope": 0.002859,
+      "pearson": 0.8392,
+      "spearman": 0.8708,
+      "n": 25
+    },
+    "margin_vs_K": {
+      "slope": 0.001022,
+      "pearson": 0.3606,
+      "spearman": 0.3373,
+      "n": 25
+    },
+    "pct_rank_vs_K": {
+      "slope": 2.424668,
+      "pearson": 0.5554,
+      "spearman": 0.666,
+      "n": 25
+    },
+    "gap_vs_K_drop_maxK": {
+      "slope": 0.00031,
+      "pearson": 0.1211,
+      "spearman": 0.0698,
+      "n": 20
+    },
+    "margin_vs_K_drop_maxK": {
+      "slope": 7.4e-05,
+      "pearson": 0.0208,
+      "spearman": -0.0698,
+      "n": 20
+    },
+    "achieved_random_vs_K": {
+      "slope": -0.000596,
+      "pearson": -0.259,
+      "spearman": -0.2785,
+      "n": 25
+    },
+    "gap_vs_achieved_random": 0.1334,
+    "margin_vs_achieved_random": 0.1486
+  },
+  "overall": {
+    "n_splits": 25,
+    "mean_gap": 0.00926,
+    "median_gap": 0.00869,
+    "splits_beating_mean": 18,
+    "sign_test_p_gap": 0.021642625331878662,
+    "mean_margin": 0.01507,
+    "splits_candb_better": 21,
+    "sign_test_p_margin": 0.0004552602767944336
+  },
+  "step18_reference": {
+    "gap_vs_K_slope": 0.001541,
+    "gap_vs_K_r": 0.884,
+    "margin_vs_K_slope": 0.001407,
+    "margin_vs_K_r": 0.7407
+  },
+  "per_split_calibration": [
+    {
+      "K": 5,
+      "split": 0,
+      "selected_cap": 15,
+      "target": 0.71,
+      "val_random_mean": 0.69579,
+      "val_dev_from_target": -0.01421,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.69579,
+          "dev_from_target": -0.01421,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.79779,
+          "dev_from_target": 0.08779,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.80138,
+          "dev_from_target": 0.09138,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.83669,
+          "dev_from_target": 0.12669,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.88055,
+          "dev_from_target": 0.17055,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.88572,
+          "dev_from_target": 0.17572,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.89462,
+          "dev_from_target": 0.18462,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.89476,
+          "dev_from_target": 0.18476,
+          "n_per_class": 414
+        }
+      ]
+    },
+    {
+      "K": 5,
+      "split": 1,
+      "selected_cap": 15,
+      "target": 0.71,
+      "val_random_mean": 0.73034,
+      "val_dev_from_target": 0.02034,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.73034,
+          "dev_from_target": 0.02034,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.76924,
+          "dev_from_target": 0.05924,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.81634,
+          "dev_from_target": 0.10634,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.86593,
+          "dev_from_target": 0.15593,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.87,
+          "dev_from_target": 0.16,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.88903,
+          "dev_from_target": 0.17903,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.90662,
+          "dev_from_target": 0.19662,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.902,
+          "dev_from_target": 0.192,
+          "n_per_class": 414
+        }
+      ]
+    },
+    {
+      "K": 5,
+      "split": 2,
+      "selected_cap": 15,
+      "target": 0.71,
+      "val_random_mean": 0.71593,
+      "val_dev_from_target": 0.00593,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.71593,
+          "dev_from_target": 0.00593,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.76303,
+          "dev_from_target": 0.05303,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.81255,
+          "dev_from_target": 0.10255,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.86572,
+          "dev_from_target": 0.15572,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.88572,
+          "dev_from_target": 0.17572,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.89855,
+          "dev_from_target": 0.18855,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.90572,
+          "dev_from_target": 0.19572,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.90628,
+          "dev_from_target": 0.19628,
+          "n_per_class": 414
+        }
+      ]
+    },
+    {
+      "K": 5,
+      "split": 3,
+      "selected_cap": 15,
+      "target": 0.71,
+      "val_random_mean": 0.72234,
+      "val_dev_from_target": 0.01234,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.72234,
+          "dev_from_target": 0.01234,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.78179,
+          "dev_from_target": 0.07179,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.84062,
+          "dev_from_target": 0.13062,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.86034,
+          "dev_from_target": 0.15034,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.87228,
+          "dev_from_target": 0.16228,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.89248,
+          "dev_from_target": 0.18248,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.90483,
+          "dev_from_target": 0.19483,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.90262,
+          "dev_from_target": 0.19262,
+          "n_per_class": 414
+        }
+      ]
+    },
+    {
+      "K": 5,
+      "split": 4,
+      "selected_cap": 15,
+      "target": 0.71,
+      "val_random_mean": 0.74586,
+      "val_dev_from_target": 0.03586,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.74586,
+          "dev_from_target": 0.03586,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.80069,
+          "dev_from_target": 0.09069,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.83986,
+          "dev_from_target": 0.12986,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.86028,
+          "dev_from_target": 0.15028,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.882,
+          "dev_from_target": 0.172,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.88648,
+          "dev_from_target": 0.17648,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.89938,
+          "dev_from_target": 0.18938,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.90317,
+          "dev_from_target": 0.19317,
+          "n_per_class": 414
+        }
+      ]
+    },
+    {
+      "K": 10,
+      "split": 0,
+      "selected_cap": 25,
+      "target": 0.71,
+      "val_random_mean": 0.70234,
+      "val_dev_from_target": -0.00766,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.63954,
+          "dev_from_target": -0.07046,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.70234,
+          "dev_from_target": -0.00766,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.74568,
+          "dev_from_target": 0.03568,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.77392,
+          "dev_from_target": 0.06392,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.78776,
+          "dev_from_target": 0.07776,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.79142,
+          "dev_from_target": 0.08142,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.80488,
+          "dev_from_target": 0.09488,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.80066,
+          "dev_from_target": 0.09066,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 10,
+      "split": 1,
+      "selected_cap": 50,
+      "target": 0.71,
+      "val_random_mean": 0.72974,
+      "val_dev_from_target": 0.01974,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.63511,
+          "dev_from_target": -0.07489,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.68811,
+          "dev_from_target": -0.02189,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.72974,
+          "dev_from_target": 0.01974,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.75774,
+          "dev_from_target": 0.04774,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.77877,
+          "dev_from_target": 0.06877,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.79589,
+          "dev_from_target": 0.08589,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.81611,
+          "dev_from_target": 0.10611,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.81315,
+          "dev_from_target": 0.10315,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 10,
+      "split": 2,
+      "selected_cap": 25,
+      "target": 0.71,
+      "val_random_mean": 0.68033,
+      "val_dev_from_target": -0.02967,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.66384,
+          "dev_from_target": -0.04616,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.68033,
+          "dev_from_target": -0.02967,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.75418,
+          "dev_from_target": 0.04418,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.77925,
+          "dev_from_target": 0.06925,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.78842,
+          "dev_from_target": 0.07842,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.80649,
+          "dev_from_target": 0.09649,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.81433,
+          "dev_from_target": 0.10433,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.81172,
+          "dev_from_target": 0.10172,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 10,
+      "split": 3,
+      "selected_cap": 25,
+      "target": 0.71,
+      "val_random_mean": 0.6863,
+      "val_dev_from_target": -0.0237,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.64679,
+          "dev_from_target": -0.06321,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.6863,
+          "dev_from_target": -0.0237,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.73421,
+          "dev_from_target": 0.02421,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.77089,
+          "dev_from_target": 0.06089,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.79369,
+          "dev_from_target": 0.08369,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.80649,
+          "dev_from_target": 0.09649,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.82029,
+          "dev_from_target": 0.11029,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.81151,
+          "dev_from_target": 0.10151,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 10,
+      "split": 4,
+      "selected_cap": 25,
+      "target": 0.71,
+      "val_random_mean": 0.69742,
+      "val_dev_from_target": -0.01258,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.59418,
+          "dev_from_target": -0.11582,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.69742,
+          "dev_from_target": -0.01258,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.75499,
+          "dev_from_target": 0.04499,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.77395,
+          "dev_from_target": 0.06395,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.78543,
+          "dev_from_target": 0.07543,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.79543,
+          "dev_from_target": 0.08543,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.80397,
+          "dev_from_target": 0.09397,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.80216,
+          "dev_from_target": 0.09216,
+          "n_per_class": 412
+        }
+      ]
+    },
+    {
+      "K": 15,
+      "split": 0,
+      "selected_cap": 50,
+      "target": 0.71,
+      "val_random_mean": 0.7069,
+      "val_dev_from_target": -0.0031,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.5918,
+          "dev_from_target": -0.1182,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.62958,
+          "dev_from_target": -0.08042,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.7069,
+          "dev_from_target": -0.0031,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.74979,
+          "dev_from_target": 0.03979,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.75599,
+          "dev_from_target": 0.04599,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.78076,
+          "dev_from_target": 0.07076,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.78741,
+          "dev_from_target": 0.07741,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.78499,
+          "dev_from_target": 0.07499,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 15,
+      "split": 1,
+      "selected_cap": 50,
+      "target": 0.71,
+      "val_random_mean": 0.68741,
+      "val_dev_from_target": -0.02259,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.52914,
+          "dev_from_target": -0.18086,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.63706,
+          "dev_from_target": -0.07294,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.68741,
+          "dev_from_target": -0.02259,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.7483,
+          "dev_from_target": 0.0383,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.76612,
+          "dev_from_target": 0.05612,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.77602,
+          "dev_from_target": 0.06602,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.78267,
+          "dev_from_target": 0.07267,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.78202,
+          "dev_from_target": 0.07202,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 15,
+      "split": 2,
+      "selected_cap": 50,
+      "target": 0.71,
+      "val_random_mean": 0.71327,
+      "val_dev_from_target": 0.00327,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.58002,
+          "dev_from_target": -0.12998,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.61568,
+          "dev_from_target": -0.09432,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.71327,
+          "dev_from_target": 0.00327,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.75304,
+          "dev_from_target": 0.04304,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.76633,
+          "dev_from_target": 0.05633,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.77047,
+          "dev_from_target": 0.06047,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.78311,
+          "dev_from_target": 0.07311,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.78123,
+          "dev_from_target": 0.07123,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 15,
+      "split": 3,
+      "selected_cap": 50,
+      "target": 0.71,
+      "val_random_mean": 0.698,
+      "val_dev_from_target": -0.012,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.56675,
+          "dev_from_target": -0.14325,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.6158,
+          "dev_from_target": -0.0942,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.698,
+          "dev_from_target": -0.012,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.73564,
+          "dev_from_target": 0.02564,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.75753,
+          "dev_from_target": 0.04753,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.77233,
+          "dev_from_target": 0.06233,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.77579,
+          "dev_from_target": 0.06579,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.77595,
+          "dev_from_target": 0.06595,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 15,
+      "split": 4,
+      "selected_cap": 50,
+      "target": 0.71,
+      "val_random_mean": 0.71427,
+      "val_dev_from_target": 0.00427,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.57021,
+          "dev_from_target": -0.13979,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.65685,
+          "dev_from_target": -0.05315,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.71427,
+          "dev_from_target": 0.00427,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.73669,
+          "dev_from_target": 0.02669,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.74812,
+          "dev_from_target": 0.03812,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.76798,
+          "dev_from_target": 0.05798,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.77542,
+          "dev_from_target": 0.06542,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.77158,
+          "dev_from_target": 0.06158,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 20,
+      "split": 0,
+      "selected_cap": 150,
+      "target": 0.71,
+      "val_random_mean": 0.72261,
+      "val_dev_from_target": 0.01261,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.55413,
+          "dev_from_target": -0.15587,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.59439,
+          "dev_from_target": -0.11561,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.65974,
+          "dev_from_target": -0.05026,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.69372,
+          "dev_from_target": -0.01628,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.72261,
+          "dev_from_target": 0.01261,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.73306,
+          "dev_from_target": 0.02306,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.74353,
+          "dev_from_target": 0.03353,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.74261,
+          "dev_from_target": 0.03261,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 20,
+      "split": 1,
+      "selected_cap": 100,
+      "target": 0.71,
+      "val_random_mean": 0.70986,
+      "val_dev_from_target": -0.00014,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.56725,
+          "dev_from_target": -0.14275,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.59852,
+          "dev_from_target": -0.11148,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.66595,
+          "dev_from_target": -0.04405,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.70986,
+          "dev_from_target": -0.00014,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.72666,
+          "dev_from_target": 0.01666,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.72884,
+          "dev_from_target": 0.01884,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.73829,
+          "dev_from_target": 0.02829,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.74002,
+          "dev_from_target": 0.03002,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 20,
+      "split": 2,
+      "selected_cap": 100,
+      "target": 0.71,
+      "val_random_mean": 0.70975,
+      "val_dev_from_target": -0.00025,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.529,
+          "dev_from_target": -0.181,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.60224,
+          "dev_from_target": -0.10776,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.66543,
+          "dev_from_target": -0.04457,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.70975,
+          "dev_from_target": -0.00025,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.72869,
+          "dev_from_target": 0.01869,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.74967,
+          "dev_from_target": 0.03967,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.75675,
+          "dev_from_target": 0.04675,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.75411,
+          "dev_from_target": 0.04411,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 20,
+      "split": 3,
+      "selected_cap": 150,
+      "target": 0.71,
+      "val_random_mean": 0.71319,
+      "val_dev_from_target": 0.00319,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.52423,
+          "dev_from_target": -0.18577,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.59455,
+          "dev_from_target": -0.11545,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.66434,
+          "dev_from_target": -0.04566,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.7,
+          "dev_from_target": -0.01,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.71319,
+          "dev_from_target": 0.00319,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.72851,
+          "dev_from_target": 0.01851,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.7356,
+          "dev_from_target": 0.0256,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.73393,
+          "dev_from_target": 0.02393,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 20,
+      "split": 4,
+      "selected_cap": 150,
+      "target": 0.71,
+      "val_random_mean": 0.72044,
+      "val_dev_from_target": 0.01044,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.55052,
+          "dev_from_target": -0.15948,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.59717,
+          "dev_from_target": -0.11283,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.67031,
+          "dev_from_target": -0.03969,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.69065,
+          "dev_from_target": -0.01935,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.72044,
+          "dev_from_target": 0.01044,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.73258,
+          "dev_from_target": 0.02258,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.74176,
+          "dev_from_target": 0.03176,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.7419,
+          "dev_from_target": 0.0319,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 26,
+      "split": 0,
+      "selected_cap": 250,
+      "target": 0.71,
+      "val_random_mean": 0.70677,
+      "val_dev_from_target": -0.00323,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.50369,
+          "dev_from_target": -0.20631,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.55609,
+          "dev_from_target": -0.15391,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.63609,
+          "dev_from_target": -0.07391,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.67437,
+          "dev_from_target": -0.03563,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.6968,
+          "dev_from_target": -0.0132,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.70677,
+          "dev_from_target": -0.00323,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.71636,
+          "dev_from_target": 0.00636,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.71573,
+          "dev_from_target": 0.00573,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 26,
+      "split": 1,
+      "selected_cap": "all",
+      "target": 0.71,
+      "val_random_mean": 0.70947,
+      "val_dev_from_target": -0.00053,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.50291,
+          "dev_from_target": -0.20709,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.56153,
+          "dev_from_target": -0.14847,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.62568,
+          "dev_from_target": -0.08432,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.66557,
+          "dev_from_target": -0.04443,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.69769,
+          "dev_from_target": -0.01231,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.70144,
+          "dev_from_target": -0.00856,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.70887,
+          "dev_from_target": -0.00113,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.70947,
+          "dev_from_target": -0.00053,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 26,
+      "split": 2,
+      "selected_cap": 400,
+      "target": 0.71,
+      "val_random_mean": 0.71559,
+      "val_dev_from_target": 0.00559,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.52232,
+          "dev_from_target": -0.18768,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.58667,
+          "dev_from_target": -0.12333,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.64151,
+          "dev_from_target": -0.06849,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.68436,
+          "dev_from_target": -0.02564,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.68608,
+          "dev_from_target": -0.02392,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.70389,
+          "dev_from_target": -0.00611,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.71559,
+          "dev_from_target": 0.00559,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.7228,
+          "dev_from_target": 0.0128,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 26,
+      "split": 3,
+      "selected_cap": 400,
+      "target": 0.71,
+      "val_random_mean": 0.704,
+      "val_dev_from_target": -0.006,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.51893,
+          "dev_from_target": -0.19107,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.53735,
+          "dev_from_target": -0.17265,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.61397,
+          "dev_from_target": -0.09603,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.67392,
+          "dev_from_target": -0.03608,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.67936,
+          "dev_from_target": -0.03064,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.6968,
+          "dev_from_target": -0.0132,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.704,
+          "dev_from_target": -0.006,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.70175,
+          "dev_from_target": -0.00825,
+          "n_per_class": 413
+        }
+      ]
+    },
+    {
+      "K": 26,
+      "split": 4,
+      "selected_cap": "all",
+      "target": 0.71,
+      "val_random_mean": 0.71281,
+      "val_dev_from_target": 0.00281,
+      "table": [
+        {
+          "cap": 15,
+          "cap_raw": 15,
+          "val_random_mean": 0.51497,
+          "dev_from_target": -0.19503,
+          "n_per_class": 15
+        },
+        {
+          "cap": 25,
+          "cap_raw": 25,
+          "val_random_mean": 0.58355,
+          "dev_from_target": -0.12645,
+          "n_per_class": 25
+        },
+        {
+          "cap": 50,
+          "cap_raw": 50,
+          "val_random_mean": 0.63989,
+          "dev_from_target": -0.07011,
+          "n_per_class": 50
+        },
+        {
+          "cap": 100,
+          "cap_raw": 100,
+          "val_random_mean": 0.66041,
+          "dev_from_target": -0.04959,
+          "n_per_class": 100
+        },
+        {
+          "cap": 150,
+          "cap_raw": 150,
+          "val_random_mean": 0.68939,
+          "dev_from_target": -0.02061,
+          "n_per_class": 150
+        },
+        {
+          "cap": 250,
+          "cap_raw": 250,
+          "val_random_mean": 0.70421,
+          "dev_from_target": -0.00579,
+          "n_per_class": 250
+        },
+        {
+          "cap": 400,
+          "cap_raw": 400,
+          "val_random_mean": 0.71352,
+          "dev_from_target": 0.00352,
+          "n_per_class": 400
+        },
+        {
+          "cap": "all",
+          "cap_raw": null,
+          "val_random_mean": 0.71281,
+          "dev_from_target": 0.00281,
+          "n_per_class": 413
+        }
+      ]
+    }
+  ],
+  "note": "Classical diagnostic about WHEN the CandidateB assignment objective is useful. Does NOT validate the SA-QUBO solver or a quantum implementation. No quantum-advantage, hardware, general-superiority, or large-gain claim.",
+  "total_runtime_s": 345.4
+}
