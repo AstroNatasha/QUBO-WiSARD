@@ -537,6 +537,48 @@ SA-QUBO solver or a quantum implementation.
   representation** of the model (where binary memory matters — and where the tie-artifact result
   is an obstacle to confront).
 
+### Step 18 — does the CandidateB advantage scale with class count?
+
+- `run_candidateB_class_count_sweep.py` — Step 16's Option 2, made concrete. Step 16 found
+  CandidateB's advantage over the class-*blind* RedundancyOnly control was concentrated: the
+  per-cell margin exceeded +0.005 in only 4/10 cells, driven almost entirely by **Letter (26
+  classes)**. This step asks whether that advantage *scales with the number of classes*, on
+  **Letter Recognition only**. Controlled class-subset tasks are the **alphabetically first K
+  classes**, K ∈ {5, 10, 15, 20, 26}; Letter is near-balanced (per-class 734–813, ratio ~0.90)
+  so the first-K subset is itself balanced (a clean deterministic choice, documented). Everything
+  else is held to the Step-16 protocol: **`count_log` primary** (`binary_argmax` reference only),
+  T5_a10 (primary) + T10_a10, 5 splits, 100 random mappings, CandidateB-LS vs RedundancyOnly-LS,
+  all fitting train-only, all mappings feasible.
+- `results/candidateB_class_count_sweep_{report.md,summary.csv,details.csv,config.json}`
+  — generated outputs.
+
+**Step 18 finding — the advantage does scale with class count, on Letter:**
+
+- **CandidateB's gap over random grows monotonically with K** (`count_log`, T5_a10):
+  **+0.0096 (K=5) → +0.0159 → +0.0220 → +0.0350 → +0.0403 (K=26)**; it beats the random *best*
+  in **0/5 splits at K=5 but 5/5 at K=20 and K=26**. Trend slope **+0.0015 per added class**
+  (Pearson **r=+0.88**, Spearman +0.89); T10_a10 is nearly identical (slope +0.0015, r=+0.87).
+- **The class-aware margin over the class-blind control also grows** (CandidateB − RedundancyOnly):
+  **+0.0168 (K=5) → +0.0440 (K=26)**, slope **+0.0014/class, r=+0.74** (T10_a10 r=+0.84); overall
+  mean +0.0275, CandidateB better in **24/25 splits** (sign-test p≈8e-7). Crucially the **control
+  itself shows no K-trend** (slope +0.0001, r≈0.13, its gap hovering near zero across all K) — so
+  the scaling is **specifically class-aware**, not just "local search moving off random."
+- **Supported conclusion:** *CandidateB's advantage increases with class count on Letter, and it
+  is most useful in richer multi-class settings* — giving the class-aware objective the real
+  domain Step 16 pointed at.
+- **Honest confound (Comparison D):** on Letter, class count, task difficulty and majority
+  baseline are **mutually confounded** (corr(K, random-mean) ≈ **−0.96**), so "grows with K" is
+  **indistinguishable from** "grows as the task gets harder / the baseline drops." K is the
+  nominally strongest single correlate of the margin (+0.74 vs −0.67 for random-mean), but this is
+  not decisive. The effect is small (~0.01–0.05) and confined to one dataset — varying K *within*
+  Letter cannot separate "class count" from "Letter's own structure."
+- **Explicitly:** tests a **classical hypothesis about when the CandidateB assignment objective is
+  useful; does not validate the SA-QUBO solver or a quantum implementation.** No general
+  WiSARD superiority, large-gain, quantum-advantage, hardware, or final-method claim.
+- **Next:** the clean follow-up is a **cross-dataset** test varying class count across genuinely
+  different datasets (holding difficulty roughly fixed) to separate class count from difficulty
+  and from Letter's structure; do **not** scale the QUBO/QC pipeline on this evidence.
+
 ## Run
 
 ```bash
@@ -570,6 +612,8 @@ SA-QUBO solver or a quantum implementation.
 .venv/bin/python experiments/bit_to_ram_assignment_qubo/run_count_memory_storage_audit.py
 # Step 16 (re-base under count_log + class-blind control; ~11 min)  <-- headline result
 .venv/bin/python experiments/bit_to_ram_assignment_qubo/run_candidateB_countlog_rebase.py
+# Step 18 (does CandidateB's advantage scale with class count? Letter only; ~12 min)
+.venv/bin/python experiments/bit_to_ram_assignment_qubo/run_candidateB_class_count_sweep.py
 ```
 
 (Step 14 is `protocol_decision_memo.md` — a decision document, no script.)
@@ -634,11 +678,22 @@ Three options, in descending order of what the evidence supports:
 2. **Probe where class-awareness clearly pays** — Letter (26 classes) is the one regime where
    CandidateB decisively beats the class-blind control (+0.040 vs −0.004). Testing whether the
    advantage scales with class count would either give the objective a real domain or bound it
-   further. Small, targeted.
+   further. Small, targeted. **← Step 18 did this.**
 3. **Do not scale up the QUBO/QC pipeline on this evidence** — the effect it would optimise is
    ~+0.013, its class-aware component is concentrated in one regime, and Step 6 showed SA is not
    competitive with local search on this objective. An a-tuple-aware objective remains
    unmotivated (Step 11).
+
+**Step 18 executed Option 2 and the answer is positive but bounded.** On Letter, CandidateB's
+advantage **scales monotonically with class count** — gap over random +0.010 (K=5) → +0.040
+(K=26), slope +0.0015/class (r≈0.88); the *class-aware* margin over the class-blind control grows
+too (+0.017 → +0.044, r≈0.74) while the control shows **no** K-trend, so the scaling is genuinely
+class-specific. This gives the objective a real domain — **richer multi-class settings**. The
+caveat is a hard confound: on Letter, class count is inseparable from task difficulty and
+baseline level (corr(K, random-mean) ≈ −0.96), so "grows with class count" is indistinguishable
+from "grows as the task gets harder." The clean next step is therefore a **cross-dataset** test
+that varies class count across genuinely different datasets to break that confound — not scaling
+the QUBO/QC pipeline (Steps 6, 11 still stand).
 
 Still open and author's call: **what the QC ambition is** (solving the assignment QUBO on an
 annealer — inference-agnostic; vs representing the WiSARD on quantum/reversible hardware, where
