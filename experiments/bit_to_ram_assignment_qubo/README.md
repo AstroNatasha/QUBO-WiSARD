@@ -579,6 +579,46 @@ SA-QUBO solver or a quantum implementation.
   different datasets (holding difficulty roughly fixed) to separate class count from difficulty
   and from Letter's structure; do **not** scale the QUBO/QC pipeline on this evidence.
 
+### Step 19 — is the class-count trend Letter-specific? (cross-dataset test)
+
+- `run_candidateB_cross_dataset_class_sweep.py` — Step 18's recommended follow-up. Repeats the
+  controlled class-subset sweep across **five datasets already used in Steps 7–16** (no
+  MNIST/EMNIST): **Letter** (K∈{5,10,15,20,26}), **PenDigits/USPS/OptDigits** (10-class,
+  K∈{3,5,10}), **Satimage** (6-class, K∈{3,6}). USPS/OptDigits capped to 16 top-variance features
+  (train-only, as Steps 10–16); Satimage keeps all 36 (R=18). Same Step-16 protocol: **`count_log`
+  primary** (`binary_argmax` reference only), **T5_a10**, 5 splits, 100 random mappings,
+  CandidateB-LS vs class-blind RedundancyOnly-LS, all train-only, all feasible. The three digit
+  datasets share K∈{3,5,10} but differ in difficulty, and **four datasets reach K=10 at differing
+  difficulty**, so the cross-dataset and fixed-K=10 views partially break Letter's
+  class-count/difficulty confound.
+- `results/candidateB_cross_dataset_class_sweep_{report.md,summary.csv,details.csv,config.json}`
+  — generated outputs.
+
+**Step 19 finding — the trend generalizes, but class count and difficulty stay entangled:**
+
+- **The class-count trend is NOT Letter-specific.** CandidateB's **gap over random** rises with K
+  (positive slope, Pearson r>0.3) in **5/5** multi-K datasets: Letter +0.0015/class (r=0.88),
+  OptDigits +0.0016 (r=0.81), USPS +0.0014 (r=0.72), Satimage +0.0035 (r=0.93), PenDigits +0.0007
+  (r=0.45, weakest). The **class-aware margin** over the control rises with K in **4/5** (all but
+  PenDigits, r=−0.31). So Step 18 was a **regime effect, not a Letter artifact**.
+- **The class-aware component is real overall** — pooled over all 16 cells CandidateB beats the
+  class-blind control by mean **+0.0098** (52/80 splits, sign-test p=0.005).
+- **But class count and difficulty cannot be cleanly separated.** Pooled, CandidateB gain
+  correlates with K at **r=0.95** and with task difficulty (1−random-mean) at **r=0.82** — both
+  strong. The confound-breaker (fixed K=10, four datasets of differing difficulty) gives only
+  **r=0.43** gain-vs-difficulty, and it is **not monotone** (Letter's easier K=10 gains more than
+  USPS's harder K=10). So neither "class count" nor "difficulty" cleanly dominates at fixed K;
+  they, plus dataset structure, stay entangled on these five datasets.
+- **Strongest regime** Letter K=26 (gap +0.040, difficulty 0.29); **weakest** PenDigits K=3 (gap
+  −0.003, difficulty 0.07). The pattern across all cells: CandidateB helps most in **harder,
+  richer (many-class) mapping regimes**, and adds essentially nothing on easy few-class tasks.
+- **Explicitly:** a **classical diagnostic about when the CandidateB assignment objective is
+  useful; does not validate the SA-QUBO solver or a quantum implementation.** No quantum-advantage,
+  hardware, general-superiority, large-gain, or final-method claim.
+- **Next:** a **difficulty-matched** sweep (hold random-mean roughly fixed while varying K) would
+  be needed to firm up class count *as such* as the driver; do **not** scale the QUBO/QC pipeline
+  (Steps 6, 11 stand).
+
 ## Run
 
 ```bash
@@ -614,6 +654,8 @@ SA-QUBO solver or a quantum implementation.
 .venv/bin/python experiments/bit_to_ram_assignment_qubo/run_candidateB_countlog_rebase.py
 # Step 18 (does CandidateB's advantage scale with class count? Letter only; ~12 min)
 .venv/bin/python experiments/bit_to_ram_assignment_qubo/run_candidateB_class_count_sweep.py
+# Step 19 (is the class-count trend Letter-specific? cross-dataset; ~14 min)
+.venv/bin/python experiments/bit_to_ram_assignment_qubo/run_candidateB_cross_dataset_class_sweep.py
 ```
 
 (Step 14 is `protocol_decision_memo.md` — a decision document, no script.)
@@ -691,9 +733,19 @@ too (+0.017 → +0.044, r≈0.74) while the control shows **no** K-trend, so the
 class-specific. This gives the objective a real domain — **richer multi-class settings**. The
 caveat is a hard confound: on Letter, class count is inseparable from task difficulty and
 baseline level (corr(K, random-mean) ≈ −0.96), so "grows with class count" is indistinguishable
-from "grows as the task gets harder." The clean next step is therefore a **cross-dataset** test
-that varies class count across genuinely different datasets to break that confound — not scaling
-the QUBO/QC pipeline (Steps 6, 11 still stand).
+from "grows as the task gets harder."
+
+**Step 19 ran that cross-dataset test.** The trend **generalizes** — CandidateB's gap over random
+rises with K in **5/5** multi-K datasets (Letter, OptDigits, USPS, Satimage, and weakly
+PenDigits) and its class-aware margin in 4/5 — so Step 18 was a regime effect, not a Letter
+artifact; pooled, CandidateB beats the class-blind control by +0.0098 (52/80 splits, p=0.005).
+**But the confound survives:** pooled gain correlates with K (r=0.95) and difficulty (r=0.82)
+about equally, and the fixed-K=10 slice (which decouples them) gives only a modest, non-monotone
+difficulty signal (r=0.43). Neither class count nor difficulty cleanly dominates. The honest,
+defensible framing is therefore **CandidateB helps most in harder, richer (many-class) mapping
+regimes** — with "class count" and "difficulty" entangled — rather than a clean "scales with class
+count as such" law. A **difficulty-matched** sweep would be needed to isolate class count; still
+**do not** scale the QUBO/QC pipeline (Steps 6, 11 stand).
 
 Still open and author's call: **what the QC ambition is** (solving the assignment QUBO on an
 annealer — inference-agnostic; vs representing the WiSARD on quantum/reversible hardware, where
