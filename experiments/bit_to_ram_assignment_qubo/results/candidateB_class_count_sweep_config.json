@@ -1,0 +1,438 @@
+{
+  "step": "18 \u2014 does the CandidateB class-aware advantage scale with the number of classes?",
+  "scientific_question": "Does CandidateB's advantage over Random and RedundancyOnly increase as the number of classes increases?",
+  "motivation": "Step 16: under count_log CandidateB's margin over the class-blind control exceeded +0.005 in only 4/10 cells, concentrated in Letter (26 classes). This step tests whether that advantage scales with class count.",
+  "links": {
+    "step16": "run_candidateB_countlog_rebase.py + results/candidateB_countlog_rebase_report.md"
+  },
+  "dataset": "LetterRecognition",
+  "dataset_only": true,
+  "class_counts": [
+    5,
+    10,
+    15,
+    20,
+    26
+  ],
+  "class_subset_rule": "alphabetically first K classes (Letter classes are near-balanced, per-class 734-813, so the first-K subset is itself balanced)",
+  "settings": [
+    "T5_a10",
+    "T10_a10"
+  ],
+  "primary_setting": "T5_a10",
+  "split_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_random": 100,
+  "test_size": 0.25,
+  "primary_inference_rule": "count_log",
+  "reference_only_inference_rule": "binary_argmax",
+  "rule_roles": {
+    "count_log": "PRIMARY (practical protocol, Steps 14-16)",
+    "binary_argmax": "REFERENCE ONLY (simplified binary model of Steps 3-12)"
+  },
+  "strategies": [
+    "CandidateB_LS",
+    "RedundancyOnly_LS"
+  ],
+  "redundancy_only_note": "RedundancyOnly_LS is the class-BLIND Step-2/3 objective, the negative control: CandidateB's advantage over it isolates the class-aware component.",
+  "optimizer": "feasible-space local search (no SA-QUBO)",
+  "ls_restarts": 12,
+  "ls_iters": 3000,
+  "train_only_fitting": true,
+  "fitted_on_train_only": [
+    "thermometer encoder",
+    "Candidate B scores",
+    "redundancy matrix",
+    "count memory"
+  ],
+  "test_labels_used_for": "evaluation only",
+  "mnist_or_emnist_used": false,
+  "wisard_module_modified": false,
+  "scipy_available": true,
+  "all_mappings_feasible": true,
+  "n_rows": 100,
+  "n_cells": 20,
+  "class_count_trend": {
+    "count_log": {
+      "T5_a10": {
+        "setting": "T5_a10",
+        "rule": "count_log",
+        "n_points": 25,
+        "K_values": [
+          5,
+          10,
+          15,
+          20,
+          26
+        ],
+        "gap_vs_random_mean_vs_K": {
+          "slope": 0.001541,
+          "pearson": 0.884,
+          "spearman": 0.8943,
+          "n": 25
+        },
+        "gap_vs_random_best_vs_K": {
+          "slope": 0.001821,
+          "pearson": 0.9027,
+          "spearman": 0.9061,
+          "n": 25
+        },
+        "pct_rank_vs_K": {
+          "slope": 0.961004,
+          "pearson": 0.5867,
+          "spearman": 0.8187,
+          "n": 25
+        },
+        "candB_minus_redundancy_vs_K": {
+          "slope": 0.001407,
+          "pearson": 0.7407,
+          "spearman": 0.7689,
+          "n": 25
+        },
+        "redundancy_gap_vs_K": {
+          "slope": 0.000135,
+          "pearson": 0.1269,
+          "spearman": 0.2,
+          "n": 25
+        }
+      },
+      "T10_a10": {
+        "setting": "T10_a10",
+        "rule": "count_log",
+        "n_points": 25,
+        "K_values": [
+          5,
+          10,
+          15,
+          20,
+          26
+        ],
+        "gap_vs_random_mean_vs_K": {
+          "slope": 0.001504,
+          "pearson": 0.8694,
+          "spearman": 0.8276,
+          "n": 25
+        },
+        "gap_vs_random_best_vs_K": {
+          "slope": 0.001514,
+          "pearson": 0.8516,
+          "spearman": 0.8158,
+          "n": 25
+        },
+        "pct_rank_vs_K": {
+          "slope": 0.422157,
+          "pearson": 0.5453,
+          "spearman": 0.7582,
+          "n": 25
+        },
+        "candB_minus_redundancy_vs_K": {
+          "slope": 0.001349,
+          "pearson": 0.8399,
+          "spearman": 0.8475,
+          "n": 25
+        },
+        "redundancy_gap_vs_K": {
+          "slope": 0.000155,
+          "pearson": 0.2196,
+          "spearman": 0.255,
+          "n": 25
+        }
+      }
+    },
+    "binary_argmax": {
+      "T5_a10": {
+        "setting": "T5_a10",
+        "rule": "binary_argmax",
+        "n_points": 25,
+        "K_values": [
+          5,
+          10,
+          15,
+          20,
+          26
+        ],
+        "gap_vs_random_mean_vs_K": {
+          "slope": 0.003062,
+          "pearson": 0.7649,
+          "spearman": 0.757,
+          "n": 25
+        },
+        "gap_vs_random_best_vs_K": {
+          "slope": 0.003358,
+          "pearson": 0.7837,
+          "spearman": 0.7727,
+          "n": 25
+        },
+        "pct_rank_vs_K": {
+          "slope": -0.0,
+          "pearson": null,
+          "spearman": null,
+          "n": 25
+        },
+        "candB_minus_redundancy_vs_K": {
+          "slope": 0.003309,
+          "pearson": 0.7463,
+          "spearman": 0.757,
+          "n": 25
+        },
+        "redundancy_gap_vs_K": {
+          "slope": -0.000247,
+          "pearson": -0.1003,
+          "spearman": -0.0431,
+          "n": 25
+        }
+      },
+      "T10_a10": {
+        "setting": "T10_a10",
+        "rule": "binary_argmax",
+        "n_points": 25,
+        "K_values": [
+          5,
+          10,
+          15,
+          20,
+          26
+        ],
+        "gap_vs_random_mean_vs_K": {
+          "slope": 0.005307,
+          "pearson": 0.9014,
+          "spearman": 0.9061,
+          "n": 25
+        },
+        "gap_vs_random_best_vs_K": {
+          "slope": 0.004772,
+          "pearson": 0.8712,
+          "spearman": 0.8631,
+          "n": 25
+        },
+        "pct_rank_vs_K": {
+          "slope": -0.0,
+          "pearson": null,
+          "spearman": null,
+          "n": 25
+        },
+        "candB_minus_redundancy_vs_K": {
+          "slope": 0.005419,
+          "pearson": 0.8365,
+          "spearman": 0.8433,
+          "n": 25
+        },
+        "redundancy_gap_vs_K": {
+          "slope": -0.000112,
+          "pearson": -0.049,
+          "spearman": -0.0157,
+          "n": 25
+        }
+      }
+    }
+  },
+  "difficulty_analysis": {
+    "count_log": {
+      "T5_a10": {
+        "setting": "T5_a10",
+        "rule": "count_log",
+        "n_points": 25,
+        "corr_K_vs_random_mean": -0.9624,
+        "corr_K_vs_majority": -0.8957,
+        "corr_random_mean_vs_majority": 0.9723,
+        "gain_vs_K": 0.884,
+        "gain_vs_random_mean": -0.8529,
+        "gain_vs_majority": -0.7763,
+        "h2h_vs_K": 0.7407,
+        "h2h_vs_random_mean": -0.6722,
+        "h2h_vs_majority": -0.5932
+      },
+      "T10_a10": {
+        "setting": "T10_a10",
+        "rule": "count_log",
+        "n_points": 25,
+        "corr_K_vs_random_mean": -0.9522,
+        "corr_K_vs_majority": -0.8957,
+        "corr_random_mean_vs_majority": 0.9784,
+        "gain_vs_K": 0.8694,
+        "gain_vs_random_mean": -0.867,
+        "gain_vs_majority": -0.8301,
+        "h2h_vs_K": 0.8399,
+        "h2h_vs_random_mean": -0.8278,
+        "h2h_vs_majority": -0.7966
+      }
+    },
+    "binary_argmax": {
+      "T5_a10": {
+        "setting": "T5_a10",
+        "rule": "binary_argmax",
+        "n_points": 25,
+        "corr_K_vs_random_mean": -0.9814,
+        "corr_K_vs_majority": -0.8957,
+        "corr_random_mean_vs_majority": 0.9575,
+        "gain_vs_K": 0.7649,
+        "gain_vs_random_mean": -0.8235,
+        "gain_vs_majority": -0.847,
+        "h2h_vs_K": 0.7463,
+        "h2h_vs_random_mean": -0.7577,
+        "h2h_vs_majority": -0.7369
+      },
+      "T10_a10": {
+        "setting": "T10_a10",
+        "rule": "binary_argmax",
+        "n_points": 25,
+        "corr_K_vs_random_mean": -0.9827,
+        "corr_K_vs_majority": -0.8957,
+        "corr_random_mean_vs_majority": 0.9572,
+        "gain_vs_K": 0.9014,
+        "gain_vs_random_mean": -0.9419,
+        "gain_vs_majority": -0.9365,
+        "h2h_vs_K": 0.8365,
+        "h2h_vs_random_mean": -0.8749,
+        "h2h_vs_majority": -0.8742
+      }
+    }
+  },
+  "aggregates": {
+    "count_log": {
+      "T5_a10": {
+        "CandidateB_LS": {
+          "n_splits": 25,
+          "mean_gap": 0.02455,
+          "median_gap": 0.02865,
+          "std_gap": 0.01283,
+          "paired_effect_size_d": 1.9133,
+          "splits_beating_mean": 25,
+          "splits_beating_best": 14,
+          "avg_pct_rank": 93.8,
+          "sign_test_p": 2.9802322387695312e-08
+        },
+        "RedundancyOnly_LS": {
+          "n_splits": 25,
+          "mean_gap": -0.00298,
+          "median_gap": -0.00354,
+          "std_gap": 0.00782,
+          "paired_effect_size_d": -0.3816,
+          "splits_beating_mean": 9,
+          "splits_beating_best": 0,
+          "avg_pct_rank": 39.4,
+          "sign_test_p": 0.9461239278316498
+        }
+      },
+      "T10_a10": {
+        "CandidateB_LS": {
+          "n_splits": 25,
+          "mean_gap": 0.02689,
+          "median_gap": 0.02898,
+          "std_gap": 0.01273,
+          "paired_effect_size_d": 2.1118,
+          "splits_beating_mean": 25,
+          "splits_beating_best": 18,
+          "avg_pct_rank": 97.7,
+          "sign_test_p": 2.9802322387695312e-08
+        },
+        "RedundancyOnly_LS": {
+          "n_splits": 25,
+          "mean_gap": -0.00417,
+          "median_gap": -0.0048,
+          "std_gap": 0.0052,
+          "paired_effect_size_d": -0.8013,
+          "splits_beating_mean": 9,
+          "splits_beating_best": 0,
+          "avg_pct_rank": 30.2,
+          "sign_test_p": 0.9461239278316498
+        }
+      }
+    },
+    "binary_argmax": {
+      "T5_a10": {
+        "CandidateB_LS": {
+          "n_splits": 25,
+          "mean_gap": 0.13281,
+          "median_gap": 0.13641,
+          "std_gap": 0.02946,
+          "paired_effect_size_d": 4.5084,
+          "splits_beating_mean": 25,
+          "splits_beating_best": 25,
+          "avg_pct_rank": 100.0,
+          "sign_test_p": 2.9802322387695312e-08
+        },
+        "RedundancyOnly_LS": {
+          "n_splits": 25,
+          "mean_gap": 0.0336,
+          "median_gap": 0.03525,
+          "std_gap": 0.01812,
+          "paired_effect_size_d": 1.8545,
+          "splits_beating_mean": 24,
+          "splits_beating_best": 1,
+          "avg_pct_rank": 86.2,
+          "sign_test_p": 7.748603820800781e-07
+        }
+      },
+      "T10_a10": {
+        "CandidateB_LS": {
+          "n_splits": 25,
+          "mean_gap": 0.13274,
+          "median_gap": 0.15097,
+          "std_gap": 0.04333,
+          "paired_effect_size_d": 3.0636,
+          "splits_beating_mean": 25,
+          "splits_beating_best": 25,
+          "avg_pct_rank": 100.0,
+          "sign_test_p": 2.9802322387695312e-08
+        },
+        "RedundancyOnly_LS": {
+          "n_splits": 25,
+          "mean_gap": 0.02559,
+          "median_gap": 0.02566,
+          "std_gap": 0.01676,
+          "paired_effect_size_d": 1.527,
+          "splits_beating_mean": 23,
+          "splits_beating_best": 3,
+          "avg_pct_rank": 82.5,
+          "sign_test_p": 9.715557098388672e-06
+        }
+      }
+    }
+  },
+  "head_to_head_candb_vs_control": {
+    "count_log": {
+      "T5_a10": {
+        "n_splits": 25,
+        "mean_diff": 0.02754,
+        "median_diff": 0.02795,
+        "paired_effect_size_d": 1.9702,
+        "splits_candb_better": 24,
+        "sign_test_p": 7.748603820800781e-07
+      },
+      "T10_a10": {
+        "n_splits": 25,
+        "mean_diff": 0.03105,
+        "median_diff": 0.03381,
+        "paired_effect_size_d": 2.6277,
+        "splits_candb_better": 25,
+        "sign_test_p": 2.9802322387695312e-08
+      }
+    },
+    "binary_argmax": {
+      "T5_a10": {
+        "n_splits": 25,
+        "mean_diff": 0.09921,
+        "median_diff": 0.10774,
+        "paired_effect_size_d": 3.0409,
+        "splits_candb_better": 25,
+        "sign_test_p": 2.9802322387695312e-08
+      },
+      "T10_a10": {
+        "n_splits": 25,
+        "mean_diff": 0.10716,
+        "median_diff": 0.11351,
+        "paired_effect_size_d": 2.2477,
+        "splits_candb_better": 24,
+        "sign_test_p": 7.748603820800781e-07
+      }
+    }
+  },
+  "note": "Tests a CLASSICAL hypothesis about WHEN the CandidateB assignment objective is useful. Does NOT validate the SA-QUBO solver or a quantum implementation. No general-superiority, large-gain, quantum-advantage, hardware, or final-method claim.",
+  "total_runtime_s": 799.6
+}
