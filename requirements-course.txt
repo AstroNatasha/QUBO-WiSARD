@@ -1,0 +1,23 @@
+# Dependencies for the course project (README_course.md).
+#
+# The main research project has its own requirements.txt; this file is deliberately
+# separate and much smaller.
+#
+# Everything runs CLASSICALLY with the four core packages alone. The quantum libraries
+# below are OPTIONAL and nothing breaks without them:
+#   - without dwave-neal, src/solve_classical.py uses its numpy simulated-annealing
+#     fallback;
+#   - without qiskit, src/circuit_view.py draws the same circuit in matplotlib.
+# No quantum library is ever used to produce a result; the circuit is illustrative only.
+
+# Core (required)
+numpy>=1.24
+scikit-learn>=1.3
+matplotlib>=3.7
+jupyter>=1.0
+
+# Optional: classical annealing sampler used by the QUBO route
+dwave-neal>=0.6
+
+# Optional: nicer circuit drawing for the k-local phase rotation figure
+# qiskit>=1.0

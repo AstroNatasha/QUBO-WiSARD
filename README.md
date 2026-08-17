@@ -2,6 +2,12 @@
 
 A combinatorial perspective on weightless neural networks through QUBO-based selection of discriminative memory nodes.
 
+> **Also in this repository:** [README_course.md](README_course.md) documents a separate
+> course project on the *structural* problem, namely the assignment of encoded input bits
+> to RAM nodes, formulated as a 2-local QUBO and a k-local HUBO. It is independent of the
+> RAM-selection work described below and lives in `src/wisard.py`, `src/qubo.py`,
+> `src/solve_classical.py`, `experiments/run_poc.py` and `notebooks/presentation.ipynb`.
+
 ---
 
 ## Overview
