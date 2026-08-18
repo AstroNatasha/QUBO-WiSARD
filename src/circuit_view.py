@@ -57,16 +57,25 @@ def draw_phase_rotation(k=4, qubit_labels=None, angle_label=r"$2\gamma c$", ax=N
     rendering of the same circuit. Returns the matplotlib Axes.
     """
     if prefer_qiskit and qiskit_available():
-        qc = build_qiskit_circuit(k)
-        if ax is None:
-            _, ax = plt.subplots(figsize=(11, 0.9 * k + 1.2))
-        qc.draw(output="mpl", ax=ax, style={"fontsize": fontsize})
-        ax.set_title(
-            f"k-local phase rotation, k = {k} (qiskit)\n"
-            f"{2 * (k - 1)} CNOTs + 1 Rz, no ancillas",
-            fontsize=fontsize + 2,
-        )
-        return ax
+        # NOTE: qiskit's matplotlib drawer needs pylatexenc, an optional
+        # sub-dependency. Falling back rather than raising keeps the notebook
+        # runnable on any install, which matters more here than prettier output.
+        try:
+            qc = build_qiskit_circuit(k)
+            if ax is None:
+                _, ax = plt.subplots(figsize=(11, 0.9 * k + 1.2))
+            qc.draw(output="mpl", ax=ax, style={"fontsize": fontsize})
+            ax.set_title(
+                f"k-local phase rotation, k = {k} (qiskit)\n"
+                f"{2 * (k - 1)} CNOTs + 1 Rz, no ancillas",
+                fontsize=fontsize + 2,
+            )
+            return ax
+        except Exception as exc:
+            print(f"[circuit_view] qiskit drawer unavailable ({type(exc).__name__}); "
+                  "using the matplotlib rendering of the same circuit")
+            if ax is not None:
+                ax.clear()
 
     return _draw_matplotlib(k, qubit_labels, angle_label, ax, fontsize)
 

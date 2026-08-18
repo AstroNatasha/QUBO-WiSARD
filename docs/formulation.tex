@@ -206,6 +206,13 @@ variables. That inflates the variable count, adds new penalty scales that must b
 balanced against the objective, and distorts the energy landscape. The gate-based
 representation avoids all of it.
 
+This construction is verified numerically rather than left as an assertion. In the
+accompanying code, the cost layer of the instance with $N = 8$, $R = 2$, $n = 4$ is
+applied to a full statevector of $2^{16}$ amplitudes twice: once gate by gate, as $1400$
+CNOTs and $324$ $R_z$ rotations with no ancillas, and once as the diagonal phases it is
+meant to reproduce. The two agree to $3 \times 10^{-16}$ in amplitude, and the whole
+simulator agrees with an independent qiskit implementation to $1 \times 10^{-17}$.
+
 We are careful about what this does and does not mean. This is a statement about
 \emph{representation}, not about speed. Evaluating $H_{\text{HUBO}}$ on a given
 assignment is classically trivial: it is a table lookup of $R$ utilities. The claim is
@@ -249,15 +256,28 @@ practical options are: preserve one-hot with an $XY$ mixer and keep a penalty fo
 cardinality; or keep both as penalties. This project documents the design tension and does
 not resolve it.
 
+Both halves of that tension are measured in the emulation. Starting from a one-hot
+superposition and applying a cost layer followed by the $XY$ mixer, the probability mass
+satisfying \eqref{eq:onehot} remains $1.000000$ at every mixer angle tested, while the
+mass satisfying \eqref{eq:card} varies freely over roughly $0.002$ to $0.273$. The
+one-hot penalty can therefore be dropped from the cost Hamiltonian entirely, which is the
+practical payoff; the cardinality penalty cannot.
+
 \section{Scope and limitations}
 
 We state explicitly what is and is not claimed.
 
 \begin{itemize}
 
-\item \textbf{No quantum advantage is claimed.} The proof-of-concept accompanying this
-document is entirely classical. Any circuit construction shown is illustrative of the
-representation and is not run as a solver.
+\item \textbf{No quantum advantage is claimed.} The classifier proof-of-concept is
+entirely classical. A QAOA circuit built on the faithful objective \eqref{eq:hubo} is
+additionally run as an exact statevector emulation on $16$ qubits, which is a genuine
+emulation but is not quantum hardware and does not win: at depth $p = 4$ the probability
+of sampling the optimum is $0.0300$ against $0.0286$ for uniform sampling restricted to
+the feasible set, and the expected energy remains worse than that of a uniformly drawn
+feasible assignment. Conditioned on feasibility the circuit is close to uniform, so what
+it mainly achieves is enforcing the constraints rather than optimizing the objective. We
+report this rather than tuning until a favourable number appears.
 
 \item \textbf{The instances used are tiny.} They are deliberately sized so that exhaustive
 enumeration of the feasible set is possible and provides exact ground truth. At these

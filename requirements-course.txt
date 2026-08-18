@@ -3,21 +3,26 @@
 # The main research project has its own requirements.txt; this file is deliberately
 # separate and much smaller.
 #
-# Everything runs CLASSICALLY with the four core packages alone. The quantum libraries
-# below are OPTIONAL and nothing breaks without them:
+# Everything runs CLASSICALLY with the core packages alone. The optional libraries
+# below are not needed for any result:
 #   - without dwave-neal, src/solve_classical.py uses its numpy simulated-annealing
-#     fallback;
-#   - without qiskit, src/circuit_view.py draws the same circuit in matplotlib.
-# No quantum library is ever used to produce a result; the circuit is illustrative only.
+#     fallback. Note that dwave-neal is itself CLASSICAL simulated annealing, not a
+#     quantum annealer, despite the vendor name;
+#   - without qiskit, the circuit figure is drawn in matplotlib and the independent
+#     cross-check of the statevector emulator is skipped. The emulation in
+#     src/qaoa.py is pure numpy and does not need qiskit at all.
 
 # Core (required)
 numpy>=1.24
+scipy>=1.10          # COBYLA for the QAOA angles, matrix exponentials for the mixer
 scikit-learn>=1.3
 matplotlib>=3.7
 jupyter>=1.0
 
-# Optional: classical annealing sampler used by the QUBO route
+# Optional: classical annealing sampler used by the 2-local QUBO route
 dwave-neal>=0.6
 
-# Optional: nicer circuit drawing for the k-local phase rotation figure
-# qiskit>=1.0
+# Optional: independent cross-check of the statevector emulator, and a nicer circuit
+# drawing. pylatexenc is required only by qiskit's matplotlib drawer.
+qiskit>=1.0
+pylatexenc>=2.10
