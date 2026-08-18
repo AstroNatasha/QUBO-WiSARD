@@ -17,8 +17,9 @@ but it does not fix the **structure**: which bits are grouped together to addres
 RAM node. In standard practice that mapping is chosen uniformly at random and frozen.
 
 This project formulates that structural choice as a constrained binary optimization
-problem suitable for gate-based quantum optimization, and backs it with a small
-classical proof of concept.
+problem suitable for gate-based quantum optimization, backs it with a small classical
+proof of concept, and verifies the gate-based construction with an exact statevector
+emulation of a QAOA circuit.
 
 - Variables: `x_{i,r} = 1` if bit `i` is assigned to RAM `r`.
 - Geometry: `N` bits, `R` RAM nodes, address size `n`, with `N = R * n`.
@@ -74,7 +75,9 @@ resolved.
 | [src/qubo.py](src/qubo.py) | utilities from data, the 2-local `Q` matrix, the `k`-local HUBO dict, both penalties |
 | [src/solve_classical.py](src/solve_classical.py) | brute force, feasible-space local search, simulated annealing |
 | [src/circuit_view.py](src/circuit_view.py) | display helper: draws the CNOT ladder + `Rz` circuit |
+| [src/qaoa.py](src/qaoa.py) | exact statevector emulation: cost layer, X and XY mixers, QAOA |
 | [experiments/run_poc.py](experiments/run_poc.py) | end-to-end comparison of random vs QUBO vs local-search mappings |
+| [experiments/run_qaoa_demo.py](experiments/run_qaoa_demo.py) | the quantum emulation demo and its verifications |
 | [notebooks/presentation.ipynb](notebooks/presentation.ipynb) | the class presentation; a display layer over the modules above |
 
 Note that `src/qubo_wizard/` is the *other* project in this repository and is unrelated
@@ -82,7 +85,7 @@ to these modules.
 
 ## How to run
 
-Install (the course project needs only the first four packages):
+Install (only the core packages are required; the rest are optional):
 
 ```bash
 pip install -r requirements-course.txt
@@ -97,6 +100,12 @@ python experiments/run_poc.py
 This prints the solver comparison on a tiny instance and then the mapping comparison
 across train/test splits.
 
+Run the quantum emulation demo:
+
+```bash
+python experiments/run_qaoa_demo.py
+```
+
 Run the presentation notebook:
 
 ```bash
@@ -109,9 +118,14 @@ or execute it headlessly, which is how it is verified:
 jupyter nbconvert --to notebook --execute --inplace notebooks/presentation.ipynb
 ```
 
-Everything runs classically. `dwave-neal` and `qiskit` are optional: without `dwave-neal`
-a numpy simulated-annealing fallback is used, and without `qiskit` the circuit figure is
-drawn in matplotlib. The notebook uses a fixed seed, so the presented numbers reproduce.
+No quantum hardware is involved anywhere. The QAOA emulation in `src/qaoa.py` is pure
+numpy and needs no quantum library at all. `dwave-neal` and `qiskit` are optional: without
+`dwave-neal` a numpy simulated-annealing fallback is used, and without `qiskit` the circuit
+figure is drawn in matplotlib and the independent cross-check is skipped. The notebook uses
+a fixed seed, so the presented numbers reproduce.
+
+The notebook takes roughly two minutes end to end; the QAOA cell is the slow part, since it
+emulates the circuit once per optimizer evaluation.
 
 The default dataset is PenDigits via OpenML. If the download is unavailable, the code
 falls back to the sklearn bundled digits set and then to a synthetic generator, so it
@@ -138,6 +152,48 @@ objective* recovers `((0,2,6,7), (1,3,4,5))` and loses 1.93 of the 2.03 availabl
 Simulated annealing reaches that same truncated optimum, so the loss is the 2-body
 truncation itself, not solver error.
 
+## Quantum emulation
+
+`src/qaoa.py` is an **exact statevector emulation** on numpy: the full complex vector of
+`2**16 = 65536` amplitudes is evolved under the gates being claimed. It is a real
+emulation of a gate-based circuit. It is **not** quantum hardware, and it is **not** a
+quantum annealer or an adiabatic simulation. The route taken is the **circuit-based** one,
+for the reason given in Decision D.
+
+Note that `dwave-neal`, used by the classical QUBO route, is **not** quantum: it is
+classical Metropolis-Hastings simulated annealing on a CPU, despite the vendor name.
+
+The emulation checks, numerically, what the formulation asserts on paper:
+
+| check | result |
+|---|---|
+| `x = (1-Z)/2` gives a Pauli-Z cost Hamiltonian matching the binary objective | agrees to `2e-13` |
+| **Decision D**: each k-local term is a CNOT ladder + `Rz` + inverse ladder | agrees to `3e-16`, using 1400 CNOTs and **0 ancillas** |
+| the whole simulator against an independent qiskit implementation | agrees to `1e-17` |
+| **Decision E**: the XY mixer preserves one-hot but not cardinality | one-hot mass `1.000000` at every angle; cardinality mass swings `0.002` to `0.273` |
+
+QAOA itself, on the faithful k-local objective with the XY mixer (so the one-hot penalty
+is dropped entirely), 16 qubits, layerwise INTERP warm start, COBYLA:
+
+| p | expected energy | P(optimum) | feasible mass | one-hot mass |
+|---|---|---|---|---|
+| 1 | -2.2008 | 0.0209 | 0.7240 | 1.000000 |
+| 2 | -2.8625 | 0.0272 | 0.9321 | 1.000000 |
+| 3 | -3.2388 | 0.0289 | 0.9651 | 1.000000 |
+| 4 | -3.3085 | 0.0300 | 0.9796 | 1.000000 |
+
+Exact optimum: `-3.5430`. Uniform pick among the 70 feasible states: energy `-3.3680`,
+P(optimum) `0.0286`.
+
+Read that honestly. The energy falls monotonically with depth and the constraint handling
+works perfectly, but at `p = 4` the probability of sampling the optimum (`0.0300`) barely
+exceeds uniform guessing within the feasible set (`0.0286`), and the expected energy is
+still worse than a uniform feasible pick. Conditioned on feasibility the circuit is close
+to uniform, so most of what QAOA achieves here is enforcing constraints, not optimizing
+the objective. The likely cause is the Decision E tension: cardinality is the family no
+mixer here preserves, so it must enter as a penalty whose scale sits on top of a narrow
+objective spread. We report this rather than tuning until a favourable number appears.
+
 ## What is and is not claimed
 
 This project claims a coherent formulation, not a result about quantum performance. The
@@ -145,9 +201,10 @@ structural design of a WiSARD network is a genuinely discrete optimization probl
 faithful objective is `k`-local with `k` equal to the RAM address size, and that
 higher-order objective has a native gate-based representation costing `2(k-1)` CNOTs and
 one rotation per term with no ancillas, where 2-local routes must either truncate or
-gadgetize. **No quantum advantage is claimed or demonstrated at any point.** Every number
-here was produced by a classical solver; the circuit is illustrative and is never run as
-a solver. The instances are deliberately tiny so that exhaustive ground truth exists, and
+gadgetize. **No quantum advantage is claimed or demonstrated at any point.** The QAOA
+circuit is genuinely emulated, exactly, on 16 qubits, and it loses: it barely beats
+uniform guessing within the feasible set and its expected energy stays worse than a
+uniform feasible pick. Every other number here was produced by a classical solver. The instances are deliberately tiny so that exhaustive ground truth exists, and
 at that size brute force settles them in milliseconds, so classical baselines currently
 win outright: feasible-space local search is exact here, fast, and needs no penalty
 tuning. The NP-hardness of the general problem class is a worst-case statement about the
