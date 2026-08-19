@@ -76,7 +76,9 @@ resolved.
 | [src/solve_classical.py](src/solve_classical.py) | brute force, feasible-space local search, simulated annealing |
 | [src/circuit_view.py](src/circuit_view.py) | display helper: draws the CNOT ladder + `Rz` circuit |
 | [src/qaoa.py](src/qaoa.py) | exact statevector emulation: cost layer, X and XY mixers, QAOA |
+| [src/encoding.py](src/encoding.py) | thermometer encoders and the tabular protocol splits |
 | [experiments/run_poc.py](experiments/run_poc.py) | end-to-end comparison of random vs QUBO vs local-search mappings |
+| [experiments/run_scaled_poc.py](experiments/run_scaled_poc.py) | the same question at the repository's full tabular protocol |
 | [experiments/run_qaoa_demo.py](experiments/run_qaoa_demo.py) | the quantum emulation demo and its verifications |
 | [notebooks/presentation.ipynb](notebooks/presentation.ipynb) | the class presentation; a display layer over the modules above |
 
@@ -99,6 +101,12 @@ python experiments/run_poc.py
 
 This prints the solver comparison on a tiny instance and then the mapping comparison
 across train/test splits.
+
+Run the full-protocol experiment (includes the replication check):
+
+```bash
+python experiments/run_scaled_poc.py
+```
 
 Run the quantum emulation demo:
 
@@ -151,6 +159,62 @@ groups, `((0,1,2,3), (4,5,6,7))`, while exhaustive optimization *of the truncate
 objective* recovers `((0,2,6,7), (1,3,4,5))` and loses 1.93 of the 2.03 available bits.
 Simulated annealing reaches that same truncated optimum, so the loss is the 2-body
 truncation itself, not solver error.
+
+## Escala real: o protocolo tabular deste repositório
+
+The PoC above uses a deliberately tiny geometry so that exhaustive ground truth
+exists. [experiments/run_scaled_poc.py](experiments/run_scaled_poc.py) runs the same
+structural question at the protocol actually used by the main research code in this
+repository: gaussian thermometer `T=20`, `address_size=20`, sparse RAM backend, binary
+response with `bleach=1`, stratified split with seed 42.
+
+For a 16-feature dataset that gives **320 bits and 16 RAMs**, so the structural problem
+has **5120 binary variables**.
+
+**Protocol replication check.** With a random bit-to-RAM assignment, which is what the
+research code's "Full" model uses, this implementation reproduces the accuracies
+reported in `experiments/tabular_encoding_ablation_T20_a20/`:
+
+| dataset | encoding | replicated | reference | diff |
+|---|---|---|---|---|
+| LetterRecognition | uniform | 0.8103 | 0.8103 | +0.0000 |
+| LetterRecognition | quantile | 0.9124 | 0.9124 | -0.0000 |
+| LetterRecognition | gaussian | 0.9144 | 0.9144 | +0.0000 |
+| PenDigits | uniform | 0.9822 | 0.9822 | +0.0000 |
+| PenDigits | quantile | 0.9826 | 0.9826 | +0.0000 |
+| PenDigits | gaussian | 0.9857 | 0.9858 | -0.0001 |
+
+The thermometer encoder in [src/encoding.py](src/encoding.py) is additionally verified
+**bit-identical** against `thermometer_encodings.py` for all three methods.
+
+**Result: optimizing the bit-to-RAM assignment** (5 mapping seeds, gaussian, T=20, a=20):
+
+| dataset | random assignment | optimized | gain | wins |
+|---|---|---|---|---|
+| LetterRecognition | 0.9159 +/- 0.0019 | **0.9269** +/- 0.0020 | **+0.0111** | 5/5 |
+| PenDigits | 0.9849 +/- 0.0010 | **0.9886** +/- 0.0012 | **+0.0037** | 5/5 |
+
+Two observations. First, the optimized Letter accuracy (0.9269) **exceeds the Full
+baseline of 0.9144** reported for that protocol, because the research code optimizes
+*which RAMs to keep* on top of a random assignment, while this optimizes *the assignment
+itself*. The two act on different axes. Second, the gain is **3x larger on Letter than on
+PenDigits**, which is consistent with saturation: PenDigits sits at 98.5% and leaves
+little for structural optimization to recover.
+
+### Why the tiny instance still exists
+
+Two things are impossible at this scale, and both are stated rather than worked around:
+
+- **brute force**, since the feasible set is astronomically large;
+- **the explicit HUBO and the quantum emulation**, since writing every k-local term
+  needs `C(320,20)` monomials and the statevector would need `2**5120` amplitudes.
+
+The faithful objective is nonetheless **evaluated exactly** at this scale, on demand, by
+`UtilityOracle` in [src/qubo.py](src/qubo.py). The distinction matters: writing the HUBO
+down needs every subset, but *evaluating* it on a given assignment needs only the `R`
+subsets that assignment actually uses. **The k-local objective is evaluable at full scale
+even where it is not writable at full scale.** Only the quantum encoding, which must
+materialize every term as a gate, is restricted to the tiny instance.
 
 ## Quantum emulation
 

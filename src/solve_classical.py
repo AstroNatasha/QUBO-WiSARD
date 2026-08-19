@@ -419,3 +419,67 @@ def format_comparison(rows, precision=4):
     for r in body:
         out.append("  ".join(r[c].ljust(widths[c]) for c in range(len(headers))))
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# scalable local search, for the full tabular protocol
+# ---------------------------------------------------------------------------
+
+def local_search_scaled(oracle, n_bits, n_rams, address_size, n_restarts=3,
+                        max_evals=3000, seed=0, verbose=False):
+    """Feasible-space local search driven by a lazy UtilityOracle.
+
+    Differs from `local_search` in two ways that matter at the tabular protocol
+    scale (N=320 bits, R=16 RAMs, n=20):
+
+    1. utilities are evaluated on demand instead of read from a precomputed table,
+       because the table would have C(320, 20) entries;
+    2. the swap neighbourhood is SAMPLED rather than scanned. A full scan is
+       C(R,2) * n * n = 48000 candidate moves per improvement step here, so moves
+       are drawn at random and accepted on first improvement, under a fixed budget
+       of `max_evals` evaluated moves per restart.
+
+    A swap still preserves both constraint families exactly, so no penalty is
+    involved and every candidate is feasible by construction.
+    """
+    rng = np.random.default_rng(seed)
+    best_groups, best_energy = None, math.inf
+
+    for restart in range(n_restarts):
+        order = rng.permutation(n_bits)
+        groups = [sorted(int(i) for i in order[r * address_size:(r + 1) * address_size])
+                  for r in range(n_rams)]
+        # Per-RAM utilities, so a swap only needs the two RAMs it touched.
+        utils = [oracle.utility(g) for g in groups]
+        evals = 0
+        accepted = 0
+
+        while evals < max_evals:
+            r1, r2 = rng.choice(n_rams, size=2, replace=False)
+            a = int(rng.integers(address_size))
+            b = int(rng.integers(address_size))
+
+            g1 = sorted(groups[r1][:a] + groups[r1][a + 1:] + [groups[r2][b]])
+            g2 = sorted(groups[r2][:b] + groups[r2][b + 1:] + [groups[r1][a]])
+            u1, u2 = oracle.utility(g1), oracle.utility(g2)
+            evals += 1
+
+            if u1 + u2 > utils[r1] + utils[r2] + 1e-12:
+                groups[r1], groups[r2] = g1, g2
+                utils[r1], utils[r2] = u1, u2
+                accepted += 1
+
+        energy = -float(sum(utils))
+        if energy < best_energy:
+            best_groups, best_energy = [list(g) for g in groups], energy
+        if verbose:
+            print(f"    restart {restart + 1}/{n_restarts}: energy {energy:.4f} "
+                  f"({accepted} swaps accepted of {evals} tried)")
+
+    return {
+        "method": "local_search_scaled[hubo]",
+        "partition": tuple(tuple(g) for g in best_groups),
+        "energy": best_energy,
+        "feasible": True,
+        "n_utility_evaluations": oracle.n_evaluations,
+    }
