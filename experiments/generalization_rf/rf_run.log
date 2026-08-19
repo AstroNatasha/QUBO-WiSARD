@@ -1,0 +1,41 @@
+
+=== PenDigits ===
+  [PenDigits] seed 1: full 0.9913
+  [PenDigits] seed 2: full 0.9902
+  [PenDigits] seed 3: full 0.9894
+  [PenDigits] seed 4: full 0.9898
+  [PenDigits] seed 5: full 0.9905
+
+=== LetterRecognition ===
+  [LetterRecognition] seed 1: full 0.9576
+  [LetterRecognition] seed 2: full 0.9564
+  [LetterRecognition] seed 3: full 0.9560
+  [LetterRecognition] seed 4: full 0.9552
+  [LetterRecognition] seed 5: full 0.9570
+
+=== Satimage ===
+  [Satimage] seed 1: full 0.9123
+  [Satimage] seed 2: full 0.9117
+  [Satimage] seed 3: full 0.9086
+  [Satimage] seed 4: full 0.9142
+  [Satimage] seed 5: full 0.9136
+
+============================================================================================
+QUBO ENSEMBLE PRUNING ON RANDOM FORESTS (64 trees, same objective/solver)
+============================================================================================
+
+dataset               k    Full    QUBO    Rand   top-k     gain  vs top-k  captured   wins
+--------------------------------------------------------------------------------------------
+LetterRecognition   0.6  0.9564  0.9523  0.9514  0.9524  +0.0008   -0.0002      15%   4/5
+LetterRecognition   0.8  0.9564  0.9547  0.9549  0.9546  -0.0002   +0.0001      -9%   1/5
+LetterRecognition   0.9  0.9564  0.9548  0.9560  0.9550  -0.0011   -0.0002      -1%   2/5
+PenDigits           0.6  0.9902  0.9904  0.9894  0.9909  +0.0009   -0.0005     164%   3/5
+PenDigits           0.8  0.9902  0.9905  0.9898  0.9908  +0.0007   -0.0004     100%   5/5
+PenDigits           0.9  0.9902  0.9902  0.9900  0.9908  +0.0002   -0.0006     100%   3/5
+Satimage            0.6  0.9121  0.9114  0.9098  0.9101  +0.0016   +0.0014      54%   4/5
+Satimage            0.8  0.9121  0.9106  0.9131  0.9119  -0.0025   -0.0014    -325%   0/5
+Satimage            0.9  0.9121  0.9112  0.9101  0.9112  +0.0011   +0.0000     102%   3/5
+
+mean gain vs random : +0.0002
+mean gain vs top-k  : -0.0002   (positive => the pairwise redundancy term earns its place)
+mean headroom captured: 22.3%
