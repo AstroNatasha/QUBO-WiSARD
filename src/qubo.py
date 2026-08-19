@@ -86,6 +86,12 @@ def feasibility_report(x, n_bits, n_rams, address_size):
 # utilities estimated from data
 # ---------------------------------------------------------------------------
 
+# Above this many joint-table cells, observed addresses are compacted before the
+# histogram. Chosen so small subsets keep the direct path and large ones do not
+# allocate hundreds of megabytes per evaluation.
+_COMPACT_THRESHOLD = 1 << 18
+
+
 def _addresses_for_subset(X_bits, subset):
     """Integer address formed by `subset` of bits, for every sample."""
     weights = (1 << np.arange(len(subset), dtype=np.int64))
@@ -104,6 +110,15 @@ def subset_utility(X_bits, y_idx, subset, n_classes):
     addr = _addresses_for_subset(X_bits, subset)
     n_addr = 1 << len(subset)
     n_samples = addr.shape[0]
+
+    # Mutual information is invariant to relabelling addresses, so when the address
+    # space is far larger than the sample count the observed addresses are compacted
+    # to consecutive indices first. This is exact, not an approximation, and it is
+    # what makes address_size = 20 tractable: the dense joint table would otherwise
+    # need 2**20 * n_classes entries per evaluation.
+    if n_addr * n_classes > _COMPACT_THRESHOLD:
+        _, addr = np.unique(addr, return_inverse=True)
+        n_addr = int(addr.max()) + 1 if addr.size else 1
 
     joint = np.bincount(addr * n_classes + y_idx, minlength=n_addr * n_classes)
     joint = joint.reshape(n_addr, n_classes).astype(float) / n_samples
@@ -377,3 +392,56 @@ def hubo_term_report(hubo, address_size, n_rams, limit=5):
         })
     rows.sort(key=lambda d: d["coefficient"])
     return rows[:limit]
+
+
+# ---------------------------------------------------------------------------
+# lazy utility evaluation, for scales where the HUBO cannot be written down
+# ---------------------------------------------------------------------------
+
+class UtilityOracle:
+    """Evaluates U(S) on demand, with memoization.
+
+    `subset_utilities` enumerates every subset of size n, which costs C(N, n)
+    entries: fine for N=8, n=4 (70 subsets), impossible for the tabular protocol
+    with N=320, n=20 (about 5e29 subsets).
+
+    The distinction that makes the faithful objective usable anyway: writing the
+    HUBO down as an explicit dict needs every subset, but *evaluating* it on a
+    given assignment needs only the R subsets that assignment actually uses. A
+    local search visiting a few thousand candidates therefore needs a few thousand
+    utility evaluations, not C(N, n) of them.
+
+    So the k-local objective is EVALUABLE at full scale even where it is not
+    WRITABLE at full scale. Only the quantum encoding, which must materialize every
+    term as a circuit gate, is restricted to tiny instances.
+    """
+
+    def __init__(self, X_bits, y, address_size):
+        self.X_bits = np.asarray(X_bits, dtype=np.int64)
+        classes, self.y_idx = encode_labels(y)
+        self.n_classes = len(classes)
+        self.address_size = int(address_size)
+        self.n_bits = self.X_bits.shape[1]
+        self._cache = {}
+        self.n_evaluations = 0
+
+    def utility(self, subset):
+        """U(S), computed once per distinct subset and cached thereafter."""
+        key = tuple(sorted(int(i) for i in subset))
+        hit = self._cache.get(key)
+        if hit is not None:
+            return hit
+        value = subset_utility(self.X_bits, self.y_idx, key, self.n_classes)
+        self._cache[key] = value
+        self.n_evaluations += 1
+        return value
+
+    __call__ = utility
+
+    def partition_energy(self, partition):
+        """Faithful energy -sum_r U(S_r), same convention as partition_energy_hubo."""
+        return -float(sum(self.utility(group) for group in partition))
+
+    @property
+    def cache_size(self):
+        return len(self._cache)

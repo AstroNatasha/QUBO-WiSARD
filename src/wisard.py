@@ -29,6 +29,10 @@ import numpy as np
 # dictionaries. This guard stops a caller from accidentally allocating gigabytes.
 MAX_ADDRESS_SIZE = 20
 
+# Above this address size the "auto" backend switches from dense tables to sparse
+# ones. 2**16 slots per (class, RAM) is still cheap; 2**20 is not.
+DENSE_BACKEND_MAX = 16
+
 
 # ---------------------------------------------------------------------------
 # mapping helpers
@@ -106,6 +110,50 @@ def compute_addresses(X_bits, partition):
 
 
 # ---------------------------------------------------------------------------
+# sparse storage
+# ---------------------------------------------------------------------------
+
+class SparseCountTable:
+    """Sparse replacement for the dense (n_classes, n_rams, 2**n) count table.
+
+    For each (class, RAM) pair it keeps only the addresses actually observed in
+    training, as sorted keys plus counts, and looks them up by binary search. An
+    address never seen returns 0, exactly as the dense table would have held, so
+    the mathematics is unchanged and only the storage layout differs.
+
+    This is what makes address_size = 20 possible: the dense table would need
+    2**20 = 1048576 slots per (class, RAM), while the number of distinct observed
+    addresses is at most the number of training samples.
+
+    Mirrors SparseRAMMemory in src/qubo_wizard/wisard.py, which the tabular
+    protocol of this repository uses.
+    """
+
+    def __init__(self, n_classes, n_rams):
+        self.n_classes = n_classes
+        self.n_rams = n_rams
+        self._keys = [[None] * n_rams for _ in range(n_classes)]
+        self._vals = [[None] * n_rams for _ in range(n_classes)]
+
+    def set_ram(self, c_idx, ram_id, keys, vals):
+        self._keys[c_idx][ram_id] = keys
+        self._vals[c_idx][ram_id] = vals
+
+    def counts(self, c_idx, ram_id, addr):
+        """Raw counts (int64) for an array of addresses at one (class, RAM)."""
+        keys = self._keys[c_idx][ram_id]
+        out = np.zeros(addr.shape[0], dtype=np.int64)
+        if keys is None or keys.size == 0:
+            return out
+        pos = np.searchsorted(keys, addr)
+        valid = pos < keys.size
+        pos_safe = np.where(valid, pos, 0)
+        match = valid & (keys[pos_safe] == addr)
+        out[match] = self._vals[c_idx][ram_id][pos_safe[match]]
+        return out
+
+
+# ---------------------------------------------------------------------------
 # classifier
 # ---------------------------------------------------------------------------
 
@@ -132,18 +180,26 @@ class CountWiSARD:
     bleaching : int, count threshold used by ``mode="binary"``
     """
 
-    def __init__(self, partition, address_size, mode="count", bleaching=1):
+    def __init__(self, partition, address_size, mode="count", bleaching=1,
+                 backend="auto"):
         if mode not in ("count", "binary"):
             raise ValueError(f"unknown mode {mode!r}")
-        if address_size > MAX_ADDRESS_SIZE:
-            raise ValueError(
-                f"address_size {address_size} exceeds MAX_ADDRESS_SIZE={MAX_ADDRESS_SIZE}; "
-                "this minimal implementation uses dense count tables"
-            )
+        if backend not in ("auto", "dense", "sparse"):
+            raise ValueError(f"unknown backend {backend!r}")
         self.partition = tuple(tuple(g) for g in partition)
         self.address_size = int(address_size)
         self.mode = mode
         self.bleaching = int(bleaching)
+        # A dense table costs 2**address_size slots per (class, RAM); beyond a
+        # modest address size that is untenable and the sparse backend is used.
+        if backend == "auto":
+            backend = "dense" if self.address_size <= DENSE_BACKEND_MAX else "sparse"
+        if backend == "dense" and self.address_size > MAX_ADDRESS_SIZE:
+            raise ValueError(
+                f"address_size {address_size} exceeds MAX_ADDRESS_SIZE={MAX_ADDRESS_SIZE} "
+                'for the dense backend; use backend="sparse"'
+            )
+        self.backend = backend
         self.classes_ = None
         self.counts_ = None
         self.class_sizes_ = None
@@ -159,17 +215,26 @@ class CountWiSARD:
         n_rams = len(self.partition)
         n_addresses = 1 << self.address_size
 
-        self.counts_ = np.zeros((n_classes, n_rams, n_addresses), dtype=np.int64)
         self.class_sizes_ = np.zeros(n_classes, dtype=np.int64)
-
         addresses = compute_addresses(X_bits, self.partition)
-        for c_idx, c in enumerate(self.classes_):
-            rows = np.flatnonzero(y == c)
-            self.class_sizes_[c_idx] = len(rows)
-            for r in range(n_rams):
-                self.counts_[c_idx, r] = np.bincount(
-                    addresses[rows, r], minlength=n_addresses
-                )
+
+        if self.backend == "dense":
+            self.counts_ = np.zeros((n_classes, n_rams, n_addresses), dtype=np.int64)
+            for c_idx, c in enumerate(self.classes_):
+                rows = np.flatnonzero(y == c)
+                self.class_sizes_[c_idx] = len(rows)
+                for r in range(n_rams):
+                    self.counts_[c_idx, r] = np.bincount(
+                        addresses[rows, r], minlength=n_addresses
+                    )
+        else:
+            self.counts_ = SparseCountTable(n_classes, n_rams)
+            for c_idx, c in enumerate(self.classes_):
+                rows = np.flatnonzero(y == c)
+                self.class_sizes_[c_idx] = len(rows)
+                for r in range(n_rams):
+                    keys, vals = np.unique(addresses[rows, r], return_counts=True)
+                    self.counts_.set_ram(c_idx, r, keys, vals.astype(np.int64))
         return self
 
     def decision_function(self, X_bits):
@@ -183,10 +248,13 @@ class CountWiSARD:
         scores = np.zeros((n_samples, n_classes), dtype=float)
 
         for c_idx in range(n_classes):
-            per_ram = np.stack(
-                [self.counts_[c_idx, r][addresses[:, r]] for r in range(len(self.partition))],
-                axis=1,
-            )
+            if self.backend == "dense":
+                cols = [self.counts_[c_idx, r][addresses[:, r]]
+                        for r in range(len(self.partition))]
+            else:
+                cols = [self.counts_.counts(c_idx, r, addresses[:, r])
+                        for r in range(len(self.partition))]
+            per_ram = np.stack(cols, axis=1)
             if self.mode == "count":
                 # Normalizing by class size keeps an over-represented class from
                 # winning on raw counts alone.
@@ -208,8 +276,9 @@ class CountWiSARD:
 
 
 def accuracy_of_mapping(partition, address_size, X_train, y_train, X_test, y_test,
-                        mode="count", bleaching=1):
+                        mode="count", bleaching=1, backend="auto"):
     """Train a CountWiSARD with the given mapping and return its test accuracy."""
-    model = CountWiSARD(partition, address_size, mode=mode, bleaching=bleaching)
+    model = CountWiSARD(partition, address_size, mode=mode, bleaching=bleaching,
+                        backend=backend)
     model.fit(X_train, y_train)
     return model.score(X_test, y_test)
