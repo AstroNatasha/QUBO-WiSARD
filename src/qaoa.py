@@ -677,3 +677,68 @@ def run_qaoa_layerwise(problem, p_max=4, mixer="xy", seed=0, maxiter=300,
                   f"P(opt)={analysis['p_optimum']:.4f}  "
                   f"feasible={analysis['feasible_mass']:.4f}")
     return results
+
+
+def sample_best_feasible(state, problem, n_shots=1024, seed=0):
+    """Measure the QAOA state `n_shots` times and keep the best feasible outcome.
+
+    This is how a variational algorithm is actually used on hardware: the circuit
+    prepares a distribution, you sample it, and you keep the best sample you saw.
+    Reporting the best of N shots (rather than the expected energy) is therefore the
+    fair way to turn an emulated QAOA run into a concrete assignment.
+
+    Returns None for the partition when no shot landed in the feasible set.
+    """
+    rng = np.random.default_rng(seed)
+    probs = np.abs(state) ** 2
+    probs = probs / probs.sum()
+    shots = rng.choice(len(probs), size=n_shots, p=probs)
+
+    feasible = problem["feasible"]
+    hits = shots[feasible[shots]]
+    out = {
+        "n_shots": int(n_shots),
+        "n_feasible_shots": int(hits.size),
+        "feasible_rate": float(hits.size) / float(n_shots),
+    }
+    if hits.size == 0:
+        out.update({"partition": None, "energy": None})
+        return out
+
+    diag = problem["diag"]
+    best_index = int(hits[np.argmin(diag[hits])])
+    n_bits = problem["n_bits"]
+    n_rams = problem["n_rams"]
+    bits = [(best_index >> (problem["n_qubits"] - 1 - v)) & 1
+            for v in range(problem["n_qubits"])]
+
+    from qubo import vector_to_partition
+    out.update({
+        "partition": vector_to_partition(np.array(bits), n_bits, n_rams),
+        "energy": float(diag[best_index]),
+        "basis_index": best_index,
+    })
+    return out
+
+
+def circuit_spec(problem, p):
+    """Gate counts for the whole QAOA circuit at depth p, for reporting.
+
+    The mixer count assumes each one-hot group is applied as one R-qubit unitary;
+    on real hardware that unitary would itself decompose further, which is noted
+    rather than hidden.
+    """
+    g = problem["gates"]
+    n_groups = len(problem["onehot_groups"])
+    return {
+        "n_qubits": problem["n_qubits"],
+        "depth_p": p,
+        "pauli_terms_per_cost_layer": g["pauli_terms"],
+        "cnots_per_cost_layer": g["cnots"],
+        "rz_per_cost_layer": g["rz"],
+        "max_locality": g["max_locality"],
+        "mixer_unitaries_per_layer": n_groups,
+        "total_cnots": g["cnots"] * p,
+        "total_rz": g["rz"] * p,
+        "ancillas": 0,
+    }
