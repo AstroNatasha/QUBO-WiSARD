@@ -7,11 +7,18 @@ BOLD=$'\033[1m'; DIM=$'\033[2m'; GRN=$'\033[32m'; YEL=$'\033[33m'; RST=$'\033[0m
 
 echo "${BOLD}== JOBS EM EXECUCAO ==${RST}"
 running=0
+# Match only real interpreter processes from this project's venv, otherwise the
+# shell that invoked this script (whose command line may mention the scripts by
+# name) is reported as a running job.
+ACTIVE=$(ps -eo cmd | grep "\.venv/bin/python" | grep -v grep)
 for pat in run_ablation.py run_rf_pruning.py run_cost_metrics.py run_knapsack.py; do
-  if pgrep -f "python.*$pat" >/dev/null 2>&1; then
+  if echo "$ACTIVE" | grep -q "$pat"; then
     echo "  ${YEL}rodando${RST}  $pat"; running=1
   fi
 done
+if pgrep -f "bash .*run_remaining.sh" >/dev/null 2>&1; then
+  echo "  ${YEL}ativo${RST}    run_remaining.sh (orquestrador)"; running=1
+fi
 [ $running -eq 0 ] && echo "  ${DIM}nenhum${RST}"
 
 echo
@@ -68,3 +75,4 @@ echo
 echo "${BOLD}== LOGS AO VIVO ==${RST}"
 echo "  tail -f experiments/tabular_encoding_ablation_T20_a20_seeds30/run30.log"
 echo "  tail -f experiments/generalization_rf/rf_run.log"
+echo "  tail -f pipeline.log   ${DIM}<- orquestrador${RST}"
