@@ -1,2 +1,0 @@
-dataset,seed,address_size,n_rams,n_classes,train_size,val_size,A_shape,A_min,A_max,A_mean,U_min,U_max,U_mean,R_off_diag_mean,R_max,time_activation_s,time_utility_s,time_redundancy_s,all_checks_passed
-emnist,1,10,78,10,16000,4000,"(4000, 10, 78)",0.0,1566.0,114.7867,0.0,1.0,0.2618,0.2224,0.6285,0.0183,0.0028,0.0033,True

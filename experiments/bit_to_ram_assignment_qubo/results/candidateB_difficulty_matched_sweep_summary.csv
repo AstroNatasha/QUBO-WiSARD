@@ -1,6 +1,0 @@
-dataset,K,n_classes,setting,rule,n_splits,selected_caps,samples_per_class,n_train_used,target_difficulty,rand_mean,rand_std,rand_best,achieved_dev_from_target,majority_baseline,CandidateB_LS_acc,CandidateB_LS_gap_mean,CandidateB_LS_gap_best,CandidateB_LS_pct,CandidateB_LS_beats_mean,CandidateB_LS_beats_best,RedundancyOnly_LS_acc,RedundancyOnly_LS_gap_mean,candB_minus_redundancy,candB_wins_h2h
-LetterRecognition,5,5,T5_a10,count_log,5,15|15|15|15|15,15.0,75.0,0.71,0.7316,0.0205,0.78509,0.0216,0.20393,0.7381,0.0065,-0.047,60.8,4,0,0.72422,-0.00738,0.01387,4
-LetterRecognition,10,10,T5_a10,count_log,5,25|50|25|25|25,30.0,300.0,0.71,0.69794,0.01329,0.72772,-0.01206,0.10303,0.69132,-0.00663,-0.0364,33.2,1,0,0.6909,-0.00705,0.00042,3
-LetterRecognition,15,15,T5_a10,count_log,5,50|50|50|50|50,50.0,750.0,0.71,0.7064,0.01059,0.73119,-0.0036,0.06867,0.71454,0.00814,-0.01666,68.2,3,0,0.69815,-0.00825,0.01638,5
-LetterRecognition,20,20,T5_a10,count_log,5,150|100|100|150|150,130.0,2600.0,0.71,0.70765,0.0075,0.72486,-0.00235,0.05129,0.7144,0.00675,-0.01047,79.8,5,0,0.70461,-0.00304,0.00979,4
-LetterRecognition,26,26,T5_a10,count_log,5,250|all|400|400|all,430.0,11460.0,0.71,0.71064,0.00697,0.72808,0.00064,0.03988,0.7422,0.03156,0.01412,100.0,5,5,0.70732,-0.00332,0.03488,5
