@@ -66,7 +66,12 @@ feature selection is not included and is left to future work.
 
 All results were produced with the software versions in
 Table~\ref{tab:app-environment}, on Ubuntu 26.04 LTS with 16 CPU cores. No GPU is used at
-any stage. The optimization is deterministic given the seed, since \texttt{dwave-neal} is
+any stage. The table lists the packages the results depend on directly; the complete
+resolved environment, all $154$ packages with exact versions, is versioned alongside the
+code as \texttt{requirements-lock.txt} and can be recreated with
+\texttt{pip install -r requirements-lock.txt} under Python 3.14.4. The looser bounds in
+\texttt{requirements.txt} are what the project is developed against and are not
+sufficient to reproduce the reported numbers exactly. The optimization is deterministic given the seed, since \texttt{dwave-neal} is
 invoked with an explicit \texttt{seed} argument and the data split is fixed by
 \texttt{random\_state}$=42$ independently of the model seed, so a rerun on the same
 versions reproduces the reported numbers exactly.
