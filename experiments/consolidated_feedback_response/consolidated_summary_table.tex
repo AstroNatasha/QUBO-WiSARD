@@ -1,0 +1,31 @@
+% Consolidated QUBO-WiSARD results (IMAGE + TABULAR). Auto-generated.
+% Requires \usepackage{booktabs}
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Consolidated QUBO-WiSARD results across the two protocols. \textbf{Image}: MNIST/EMNIST, binary response, thermometer $T=3$, address\_size $=28$. \textbf{Tabular}: PenDigits/Letter/Satimage, binary response, thermometer $T=20$, address\_size $=20$. Accuracy is mean over 5 seeds. Gain $=$ QUBO$-$Random; Loss $=$ Full$-$QUBO. Opt.\ time is per seed; image values ($^\dagger$) are estimated as the per-seed total split evenly across $\kappa$ (the encoding sweep logged only per-seed totals).}
+\label{tab:consolidated}
+\begin{tabular}{ll l rr r r rrr rr r r r}
+\toprule
+Dom. & Dataset & Prot. & $T$ & $a$ & $R$ & $\kappa$ & Full & Rand. & QUBO & Gain & Loss & Red.\% & Coup. & Opt.(s) \\
+\midrule
+IMAGE & EMNIST & Image & 3 & 28 & 84 & 0.6 & 0.9484 & 0.9361 & 0.9408 & \textbf{+0.0047} & +0.0076 & 40.5 & 3486 & 36.9$^\dagger$ \\
+ &  & Image & 3 & 28 & 84 & 0.8 & 0.9484 & 0.9447 & 0.9464 & \textbf{+0.0017} & +0.0020 & 20.2 & 3486 & 36.9$^\dagger$ \\
+ &  & Image & 3 & 28 & 84 & 0.9 & 0.9484 & 0.9467 & 0.9473 & \textbf{+0.0006} & +0.0011 & 10.7 & 3486 & 36.9$^\dagger$ \\
+ & MNIST & Image & 3 & 28 & 84 & 0.6 & 0.9183 & 0.8952 & 0.9082 & \textbf{+0.0130} & +0.0101 & 40.5 & 3486 & 36.6$^\dagger$ \\
+ &  & Image & 3 & 28 & 84 & 0.8 & 0.9183 & 0.9109 & 0.9150 & \textbf{+0.0041} & +0.0033 & 20.2 & 3486 & 36.6$^\dagger$ \\
+ &  & Image & 3 & 28 & 84 & 0.9 & 0.9183 & 0.9141 & 0.9166 & \textbf{+0.0025} & +0.0017 & 10.7 & 3486 & 36.6$^\dagger$ \\
+\midrule
+TABULAR & PenDigits & Tabular & 20 & 20 & 16 & 0.6 & 0.9822 & 0.9667 & 0.9723 & \textbf{+0.0057} & +0.0099 & 42.1 & 120 & 3.1 \\
+ &  & Tabular & 20 & 20 & 16 & 0.8 & 0.9822 & 0.9758 & 0.9804 & \textbf{+0.0045} & +0.0019 & 24.9 & 120 & 2.8 \\
+ &  & Tabular & 20 & 20 & 16 & 0.9 & 0.9822 & 0.9798 & 0.9815 & \textbf{+0.0017} & +0.0007 & 12.5 & 120 & 2.6 \\
+ & LetterRecognition & Tabular & 20 & 20 & 16 & 0.6 & 0.8103 & 0.6621 & 0.7449 & \textbf{+0.0828} & +0.0654 & 43.5 & 120 & 8.0 \\
+ &  & Tabular & 20 & 20 & 16 & 0.8 & 0.8103 & 0.7401 & 0.7870 & \textbf{+0.0469} & +0.0233 & 25.0 & 120 & 7.5 \\
+ &  & Tabular & 20 & 20 & 16 & 0.9 & 0.8103 & 0.7777 & 0.8025 & \textbf{+0.0248} & +0.0078 & 12.5 & 120 & 6.9 \\
+ & Satimage & Tabular & 20 & 20 & 36 & 0.6 & 0.8810 & 0.8502 & 0.8647 & \textbf{+0.0144} & +0.0163 & 41.7 & 630 & 6.0 \\
+ &  & Tabular & 20 & 20 & 36 & 0.8 & 0.8810 & 0.8673 & 0.8740 & \textbf{+0.0067} & +0.0070 & 22.2 & 630 & 5.4 \\
+ &  & Tabular & 20 & 20 & 36 & 0.9 & 0.8810 & 0.8754 & 0.8682 & -0.0072 & +0.0128 & 12.2 & 630 & 4.9 \\
+\bottomrule
+\end{tabular}
+\end{table*}

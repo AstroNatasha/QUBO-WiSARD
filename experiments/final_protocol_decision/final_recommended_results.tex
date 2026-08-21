@@ -1,0 +1,26 @@
+% Tabular encoding comparison (mean over kappa, T=20, a=20). Auto-generated.
+% Requires \usepackage{booktabs}
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Tabular thermometer-encoding comparison ($T{=}20$, $a{=}20$, mean over $\kappa\in\{0.6,0.8,0.9\}$ and 5 seeds). QUBO variables/couplers are identical across encodings (cost-controlled): only threshold placement differs. Gaussian/Quantile lift Full and QUBO accuracy over Uniform while the QUBO$-$Random gain shrinks (Random rises too).}
+\label{tab:encoding-comparison}
+\begin{tabular}{ll rrr rr c}
+\toprule
+Dataset & Enc. & Full & QUBO & Rand & Gain & Loss & vars/coup \\
+\midrule
+PenDigits & uniform & 0.9822 & 0.9781 & 0.9741 & +0.0040 & +0.0042 & 16/120 \\
+ & quantile & 0.9826 & 0.9771 & 0.9754 & +0.0017 & +0.0056 & 16/120 \\
+ & \textbf{gaussian} & 0.9858 & 0.9797 & 0.9791 & +0.0006 & +0.0060 & 16/120 \\
+\midrule
+LetterRecognition & uniform & 0.8103 & 0.7781 & 0.7266 & +0.0515 & +0.0322 & 16/120 \\
+ & quantile & 0.9124 & 0.8918 & 0.8848 & +0.0070 & +0.0206 & 16/120 \\
+ & \textbf{gaussian} & 0.9144 & 0.8949 & 0.8853 & +0.0096 & +0.0195 & 16/120 \\
+\midrule
+Satimage & uniform & 0.8810 & 0.8690 & 0.8643 & +0.0046 & +0.0120 & 36/630 \\
+ & quantile & 0.8945 & 0.8892 & 0.8857 & +0.0035 & +0.0053 & 36/630 \\
+ & \textbf{gaussian} & 0.8921 & 0.8885 & 0.8863 & +0.0022 & +0.0036 & 36/630 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,50 @@
+% Consistency audit. Auto-generated.
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Final consistency audit of QUBO-WiSARD experiments. All checks recomputed from stored results (read-only).}
+\label{tab:audit}
+\begin{tabular}{p{9.5cm} c}
+\toprule
+Check & Status \\
+\midrule
+\multicolumn{2}{l}{\textit{1. IMAGE labelling} --- \textbf{PASS}}\\
+\quad image datasets == {EMNIST, MNIST} & \checkmark \\
+\quad image T == 3 & \checkmark \\
+\quad image address\_size == 28 & \checkmark \\
+\quad image encoding labelled Uniform & \checkmark \\
+\quad image described as 'binary' & \checkmark \\
+\multicolumn{2}{l}{\textit{2. TABULAR labelling} --- \textbf{PASS}}\\
+\quad tabular datasets == {PenDigits, LetterRecognition, Satimage} & \checkmark \\
+\quad tabular T == 20 & \checkmark \\
+\quad tabular address\_size == 20 & \checkmark \\
+\quad tabular recommended encoding == Gaussian & \checkmark \\
+\quad ablation encodings == {uniform, quantile, gaussian} & \checkmark \\
+\quad ablation T/address\_size == 20/20 & \checkmark \\
+\quad final table has explicit domain labels (no unlabelled mix) & \checkmark \\
+\multicolumn{2}{l}{\textit{3. Per-row numeric consistency} --- \textbf{PASS}}\\
+\quad tabular\_T15\_a20: vars/couplers/gain/loss/reduction (9 rows) & \checkmark \\
+\quad tabular\_T20\_a20: vars/couplers/gain/loss/reduction (9 rows) & \checkmark \\
+\quad encoding\_ablation: vars/couplers/gain/loss/reduction (27 rows) & \checkmark \\
+\quad detailed random rows: kept==floor($\kappa$R) & reduction exact (90 rows) & \checkmark \\
+\quad final\_protocol\_table: vars/couplers/gain/loss (15 rows) & \checkmark \\
+\multicolumn{2}{l}{\textit{4. Encoding ablation integrity} --- \textbf{PASS}}\\
+\quad uniform reproduces tabular\_T20\_a20 exactly (max|$\Delta$|) & \checkmark \\
+\quad encode() always fit on X\_tr (train) for train/val/test & \checkmark \\
+\quad thresholds fit on train only; val/test transformed with train params & \checkmark \\
+\quad identical d\_eff/R/couplers across encodings per dataset & \checkmark \\
+\quad gaussian near-zero-variance guard present & \checkmark \\
+\multicolumn{2}{l}{\textit{5. Statistical claims} --- \textbf{PASS}}\\
+\quad QUBO vs Random paired tests use matched 5 seeds (45 cells) & \checkmark \\
+\quad n=5 caveat (min two-sided p=0.0625) stated in stats reports & \checkmark \\
+\quad no false two-sided p<0.05 significance claim & \checkmark \\
+\multicolumn{2}{l}{\textit{6. Cost claims} --- \textbf{PASS}}\\
+\quad image optimization time marked ESTIMATED & \checkmark \\
+\quad consolidated summary table (.tex) flags image opt-time estimate & \checkmark \\
+\quad consolidated\_summary\_table.csv image opt-time lacks inline 'estimated' marker (value correct: 110.7/3=36.9); disclosed in .tex caption + final\_protocol\_table & (i) \\
+\quad tabular opt times read from detailed CSVs (present, >0) & \checkmark \\
+\quad QUBO solving identified as the bottleneck & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}

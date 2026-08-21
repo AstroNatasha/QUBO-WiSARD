@@ -142,11 +142,18 @@ def main():
               f"{r['acc']:>11.4f}{r['mem']:>8.1%}{r['rams']:>7.1f}")
 
     print("\n--- accuracy per byte: knapsack minus cardinality ---")
+    # Budgets are swept as RAM counts, so the resulting kappa grid differs between
+    # datasets with different R (16 for PenDigits/Letter, 36 for Satimage). Iterate
+    # over the kappas each dataset actually has rather than over the global union.
     for ds in g.dataset.unique():
-        for kp in sorted(g.kappa.unique()):
+        for kp in sorted(g[g.dataset == ds].kappa.unique()):
             sub = g[(g.dataset == ds) & (g.kappa == kp)]
-            c = sub[sub.method == "cardinality"].iloc[0]
-            kn = sub[sub.method == "knapsack"].iloc[0]
+            c_rows = sub[sub.method == "cardinality"]
+            k_rows = sub[sub.method == "knapsack"]
+            if c_rows.empty or k_rows.empty:
+                continue
+            c = c_rows.iloc[0]
+            kn = k_rows.iloc[0]
             print(f"  {ds:<18} k={kp}: acc {kn['acc'] - c['acc']:+.4f} "
                   f"at memory {kn['mem'] - c['mem']:+.1%} "
                   f"({'better' if kn['acc'] > c['acc'] and kn['mem'] <= c['mem'] + 1e-9 else 'see table'})")

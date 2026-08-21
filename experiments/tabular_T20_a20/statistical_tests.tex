@@ -1,0 +1,26 @@
+% Paired QUBO vs Random tests, tabular benchmark (T=20, a=20). Auto-generated.
+% Requires \usepackage{booktabs,amsmath}
+% * one-sided p<0.05. Min two-sided p=0.0625 at n=5 (see caption).
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paired comparison of QUBO-WiSARD vs Random RAM selection on tabular data ($T=20$, address\_size $=20$, 5 seeds). $\Delta=$ acc(QUBO)$-$acc(Random) per seed; W/L: wins/losses over 5 seeds; $d$: Cohen's $d$ (paired). $^\ast$ one-sided $p<0.05$; the minimum achievable two-sided $p$ is $0.0625$ at $n=5$, so significance is reported cautiously alongside effect size and consistency.}
+\label{tab:tabular-paired-tests}
+\begin{tabular}{llrccccc}
+\toprule
+Dataset & $\kappa$ & Mean $\Delta$ & W/L & Wilcoxon $p_{2s}$ & Sign $p_{1s}$ & $d$ & Effect \\
+\midrule
+PenDigits & 0.6 & $+0.0057$ & 4/1 & 0.312 & 0.188 & 0.55 & medium \\
+ & 0.8 & $+0.0045$ & 5/0$^\ast$ & 0.062 & 0.031 & 1.26 & large \\
+ & 0.9 & $+0.0017$ & 5/0$^\ast$ & 0.062 & 0.031 & 1.93 & large \\
+\midrule
+LetterRecognition & 0.6 & $+0.0828$ & 5/0$^\ast$ & 0.062 & 0.031 & 4.46 & large \\
+ & 0.8 & $+0.0469$ & 5/0$^\ast$ & 0.062 & 0.031 & 2.57 & large \\
+ & 0.9 & $+0.0248$ & 5/0$^\ast$ & 0.062 & 0.031 & 4.56 & large \\
+\midrule
+Satimage & 0.6 & $+0.0144$ & 5/0$^\ast$ & 0.062 & 0.031 & 1.57 & large \\
+ & 0.8 & $+0.0067$ & 4/1 & 0.312 & 0.188 & 0.70 & medium \\
+ & 0.9 & $-0.0072$ & 2/2 & 0.625 & 0.688 & -0.46 & small \\
+\bottomrule
+\end{tabular}
+\end{table}

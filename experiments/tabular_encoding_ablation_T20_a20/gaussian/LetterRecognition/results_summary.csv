@@ -1,0 +1,4 @@
+encoding,dataset,n_classes,n_features,d_eff,address_size,T,k_ratio,rams_per_class,qubo_vars_per_class,qubo_couplers_per_class,full_acc_mean,full_acc_std,random_acc_mean,random_acc_std,qubo_acc_mean,qubo_acc_std,qubo_gain_over_random,acc_loss_vs_full,ram_reduction_pct,rams_kept,qubo_opt_time_s_mean,total_runtime_s_mean
+gaussian,LetterRecognition,26,16,320,20,20,0.6,16,16,120,0.9144,0.003,0.8624,0.0054,0.8778,0.0083,0.0153,0.0366,41.88,9.3,8.171,8.264
+gaussian,LetterRecognition,26,16,320,20,20,0.8,16,16,120,0.9144,0.003,0.8895,0.0031,0.8981,0.0068,0.0086,0.0163,24.86,12.02,7.57,7.674
+gaussian,LetterRecognition,26,16,320,20,20,0.9,16,16,120,0.9144,0.003,0.9041,0.0041,0.9089,0.0044,0.0048,0.0055,12.5,14.0,6.988,7.1

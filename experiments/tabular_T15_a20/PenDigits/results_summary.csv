@@ -1,0 +1,4 @@
+dataset,n_classes,n_features,d_eff,address_size,T,k_ratio,rams_per_class,qubo_vars_per_class,qubo_couplers_per_class,full_acc_mean,full_acc_std,random_acc_mean,random_acc_std,qubo_acc_mean,qubo_acc_std,qubo_gain_over_random,acc_loss_vs_full,ram_reduction_pct,rams_kept,qubo_opt_time_s_mean
+PenDigits,10,16,240,20,15,0.6,12,12,66,0.9803,0.0023,0.9606,0.0047,0.9688,0.003,0.0081,0.0116,39.33,7.28,2.116
+PenDigits,10,16,240,20,15,0.8,12,12,66,0.9803,0.0023,0.9734,0.0021,0.9745,0.0024,0.0011,0.0058,25.0,9.0,1.981
+PenDigits,10,16,240,20,15,0.9,12,12,66,0.9803,0.0023,0.9772,0.002,0.9777,0.0024,0.0005,0.0026,16.67,10.0,1.875

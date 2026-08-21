@@ -1,0 +1,4 @@
+encoding,dataset,n_classes,n_features,d_eff,address_size,T,k_ratio,rams_per_class,qubo_vars_per_class,qubo_couplers_per_class,full_acc_mean,full_acc_std,random_acc_mean,random_acc_std,qubo_acc_mean,qubo_acc_std,qubo_gain_over_random,acc_loss_vs_full,ram_reduction_pct,rams_kept,qubo_opt_time_s_mean,total_runtime_s_mean
+gaussian,Satimage,6,36,720,20,20,0.6,36,36,630,0.8921,0.0046,0.882,0.0058,0.8841,0.0058,0.0021,0.008,41.48,21.07,6.023,6.053
+gaussian,Satimage,6,36,720,20,20,0.8,36,36,630,0.8921,0.0046,0.8865,0.0062,0.8912,0.0047,0.0047,0.0009,22.22,28.0,5.345,5.377
+gaussian,Satimage,6,36,720,20,20,0.9,36,36,630,0.8921,0.0046,0.8905,0.0047,0.8902,0.0055,-0.0003,0.0019,11.11,32.0,4.749,4.783
