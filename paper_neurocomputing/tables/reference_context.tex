@@ -1,0 +1,27 @@
+\begin{table*}[!tbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Reference context for the three tabular datasets, 5 seeds, identical stratified split. Each model receives the input it is designed for: raw continuous features for the dense models, the Gaussian thermometer encoding for WiSARD. This is orientation rather than a competition, since the contribution of this paper is orthogonal to which classifier is chosen. Training time for QUBO-WiSARD is that of the underlying WiSARD; the additional one-off optimization cost is reported separately in Table~\ref{tab:opt-cost}.}
+\label{tab:reference-context}
+\begin{tabular}{ll rrrr}
+\toprule
+Dataset & Model & Accuracy & Train (s) & Size (KiB) & Inference (ms) \\
+\midrule
+PenDigits & Random Forest (100 trees) & 0.9911 & 0.180 & 3066.2 & 25.0 \\
+ & MLP (128-64) & 0.9936 & 2.937 & 43.3 & 6.2 \\
+ & WiSARD (full) & 0.9857 & 0.010 & 117.8 & 37.7 \\
+ & QUBO-WiSARD ($\kappa$=0.6) & 0.9745 & 0.010 & 64.5 & 12.7 \\
+\midrule
+LetterRecognition & Random Forest (100 trees) & 0.9570 & 0.243 & 39270.5 & 39.5 \\
+ & MLP (128-64) & 0.9534 & 9.939 & 47.4 & 11.7 \\
+ & WiSARD (full) & 0.9144 & 0.021 & 337.5 & 91.5 \\
+ & QUBO-WiSARD ($\kappa$=0.6) & 0.8778 & 0.021 & 189.6 & 50.8 \\
+\midrule
+Satimage & Random Forest (100 trees) & 0.9124 & 0.177 & 2185.0 & 24.7 \\
+ & MLP (128-64) & 0.9056 & 4.095 & 52.3 & 5.1 \\
+ & WiSARD (full) & 0.8920 & 0.013 & 158.0 & 38.8 \\
+ & QUBO-WiSARD ($\kappa$=0.6) & 0.8833 & 0.013 & 88.4 & 12.3 \\
+\bottomrule
+\end{tabular}
+\end{table*}

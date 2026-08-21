@@ -1,0 +1,55 @@
+\section{Background}
+\label{sec:background}
+
+Three ingredients are needed before the formulation can be stated: the structure of a
+trained WiSARD classifier, which supplies the objects to be selected; the thermometer
+encoding that turns real-valued inputs into the binary patterns WiSARD requires, which
+turns out to govern how large the resulting optimization problem is; and the QUBO form
+itself, which is the language in which selection is expressed. This section covers each in
+that order.
+
+A WiSARD classifier is composed of discriminators, typically one per class, and each
+discriminator contains a set of RAM nodes. A binary input pattern is permuted and
+partitioned into tuples, and each tuple addresses one location of one RAM. During
+training, the addressed locations are written into the discriminator of the corresponding
+class. During inference every discriminator is queried and the predicted class is the one
+with the largest response. Under the standard binary response, which is the configuration
+adopted in the final experiments here, each RAM contributes one vote if the addressed
+location was observed during training and zero otherwise. This differs from a
+frequency-count response, in which raw address counts are summed instead.
+
+Since WiSARD operates on binary patterns, continuous or grayscale inputs must first be
+discretized. Thermometer encoding maps each feature into an ordered binary vector of
+resolution $T$ by comparing it against $T$ thresholds, so an input with $d$ features
+becomes a binary vector of dimension $d_{\mathrm{eff}} = dT$. Because each RAM reads a
+tuple of $a$ bits, this effective dimensionality also fixes the number of RAM nodes per
+discriminator, $R = \lfloor d_{\mathrm{eff}}/a \rfloor$, and therefore the number of
+binary variables in the optimization problem introduced in Section~\ref{sec:formulation}.
+Encoding is thus not only a question of representational fidelity but also the mechanism
+that sets the size of the problem to be solved.
+
+An encoding is defined not only by its resolution but also by the placement of its
+thresholds. Uniform placement spreads them evenly over the min-max scaled feature range,
+whereas data-adaptive placements position them according to the distribution of the
+feature, for instance at Gaussian quantiles or at empirical quantiles. Because all of these
+variants emit exactly $T$ bits per feature, they yield identical $d_{\mathrm{eff}}$, RAM
+count, and problem size at a fixed $T$, and differ only in how faithfully the bits
+represent the input. The appropriate operating point is domain-dependent.
+High-dimensional image inputs are well served by a low resolution, and this work uses $T=3$
+with uniform placement, following the configuration common in the WiSARD and Dynamic
+WiSARD Network literature.
+% TODO(cite): WiSARD/DWN thermometer references (replace placeholder keys).
+Low-dimensional tabular inputs require a substantially higher resolution and data-adaptive
+placement, since a low resolution leaves too few RAM nodes for a meaningful optimization
+problem. Section~\ref{sec:setup} makes this distinction precise and motivates the two
+encoding protocols adopted in the experiments.
+
+Finally, a QUBO problem minimizes an objective of the form
+\begin{equation}
+    E(x) = x^\top Q x, \quad x \in \{0,1\}^n,
+\end{equation}
+over binary vectors. Formulations of this kind are widely used for combinatorial
+optimization because linear rewards, pairwise penalties, and cardinality terms can all be
+expressed within a single quadratic objective. They map to Ising Hamiltonians under the
+change of variable $s_i = 2x_i - 1$ and can be solved with simulated annealing, quantum
+annealing, or other Ising optimization methods.

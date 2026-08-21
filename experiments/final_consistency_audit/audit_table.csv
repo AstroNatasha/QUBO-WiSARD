@@ -1,0 +1,31 @@
+category,check,status,detail
+1. IMAGE labelling,"image datasets == {EMNIST, MNIST}",PASS,"['EMNIST', 'MNIST']"
+1. IMAGE labelling,image T == 3,PASS,[3]
+1. IMAGE labelling,image address_size == 28,PASS,[28]
+1. IMAGE labelling,image encoding labelled Uniform,PASS,['Uniform']
+1. IMAGE labelling,image described as 'binary',PASS,
+2. TABULAR labelling,"tabular datasets == {PenDigits, LetterRecognition, Satimage}",PASS,"['LetterRecognition', 'PenDigits', 'Satimage']"
+2. TABULAR labelling,tabular T == 20,PASS,[20]
+2. TABULAR labelling,tabular address_size == 20,PASS,[20]
+2. TABULAR labelling,tabular recommended encoding == Gaussian,PASS,['Gaussian']
+2. TABULAR labelling,"ablation encodings == {uniform, quantile, gaussian}",PASS,"['gaussian', 'quantile', 'uniform']"
+2. TABULAR labelling,ablation T/address_size == 20/20,PASS,
+2. TABULAR labelling,final table has explicit domain labels (no unlabelled mix),PASS,
+3. Per-row numeric consistency,tabular_T15_a20: vars/couplers/gain/loss/reduction (9 rows),PASS,9 rows OK
+3. Per-row numeric consistency,tabular_T20_a20: vars/couplers/gain/loss/reduction (9 rows),PASS,9 rows OK
+3. Per-row numeric consistency,encoding_ablation: vars/couplers/gain/loss/reduction (27 rows),PASS,27 rows OK
+3. Per-row numeric consistency,detailed random rows: kept==floor(κR) & reduction exact (90 rows),PASS,90 rows OK
+3. Per-row numeric consistency,final_protocol_table: vars/couplers/gain/loss (15 rows),PASS,15 rows OK
+4. Encoding ablation integrity,uniform reproduces tabular_T20_a20 exactly (max|Δ|),PASS,max|Δ|=0.00e+00
+4. Encoding ablation integrity,encode() always fit on X_tr (train) for train/val/test,PASS,first-arg of 3 calls: ['X_tr']
+4. Encoding ablation integrity,thresholds fit on train only; val/test transformed with train params,PASS,functional check on all 3 encodings
+4. Encoding ablation integrity,identical d_eff/R/couplers across encodings per dataset,PASS,all datasets OK
+4. Encoding ablation integrity,gaussian near-zero-variance guard present,PASS,
+5. Statistical claims,QUBO vs Random paired tests use matched 5 seeds (45 cells),PASS,"all cells matched, n=5"
+5. Statistical claims,n=5 caveat (min two-sided p=0.0625) stated in stats reports,PASS,all present
+5. Statistical claims,no false two-sided p<0.05 significance claim,PASS,none
+6. Cost claims,image optimization time marked ESTIMATED,PASS,dagger+note present
+6. Cost claims,consolidated summary table (.tex) flags image opt-time estimate,PASS,caption + per-cell dagger present
+6. Cost claims,consolidated_summary_table.csv image opt-time lacks inline 'estimated' marker (value correct: 110.7/3=36.9); disclosed in .tex caption + final_protocol_table,NOTE,minor doc nit in consolidated_summary_table.csv
+6. Cost claims,"tabular opt times read from detailed CSVs (present, >0)",PASS,
+6. Cost claims,QUBO solving identified as the bottleneck,PASS,

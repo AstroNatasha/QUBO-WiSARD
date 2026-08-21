@@ -1,0 +1,4 @@
+encoding,dataset,n_classes,n_features,d_eff,address_size,T,k_ratio,rams_per_class,qubo_vars_per_class,qubo_couplers_per_class,full_acc_mean,full_acc_std,random_acc_mean,random_acc_std,qubo_acc_mean,qubo_acc_std,qubo_gain_over_random,acc_loss_vs_full,ram_reduction_pct,rams_kept,qubo_opt_time_s_mean,total_runtime_s_mean
+quantile,PenDigits,10,16,320,20,20,0.6,16,16,120,0.9827,0.0017,0.9698,0.0045,0.9725,0.003,0.0027,0.0102,41.44,9.37,3.345,3.374
+quantile,PenDigits,10,16,320,20,20,0.8,16,16,120,0.9827,0.0017,0.978,0.0026,0.978,0.0026,0.0,0.0047,24.73,12.04,3.092,3.123
+quantile,PenDigits,10,16,320,20,20,0.9,16,16,120,0.9827,0.0017,0.9805,0.0018,0.9808,0.0022,0.0002,0.0019,12.5,14.0,2.82,2.853

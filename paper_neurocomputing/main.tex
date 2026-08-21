@@ -1,0 +1,130 @@
+%% QUBO-WiSARD — Neurocomputing / Elsevier CAS (single-column) manuscript.
+%% Adapted from paper_fullpaper/ (scientifically stable source of truth) into the
+%% Elsevier CAS template (cas-sc.cls). Scientific content is unchanged; only the
+%% document class, frontmatter, and bibliography style are adapted for Elsevier.
+%%
+%% Build: pdflatex -> bibtex -> pdflatex -> pdflatex   (see README.md)
+
+\documentclass[a4paper,fleqn]{cas-sc}
+
+% Bibliography: Elsevier CAS uses natbib (author--year) with cas-model2-names.bst.
+\usepackage[authoryear,longnamesfirst]{natbib}
+
+% Additional packages required by the manuscript body (not provided by the class):
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+% Short title / short authors (running heads)
+\shorttitle{Structural Compression of Weightless Neural Networks}
+\shortauthors{TODO(author)}
+
+% Main title (preserved from paper_fullpaper)
+\title[mode = title]{Structural Compression of Weightless Neural Networks: A QUBO Formulation and Its Operating Range}
+
+% -------- Author information (placeholders; not yet decided) --------
+\author[1]{TODO(author)}
+\cormark[1]
+\ead{TODO(author)}
+\credit{TODO(credit)}
+\affiliation[1]{organization={TODO(author)},
+            addressline={TODO(author)},
+            city={TODO(author)},
+            country={TODO(author)}}
+\cortext[1]{Corresponding author}
+% -------------------------------------------------------------------
+
+% NOTE: the CAS `abstract' environment is verbatim-captured to \jobname.abs by
+% cas-common.sty and re-read at \maketitle, so its body is NOT expanded here.
+% \input (or any macro) inside this environment is written out literally and must
+% not be used. The abstract text is therefore kept inline, as in the official
+% Elsevier CAS templates.
+\begin{abstract}
+This paper proposes QUBO-WiSARD, a post-training structural compression framework for
+WiSARD weightless neural networks. Each RAM node of a trained discriminator is treated as
+a binary decision variable, and RAM selection is formulated as a Quadratic Unconstrained
+Binary Optimization (QUBO) problem balancing discriminative utility, pairwise redundancy,
+and an explicit cardinality budget. The method preserves the original learning rule and
+stored memories, optimizing only the RAM mask used at inference, so the uncompressed
+classifier is an upper reference and the decisive comparison is against random selection
+at the same budget. A sparse memory representation makes large address sizes practical,
+avoiding the dense $\mathcal{O}(2^{a})$ allocation and reducing stored size by over three
+orders of magnitude. Over $30$ seeds per configuration, QUBO-WiSARD significantly
+outperforms random selection in $22$ of $27$ (encoding, dataset, compression) settings,
+retaining $55\%$ of stored memory and delivering up to $1.99\times$ faster inference. The
+advantage grows as compression tightens, reaching $+0.14$ accuracy over random selection
+when four fifths of the memory nodes are discarded, and exhaustive enumeration confirms
+that the heuristic solver reaches the exact optimum wherever that can be checked, so the
+comparison measures the formulation rather than the optimizer. The
+quadratic term is shown to perform its intended function directly: at equal budget and
+equal mean utility it selects measurably less redundant sets of RAM nodes than a greedy
+ranking, in every configuration tested. Both its advantage over random selection and its
+advantage over ranking are bounded by measurable properties of the trained model, namely
+the Full$-$Random headroom and the mean inter-node redundancy respectively, and we give a
+screening test, costing two evaluations and no optimization, that predicted every
+successful case in our study. The resulting guidance is explicit: the method is for
+aggressive compression of models that have not saturated, and its benefit is predictable
+in advance rather than incidental. Two of the objective's three terms are label-free, so
+adaptation to other model families requires redefining only the utility term; we
+demonstrate this by applying the identical objective and solver to random forest ensemble
+pruning. All optimization uses classical simulated annealing; the contribution is a
+compact, transferable QUBO/Ising-compatible formulation of structural compression with a
+characterized operating range, not a claim of quantum advantage.
+\end{abstract}
+
+% Elsevier graphical abstract is optional for this journal; enable if required.
+%\begin{graphicalabstract}
+%\includegraphics{figures/final_decision/fig1_final_accuracy.png}  % TODO(graphical-abstract)
+%\end{graphicalabstract}
+
+\input{highlights}
+
+\begin{keywords}
+Weightless neural networks \sep WiSARD \sep QUBO \sep Structural compression \sep
+Simulated annealing \sep Ising optimization
+\end{keywords}
+
+\maketitle
+
+% ==================== Main text (content preserved from paper_fullpaper) ====================
+\input{sections/01_introduction}      % 1. Introduction
+\input{sections/02_related_work}      % 2. Related Work
+\input{sections/03_background}        % 3. Background
+\input{sections/04_formulation}       % 4. The QUBO Formulation
+\input{sections/05_setup}             % 5. Experimental Setup
+\input{sections/06_results}           % 6. Results
+\input{sections/07_discussion}        % 7. Discussion
+\input{sections/08_conclusion}        % 8. Conclusion
+
+% ==================== Declarations (Elsevier; placeholders) ====================
+\section*{Declaration of competing interest}
+TODO(declarations)
+
+\section*{Data and code availability}
+TODO(data-availability)
+
+\section*{CRediT authorship contribution statement}
+TODO(credit)
+
+% \printcredits is intentionally omitted while author/\credit information is TODO.
+
+% ==================== Appendices ====================
+\appendix
+\input{appendices/a_dataset_details}
+\input{appendices/b_complete_results}
+\input{appendices/c_reproducibility}
+
+% ==================== Bibliography ====================
+% Elsevier CAS bibliography style (author--year). Citation content is unchanged
+% from paper_fullpaper; only the style file differs (IEEEtran -> cas-model2-names).
+\bibliographystyle{cas-model2-names}
+\bibliography{references}
+
+\end{document}

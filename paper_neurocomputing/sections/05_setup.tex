@@ -1,0 +1,338 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+This section establishes what is being compressed, on what data, and under what
+measurement. It begins by placing WiSARD among standard alternatives, so that the
+compression results of Section~\ref{sec:results} are read against an accurate picture of
+the classifier rather than an assumed one. It then describes the datasets, the two input
+encoding protocols and the design study that produced them, and finally the baselines,
+splits, and metrics.
+
+Before compressing a classifier it is worth stating plainly what kind of classifier it is.
+This is orientation rather than competition, since the contribution of the paper is
+orthogonal to which classifier is chosen and applies to any already-trained weightless
+model. Table~\ref{tab:reference-context} is unflattering in the two places one might
+expect a compression paper to look for an advantage, and it is reported rather than
+omitted. A two-layer multilayer perceptron is more accurate than the uncompressed WiSARD
+on all three tabular datasets, by $0.008$ on PenDigits, $0.039$ on Letter Recognition, and
+$0.014$ on Satimage. It is also smaller, at $43$ to $52$~KiB against $118$ to $338$~KiB,
+because a WiSARD stores one entry per distinct address observed during training while a
+small dense network stores a fixed parameter count. And it is faster at inference. On
+these datasets a practitioner optimising for accuracy, memory, and latency simultaneously
+would choose the multilayer perceptron. A random forest of $100$ trees is comparably
+accurate but dramatically larger, at $38$~MiB on Letter Recognition, two orders of
+magnitude beyond either alternative, so the size argument that fails against the dense
+network succeeds against the forest.
+
+\input{tables/reference_context}
+
+The axis on which WiSARD is not merely competitive but categorically different is the cost
+of learning. Training is a single pass that writes into memory locations, with no
+gradient, no epoch schedule, and no learning rate. Measured on identical splits, WiSARD
+trains between $287\times$ and $483\times$ faster than the multilayer perceptron and
+between $12\times$ and $18\times$ faster than the random forest. Three further properties
+follow from the same mechanism and are not measured here, being properties of the model
+class rather than of this implementation. Learning is incremental, since new samples are
+absorbed by writing additional addresses with no retraining, where a dense network
+requires at least fine-tuning. Inference uses only memory lookups and additions, with no
+multiplication, which is what makes weightless models attractive for FPGA and edge
+deployment and is the stated motivation of recent weightless
+architectures~\citep{BTHOWeN,bacellar2024dwn}. And the decision is inspectable, since one
+can read which addresses fired for a given input.
+
+This locates the contribution precisely. WiSARD is selected when training cost dominates,
+when learning must be incremental, or when the target hardware has no multiplier. In
+exactly those regimes the balance of costs inverts: training is nearly free, and what
+remains expensive is the memory the model occupies and the lookups it performs at
+inference. The compression studied here acts on that side of the trade-off. A dense
+network does not need it, because it is already small; a WiSARD does, and that is the gap
+this work addresses. Table~\ref{tab:reference-context} also shows the effect directly. At
+$\kappa = 0.6$ the compressed WiSARD occupies $54\%$ to $56\%$ of the memory of the full
+model and answers roughly $2\times$ to $3\times$ faster, at an accuracy cost that
+Section~\ref{sec:results} quantifies. The training advantage is untouched by the
+compression, since selection is applied after training and does not alter it.
+
+Unless otherwise stated, every experiment follows exactly the pipeline described in
+Section~\ref{sec:formulation}. The classifier is first trained using the complete set of
+RAM nodes, and structural optimization is then performed as a post-training stage,
+producing compressed architectures without modifying either the stored memories or the
+original learning procedure. To isolate the contribution of the optimization itself, all
+competing methods share the same input representation, WiSARD configuration, evaluation
+protocol, and random seeds, so any observed performance difference originates exclusively
+from the selection strategy.
+
+\subsection{Datasets, Encodings, and the Two Protocols}
+\label{sec:protocols}
+
+The method is evaluated on datasets drawn from two markedly different input domains, so
+that it is assessed under substantially different statistical characteristics. Two image
+datasets provide highly structured binary activation patterns after encoding, while three
+low-dimensional tabular datasets contain heterogeneous feature distributions and a range
+of class counts. Evaluating both categories matters because the structural redundancy the
+optimization exploits depends on the activation statistics learned by the discriminators
+rather than on any specific data modality, and because the two domains turn out to require
+genuinely different encodings. Table~\ref{tab:datasets} summarizes the five datasets. The
+image datasets are MNIST~\citep{lecun1998mnist} and the digits split of
+EMNIST~\citep{cohen2017emnist}, and the tabular datasets are Pen-Based Handwritten Digits,
+Letter Recognition, and the Statlog Landsat Satellite dataset.
+% TODO(cite): add UCI/Statlog references for PenDigits, Letter Recognition, Satimage
+% (and OpenML as the retrieval source if desired).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Datasets used to produce the reported results. Image datasets use a
+$20{,}000/5{,}000$ train/test subset of the full corpora (marked $^{\dagger}$);
+tabular datasets use the complete corpus with a stratified split. ``Features'' are raw
+input attributes (pixels for image data).}
+\label{tab:datasets}
+\begin{tabular}{llrrr}
+\toprule
+Dataset & Domain & Samples & Features & Classes\\
+\midrule
+MNIST              & Image   & $25{,}000^{\dagger}$ & 784 & 10\\
+EMNIST Digits      & Image   & $25{,}000^{\dagger}$ & 784 & 10\\
+PenDigits          & Tabular & $10{,}992$           & 16  & 10\\
+Letter Recognition & Tabular & $20{,}000$           & 16  & 26\\
+Satimage           & Tabular & $6{,}430$            & 36  & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The datasets span raw dimensionalities from $16$ to $784$ features and class counts from
+$6$ to $26$, and are all standard benchmarks in the weightless neural network and tabular
+classification literature. This diversity reduces the risk of drawing conclusions from a
+single data distribution and, more importantly, exposes the sensitivity of the WiSARD
+front-end to the input domain. Additional datasets such as Optical Digits, Image
+Segmentation, and Vehicle are candidates for a broader benchmark and are discussed only as
+future work in Section~\ref{sec:discussion}; no results are reported for them here.
+
+Since a WiSARD operates on binary patterns, a continuous input must first be mapped to
+bits, and each node reads a tuple of $a$ bits drawn from the resulting vector. With an
+effective binary dimensionality $d_{\mathrm{eff}}$ the classifier therefore contains
+
+\begin{equation}
+    R = \left\lfloor d_{\mathrm{eff}} / a \right\rfloor
+    \label{eq:ramcount}
+\end{equation}
+
+nodes per discriminator, which is exactly the number of binary variables in the per-class
+problem. The encoding thus determines both the representation seen by the classifier and
+the size of the optimization problem, and a single configuration cannot serve both
+domains. Applying the image configuration of thermometer resolution $T=3$ and address size
+$a=28$ to a $16$-feature tabular input yields $d_{\mathrm{eff}} = 48$ and, from
+Eq.~\eqref{eq:ramcount}, only $R = 1$ node per class, so the problem degenerates and there
+is nothing to select. That collapse motivates two distinct but structurally identical
+protocols, summarized in Table~\ref{tab:protocols}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The two encoding protocols. Both use the standard binary WiSARD response, the
+sparse memory backend, and simulated annealing via \texttt{dwave-neal}. They differ only
+in the thermometer encoding and address size; the formulation, objective coefficients, and
+solver settings are shared.}
+\label{tab:protocols}
+\begin{tabular}{lll}
+\toprule
+ & \textbf{Image protocol} & \textbf{Tabular protocol}\\
+\midrule
+Datasets      & MNIST, EMNIST      & PenDigits, Letter, Satimage\\
+Response      & binary             & binary\\
+Encoding      & uniform thermometer & Gaussian thermometer\\
+Resolution $T$ & $3$               & $20$\\
+Address $a$   & $28$               & $20$\\
+Backend       & sparse             & sparse\\
+Solver        & SA (\texttt{dwave-neal}) & SA (\texttt{dwave-neal})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thermometer encoding maps each scalar feature to $T$ ordered bits by comparing it against
+$T$ thresholds, so a $d$-feature input becomes a binary vector of dimension
+$d_{\mathrm{eff}} = dT$.
+% TODO(cite): thermometer/unary encoding reference for WiSARD inputs.
+Every thermometer variant emits exactly $T$ bits per feature, so at a fixed $T$ they all
+produce identical $d_{\mathrm{eff}}$, identical node count, and therefore identical
+variables and couplers. Only the placement of the thresholds differs. Three placements are
+considered, all fitted on the training set only and applied unchanged to validation and
+test data. Uniform placement min-max scales each feature to $[0,1]$ using training
+statistics and spaces the $T$ thresholds equally at interior points $\tau_i = (i+1)/(T+1)$
+for $i = 0,\dots,T-1$, which is the standard image configuration. Gaussian placement fits
+a normal distribution per feature on the training set and places the thresholds at normal
+quantiles $\tau_i = \mu_f + \sigma_f\,\Phi^{-1}\!\big((i+1)/(T+1)\big)$, concentrating
+resolution where a bell-shaped feature carries most of its variation, with near-zero
+variance features handled by clamping $\sigma_f$; this placement was introduced for
+weightless models by~\citet{BTHOWeN}. Quantile placement uses the empirical training
+quantiles of each feature, so every bit fires on approximately $1/(T+1)$ of the data
+regardless of the distribution of the feature.
+% TODO(cite): reference for distributive/quantile thermometer encoding.
+
+Both protocols use the standard binary response at inference, in which each node
+contributes one vote when the queried address was observed during training and zero
+otherwise~\citep{aleksander1984wisard}. This readout preserves the original decision
+mechanism and avoids the frequency bias of count-based responses. An early version of the
+pipeline instead used a frequency-count response, in which each node contributed its
+stored occurrence count so that frequently observed addresses received larger weights.
+That variant deviates from the standard decision rule and biases inference toward densely
+populated memory locations, and it is unrelated to bleaching, which thresholds occurrence
+counts and is not used anywhere in this work. Evaluated under identical conditions,
+changing only the readout, the standard binary response is dramatically better, recovering
+roughly $0.26$ absolute accuracy on EMNIST and $0.33$ on MNIST
+(Table~\ref{tab:response}). Because the optimization depends only on the selection
+variables and not on the inference rule, the two responses define identical problems, so
+the binary response improves accuracy at no change to the number of variables or couplers.
+It is held fixed throughout.
+
+The remaining protocol parameters follow from the same reasoning. For the image datasets
+the thermometer resolution was studied over $T\in\{1,2,3\}$ at $a=28$ with uniform
+placement (Table~\ref{tab:encoding_study}). Increasing $T$ enlarges $d_{\mathrm{eff}}$ and
+therefore the node count, which rises through $R=28$, $56$, and $84$, raising accuracy
+modestly while the coupler count grows quadratically from $378$ to $1540$ to $3486$ per
+class. The resolution $T=3$ offers the best accuracy of the three and matches the
+configuration commonly used in the WiSARD and Dynamic WiSARD Network literature,
+% TODO(cite): WiSARD/DWN references for the T=3 image configuration (replace placeholder keys).
+so it is adopted, giving $d_{\mathrm{eff}} = 2352$ and $R = 84$ nodes, hence $84$ variables
+and $3486$ possible couplers per class. Larger address sizes are what keep this tractable:
+by Eq.~\eqref{eq:ramcount} the node count falls as $a$ grows, so $a=10$ would give $R=235$
+nodes and over $27{,}000$ couplers per class at the same resolution, whereas $a=28$ gives
+$84$. The sparse memory backend is what allows that reduction to be exploited, since a
+dense implementation would need $2^{28}\approx 2.7\times 10^{8}$ locations per node.
+
+Tabular inputs require the opposite adjustment, raising the resolution and lowering the
+address size. At $T=15$ and $a=20$ every tabular dataset becomes feasible, with $R=12$ for
+PenDigits and Letter Recognition and $R=27$ for Satimage, and a structural feasibility
+analysis confirms that most low-dimensional tabular datasets fall below a minimum useful
+node count under the image configuration, for which $R \geq 10$ is adopted as a gate.
+Raising the resolution further to $T=20$ gives $R=16$ and $R=36$ respectively. The
+comparison between the two resolutions is instructive and introduces a distinction that
+recurs throughout the paper. Moving from $T=15$ to $T=20$ raises the Full, Random, and
+QUBO accuracies together, by $+0.019$, $+0.029$, and $+0.027$ respectively when averaged
+over the three datasets and three compression levels, because a finer thermometer gives
+every node a more informative address and that lift propagates to random selection as much
+as to the optimizer. The selection advantage itself is essentially unchanged, at $+0.022$
+against $+0.020$. The higher resolution therefore improves representation quality rather
+than selection quality: it makes the classifier better, not the edge of the optimizer over
+random compression larger (Table~\ref{tab:tabular-t15-vs-t20}).
+
+Raising $T$ improves representation but also enlarges the problem, which raises the
+complementary question of whether representation can be improved at fixed optimization
+cost by changing only where the thresholds are placed. Because all variants emit exactly
+$T$ bits per feature, any accuracy difference between them is attributable purely to
+representation quality with the problem held constant. Comparing the three placements at
+$T=20$ and $a=20$ over the three tabular datasets, 30 seeds, and three compression levels,
+both data-adaptive encodings improve substantially over uniform placement at no extra
+optimization cost. Averaged over all cells, mean Full accuracy rises from $0.891$ under
+uniform placement to $0.930$ under quantile and $0.931$ under Gaussian placement, and mean
+compressed accuracy rises from $0.875$ to $0.919$ and $0.921$. The effect is largest on
+the hardest dataset, where Letter Recognition improves from $0.810$ to $0.914$ entirely
+through better bit allocation. Two observations follow. QUBO-WiSARD still beats random
+selection under every encoding, in eight of nine dataset and budget settings in each case,
+which confirms that the selection mechanism is effective regardless of the front-end. And,
+consistently with the resolution result, the advantage over random selection is smaller
+under the better encodings, at $+0.004$ for quantile and Gaussian against $+0.020$ for
+uniform, because a richer representation lifts random selection toward Full and leaves
+less headroom for selection to recover. Better representation and larger selection
+advantage are once again distinct, and here they move in opposite directions. Gaussian
+placement gives the best mean compressed accuracy and is therefore adopted as the headline
+tabular encoding, with quantile placement a near-equivalent and fully distribution-free
+alternative at $0.919$; the difference between them is small and no decisive advantage is
+claimed for either.
+% TODO(cite): references for Gaussian and quantile/distributive thermometer encodings.
+The supporting tables and the per-cell ablation are collected in
+Appendix~\ref{app:results}.
+
+Within each protocol every discriminator uses the same architecture, so the only
+experimental factor is the selection strategy, and no hyperparameter is tuned per dataset.
+All datasets within a protocol share the same encoding, address size, response, objective,
+and solver settings, so the experiments measure the robustness of the framework across
+heterogeneous problems rather than the effect of dataset-specific tuning.
+
+\subsection{Baselines, Evaluation Protocol, and Metrics}
+\label{sec:evalprotocol}
+
+The optimization is performed independently for every class discriminator after training
+completes. Since each discriminator has its own nodes and activation statistics, an
+independent instance is constructed per class and the optimization decomposes naturally
+into $C$ independent binary problems. For every discriminator, activations are collected
+over an independent validation set and used to estimate the utility and redundancy of
+Section~\ref{sec:formulation}, after which the matrix is assembled and solved. The
+optimization never modifies the contents of any node and determines only a binary mask, so
+the compressed discriminator shares exactly the same learned memories as the original and
+differs only in which nodes contribute votes. Three compression levels are considered,
+$\kappa\in\{0.6,\;0.8,\;0.9\}$, representing aggressive, moderate, and mild compression,
+with a target of $k = \lfloor \kappa R \rfloor$ active nodes per class imposed through the
+cardinality term. The objective coefficients are fixed for all datasets and protocols at
+$\alpha = 3.0$ for utility, $\beta = 0.2$ for redundancy, and $\lambda = 1.5$ for
+cardinality, with no dataset-specific adjustment. All optimization uses classical
+simulated annealing via the \texttt{dwave-neal} sampler~\citep{neal2019} with $500$ reads
+and $2000$ sweeps per instance, which provides a deterministic and reproducible reference
+implementation of the formulation.
+
+Effectiveness is assessed against two reference strategies at opposite ends of the
+compression spectrum. The uncompressed classifier serves as an upper reference for each
+protocol, with every node learned during training remaining active, providing the maximum
+representational capacity available under the selected encoding and address size. Because
+the method removes nodes, it does not seek to outperform this reference under equal model
+complexity, and the relevant question is how much predictive performance survives the
+removal of a substantial fraction of the nodes. The second and central baseline is random
+selection: given a target ratio $\kappa$, exactly the same number of nodes retained by the
+optimizer is selected uniformly at random. The resulting classifier has identical
+architectural complexity and differs only in the selection criterion, which makes this the
+decisive comparison of the paper, since any accuracy difference isolates the quality of
+the selected subset rather than the effect of compression on capacity. Random selection is
+the natural null model, because every node is equally likely to be retained independently
+of its utility or redundancy, so a systematic advantage reflects the ability of the
+objective to identify informative and complementary subsets. Heuristic pruning and
+alternative feature-selection algorithms are deliberately excluded, since the objective
+here is to validate the formulation as a principled structural selection framework rather
+than to benchmark competing compression algorithms.
+
+The pipeline is divided into three sequential phases using disjoint data: classifier
+training, structural optimization, and final evaluation. For each dataset the samples are
+partitioned into training, validation, and test subsets. The training set constructs the
+memories following the standard learning procedure, after which their contents remain
+fixed. The validation set is used only to estimate the utility and redundancy that define
+the objective, and never participates in learning. The compressed classifier is finally
+evaluated on the held-out test set, which is used in neither training nor optimization, so
+all reported metrics reflect generalization to unseen data. For the tabular protocol the
+split is stratified with a fixed seed, holding out $25\%$ of the corpus as the test set and
+forming the validation set from $20\%$ of the remainder; the image protocol uses a
+$20{,}000/5{,}000$ train/test subset with a $20\%$ validation split of the training
+portion. Every experiment is repeated over independent random seeds, each determining the
+random tuple assignment of the memories and the random baseline, while the data partition
+is held fixed so that the seed varies only the classifier and not the data. The tabular
+encoding study, which carries the statistical claims of the paper, uses 30 seeds; the
+image protocol and the resolution study use five, since neither is the basis of a
+significance test. Reported performance is the mean and standard deviation over seeds. For
+each repetition three classifiers are evaluated under the same training data, input
+representation, architecture, and budget: the uncompressed classifier, a randomly
+compressed one retaining the same number of nodes as the proposed method, and the
+optimized one.
+
+The evaluation reports metrics along two independent axes whose separation is one of the
+analytical contributions of this work. The primary metric is classification accuracy on
+the held-out test set, reported as the mean and standard deviation over seeds, and from it
+three quantities are derived. Full accuracy is the accuracy of the uncompressed
+classifier, a measure of the representation quality of the encoding with no compression
+involved. The gain over random selection is the accuracy difference at the same budget,
+the direct measure of selection quality. The loss against Full is the accuracy difference
+in the other direction, measuring the compression damage incurred. Because the optimizer
+and the random baseline are evaluated on identical seeds and budgets, the gain is a paired
+quantity, and the 30 seeds per cell admit a two-sided Wilcoxon signed-rank test on the
+paired differences, reported alongside the win count and the mean difference. The seed
+count was chosen deliberately: at $n=5$ the smallest achievable two-sided $p$ is $0.0625$,
+so significance is unreachable by construction and only effect sizes can be discussed,
+whereas at $n=30$ the test has enough resolution to separate the cells where selection
+genuinely helps from those where it does not, and those two groups are not the same across
+compression ratios.
+
+Structural compression is quantified by the percentage of nodes removed per discriminator,
+$100(1-R_s/R)$ with $R$ the number before optimization and $R_s$ the number selected,
+which measures architectural simplification directly rather than through weight sparsity.
+To characterize the optimization problem itself, the number of variables and quadratic
+interactions per class is reported together with the time required to solve each
+class-specific instance, quantities that are relevant when considering future execution on
+specialized hardware. For the image protocol, per-$\kappa$ optimization times are estimated
+from the logged per-seed totals and are reported as such.
+% TODO: image per-kappa opt time is an estimate (per-seed total / 3); keep the caveat in results.

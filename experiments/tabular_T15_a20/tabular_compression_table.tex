@@ -1,0 +1,26 @@
+% Paper-ready compression/accuracy table, tabular QUBO-WiSARD (T=15, a=20).
+% Requires \usepackage{booktabs}
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Tabular QUBO-WiSARD structural compression benchmark (uniform thermometer $T=15$, address\_size $=20$, binary response, simulated annealing $500\times2000$, mean over 5 seeds). RAM reduction is achieved identically by Random and QUBO at each $\kappa$; the comparison isolates the value of \emph{which} RAMs are kept. Gain $=$ QUBO$-$Random accuracy; Loss $=$ Full$-$QUBO accuracy.}
+\label{tab:tabular-compression}
+\begin{tabular}{ll rr r rrr rr r}
+\toprule
+Dataset & $\kappa$ & \shortstack{Full\\RAMs/c} & \shortstack{Kept\\RAMs/c} & \shortstack{RAM\\red.\%} & Full & Random & QUBO & \shortstack{Gain vs\\Random} & \shortstack{Loss vs\\Full} & \shortstack{Opt.\\time (s)} \\
+\midrule
+PenDigits & 0.6 & 12 & 7.3 & 39.3 & 0.9803 & 0.9606 & 0.9688 & \textbf{+0.0081} & +0.0116 & 2.12 \\
+ & 0.8 & 12 & 9.0 & 25.0 & 0.9803 & 0.9734 & 0.9745 & \textbf{+0.0011} & +0.0058 & 1.98 \\
+ & 0.9 & 12 & 10.0 & 16.7 & 0.9803 & 0.9772 & 0.9777 & \textbf{+0.0005} & +0.0026 & 1.88 \\
+\midrule
+LetterRecognition & 0.6 & 12 & 7.0 & 41.4 & 0.7668 & 0.5918 & 0.6803 & \textbf{+0.0885} & +0.0865 & 5.49 \\
+ & 0.8 & 12 & 9.0 & 25.0 & 0.7668 & 0.6737 & 0.7317 & \textbf{+0.0580} & +0.0351 & 5.19 \\
+ & 0.9 & 12 & 10.0 & 16.7 & 0.7668 & 0.7089 & 0.7452 & \textbf{+0.0363} & +0.0216 & 4.99 \\
+\midrule
+Satimage & 0.6 & 27 & 16.0 & 40.7 & 0.8689 & 0.8316 & 0.8408 & \textbf{+0.0092} & +0.0281 & 3.85 \\
+ & 0.8 & 27 & 21.0 & 22.2 & 0.8689 & 0.8551 & 0.8536 & -0.0015 & +0.0153 & 3.51 \\
+ & 0.9 & 27 & 24.0 & 11.1 & 0.8689 & 0.8651 & 0.8629 & -0.0021 & +0.0060 & 3.24 \\
+\bottomrule
+\end{tabular}
+\end{table*}

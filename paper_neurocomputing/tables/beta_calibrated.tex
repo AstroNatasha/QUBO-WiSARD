@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Redundancy weight calibrated on the validation split and evaluated once on test (uniform thermometer, 10 seeds). \emph{Calib.} selects $\beta$ per seed from $\{0,0.2,0.5,1,2\}$ by validation accuracy; \emph{Fixed} is the published $\beta=0.2$. The baselines receive no calibration, since top-$k$ has no hyperparameter to tune, so the comparison is harder on the QUBO than a symmetric protocol would be. $p$ is a paired Wilcoxon test of \emph{Calib.} against top-$k$; $\beta^{\star}$ gives the modal selection over the ten seeds.}
+\label{tab:beta-calibrated}
+\begin{tabular}{lrr r rrr r c}
+\toprule
+Dataset & $a$ & $R$ & $\kappa$ & Calib. & Fixed & Top-$k$ & vs top-$k$ & $\beta^{\star}$ \\
+\midrule
+LetterRecognition & 20 & 16 & 0.6 & 0.7503 & 0.7427 & 0.7440 & +0.0063$^{**}$ & 1.0 \\
+LetterRecognition & 20 & 16 & 0.8 & 0.7902 & 0.7885 & 0.7884 & +0.0018 & 0.5 \\
+PenDigits & 20 & 16 & 0.6 & 0.9763 & 0.9744 & 0.9754 & +0.0009 & 0.0 \\
+PenDigits & 20 & 16 & 0.8 & 0.9814 & 0.9806 & 0.9808 & +0.0006$^{*}$ & 0.0 \\
+LetterRecognition & 10 & 32 & 0.6 & 0.5719 & 0.5686 & 0.5719 & -0.0001 & 0.0 \\
+LetterRecognition & 10 & 32 & 0.8 & 0.6090 & 0.6066 & 0.6093 & -0.0003 & 0.0 \\
+PenDigits & 10 & 32 & 0.6 & 0.9576 & 0.9497 & 0.9464 & +0.0112$^{**}$ & 0.0 \\
+PenDigits & 10 & 32 & 0.8 & 0.9615 & 0.9566 & 0.9550 & +0.0065$^{**}$ & 0.5 \\
+Satimage & 20 & 36 & 0.6 & 0.8653 & 0.8662 & 0.8629 & +0.0024 & 0.2 \\
+Satimage & 20 & 36 & 0.8 & 0.8751 & 0.8759 & 0.8742 & +0.0009 & 0.2 \\
+Satimage & 10 & 72 & 0.6 & 0.7861 & 0.7792 & 0.7631 & +0.0230$^{**}$ & 0.2 \\
+Satimage & 10 & 72 & 0.8 & 0.8095 & 0.7853 & 0.7824 & +0.0271$^{**}$ & 0.5 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Wall-clock cost of applying QUBO-WiSARD (Gaussian thermometer $T{=}20$, $a{=}20$, 5 seeds). The method's own steps (activation, utility, redundancy) cost under $0.03$~s throughout; simulated annealing accounts for over $99\%$ of the total. Break-even is the number of inferences at which the per-query latency saving repays the one-off optimization. Memory savings require no amortization.}
+\label{tab:opt-cost}
+\begin{tabular}{lr rrrr r r}
+\toprule
+Dataset & $\kappa$ & Act. & Util. & Red. & SA & Total & Break-even \\
+ & & (s) & (s) & (s) & (s) & (s) & (inferences) \\
+\midrule
+LetterRecognition & 0.6 & 0.028 & 0.0030 & 0.0017 & 7.98 & 8.01 & 1.3M \\
+ & 0.8 & 0.028 & 0.0030 & 0.0017 & 7.47 & 7.51 & 2.2M \\
+ & 0.9 & 0.028 & 0.0030 & 0.0017 & 6.92 & 6.95 & 3.6M \\
+\midrule
+PenDigits & 0.6 & 0.007 & 0.0008 & 0.0007 & 3.09 & 3.10 & 1.3M \\
+ & 0.8 & 0.007 & 0.0008 & 0.0007 & 2.83 & 2.84 & 2.0M \\
+ & 0.9 & 0.007 & 0.0008 & 0.0007 & 2.59 & 2.60 & 3.5M \\
+\midrule
+Satimage & 0.6 & 0.007 & 0.0004 & 0.0004 & 5.95 & 5.96 & 1.8M \\
+ & 0.8 & 0.007 & 0.0004 & 0.0004 & 5.40 & 5.40 & 2.9M \\
+ & 0.9 & 0.007 & 0.0004 & 0.0004 & 4.88 & 4.89 & 4.9M \\
+\bottomrule
+\end{tabular}
+\end{table}

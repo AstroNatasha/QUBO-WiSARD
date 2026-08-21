@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{The cost side of structural compression (Gaussian thermometer $T{=}20$, $a{=}20$). \emph{Memory} is the fraction of stored sparse entries retained, which is not the same as the fraction of RAM nodes retained: nodes differ in size, so the two diverge. \emph{Size} is the resulting model footprint at 6 bytes per stored entry (a \texttt{uint32} address and a \texttt{uint16} count). \emph{Speedup} is measured inference wall-clock against the uncompressed model. Accuracy for the same settings is in Table~\ref{tab:final-protocol}; these columns are structural and are reported over 5 seeds.}
+\label{tab:cost-view}
+\begin{tabular}{lr rrr r}
+\toprule
+Dataset & $\kappa$ & Memory & Size (KiB) & Speedup & Sparse vs dense \\
+\midrule
+PenDigits & 0.6 & 54.8\% & 64.5 & 1.99$\times$ & 8347$\times$ \\
+ & 0.8 & 70.6\% & 83.1 & 1.62$\times$ &  \\
+ & 0.9 & 83.7\% & 98.6 & 1.44$\times$ &  \\
+\midrule
+LetterRecognition & 0.6 & 56.2\% & 189.6 & 1.69$\times$ & 7574$\times$ \\
+ & 0.8 & 74.0\% & 249.9 & 1.34$\times$ &  \\
+ & 0.9 & 86.9\% & 293.3 & 1.15$\times$ &  \\
+\midrule
+Satimage & 0.6 & 56.0\% & 88.4 & 1.66$\times$ & 8403$\times$ \\
+ & 0.8 & 75.9\% & 119.8 & 1.31$\times$ &  \\
+ & 0.9 & 87.4\% & 138.1 & 1.18$\times$ &  \\
+\bottomrule
+\end{tabular}
+\end{table}

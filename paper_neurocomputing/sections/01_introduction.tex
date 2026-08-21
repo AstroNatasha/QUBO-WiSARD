@@ -1,0 +1,149 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Weightless neural networks constitute a distinct family of machine learning models whose
+learning mechanism relies on memory rather than on numerical weight adjustment. Among the
+architectures proposed over the past decades, WiSARD remains one of the most widely
+studied, owing to its conceptual simplicity and its extremely fast training procedure.
+Instead of optimizing continuous parameters by gradient descent, WiSARD constructs one
+discriminator per class, each composed of multiple Random Access Memory nodes that
+memorize binary addresses extracted from the input representation. Training is therefore
+direct memory writing, and on the datasets used here WiSARD trains between $287\times$ and
+$483\times$ faster than a small multilayer perceptron. Learning is also incremental, since
+new samples are absorbed by writing further addresses rather than by retraining, and
+inference uses only lookups and additions, with no multiplication, which is what makes
+weightless models attractive for hardware without a multiplier. These are the properties
+for which WiSARD is selected, and Section~\ref{sec:setup} places it against standard
+alternatives and is explicit about the axes on which it does not win.
+
+Those same properties fix where the cost of a WiSARD lies. Training is nearly free, so
+what remains expensive is the memory the model occupies and the lookups it performs at
+inference. Both are governed by the structural organization of the classifier, which
+introduces an inherent trade-off between representational capacity and architectural
+complexity. Increasing the number of RAM nodes generally improves the diversity of the
+learned representations, but simultaneously enlarges the classifier, increases memory
+requirements, and raises inference cost. Reducing the number of nodes produces more
+compact models but may remove important discriminative information. Finding an appropriate
+balance between these competing objectives remains an open problem in the design of
+weightless neural networks.
+
+Most existing efforts toward improving WiSARD performance have focused on modifying the
+learning procedure, proposing alternative input encodings, adjusting the discriminator
+response function, or developing weightless variants. Comparatively less attention has
+been devoted to the structural optimization of already trained discriminators. In
+particular, little is known about the degree of redundancy present among RAM nodes, or
+about how that redundancy can be exploited to produce more compact architectures without
+substantially degrading classification performance.
+
+Two questions follow, and this paper answers both. The first is how to select a subset of
+nodes well. The second, which the literature on structural compression more often leaves
+implicit, is when selecting it well is worth the effort at all. A method whose benefit
+varies by two orders of magnitude across settings, as this one does, is useful only if that
+variation can be anticipated. The operating range named in the title refers to the answer:
+a threshold, measurable before any optimization is run, that separates the settings where
+structural selection pays from those where it does not.
+
+The selection problem naturally admits a combinatorial interpretation. Once a WiSARD
+classifier has been trained, each RAM node may either remain active or be removed at
+inference, so every discriminator defines a discrete search space composed of all subsets
+of its nodes. The resulting problem is inherently binary, which makes it well suited to
+formulations based on Quadratic Unconstrained Binary Optimization. Beyond providing a
+compact mathematical representation, such models can be optimized by a broad range of
+computational paradigms, including classical metaheuristics, digital annealers, quantum
+annealers, and gate-based quantum algorithms after transformation into the equivalent
+Ising Hamiltonian. Although these formulations have been applied to many combinatorial
+problems, including scheduling, routing, feature selection, graph partitioning, and state
+estimation, their application to structural optimization in weightless neural networks
+remains largely unexplored. Existing studies also rarely investigate how architectural
+choices made during classifier design influence the size and computational complexity of
+the resulting optimization problem, a question that grows more relevant as quantum
+optimization hardware evolves, since practical execution depends not only on the algorithm
+but also on the dimensionality of the generated instances.
+
+This paper introduces QUBO-WiSARD, which formulates the selection as a Quadratic
+Unconstrained Binary Optimization problem. A standard WiSARD is trained and its memories
+frozen, a discriminative utility and a pairwise redundancy are estimated for every RAM
+node from activations on a held-out split, and one problem per class discriminator is
+solved for a binary selection mask applied at inference. The classifier is never retrained
+and the stored memories are never modified, so this is post-training structural
+compression rather than an accuracy-improvement method. The uncompressed WiSARD is an
+upper reference rather than a competitor, and the decisive baseline is random selection at
+the same budget. That framing separates two axes which are easily conflated, the
+representation quality of the front-end and the selection quality of the optimizer, and
+the separation turns out to matter, because the two can move in opposite directions.
+
+The paper does not stop at proposing the formulation. Because the benefit varies so widely
+across settings, a substantial part of what follows is devoted to establishing that the
+variation can be anticipated. The advantage over random selection is bounded by a quantity
+called the headroom, the accuracy separating the uncompressed model from an uninformed
+selection at the same budget. Within the operating range of the method a consistent
+fraction of that headroom is recovered regardless of how much of it there is, and the
+headroom itself can be measured before the optimizer is run, from two evaluations and no
+optimization. The result is an operating range stated in terms a practitioner can check in
+advance, rather than an average performance figure that conceals when the method will and
+will not help.
+
+A design-space study shows that these axes, and the size of the optimization problem
+itself, are jointly controlled by the WiSARD front-end: the response function, the
+thermometer resolution, the address size, and the placement of the thermometer thresholds.
+A central consequence is that no single configuration is appropriate for all inputs.
+High-dimensional image data are well served by a uniform thermometer at resolution $T=3$
+with address size $a=28$, whereas low-dimensional tabular data collapse under that
+configuration, since a $16$-feature dataset yields only one RAM per class, and instead
+require a higher resolution and a data-adaptive encoding. This leads to two protocols: an
+image protocol using MNIST and EMNIST Digits with a binary response and a uniform
+thermometer at $T=3$ and $a=28$, and a tabular protocol using PenDigits, Letter
+Recognition, and Satimage with a binary response and a Gaussian thermometer at $T=20$ and
+$a=20$, with a quantile thermometer as a near-equivalent, distribution-free alternative.
+
+Over $30$ seeds per configuration, QUBO-WiSARD beats random selection significantly at
+$p<0.05$ under a paired Wilcoxon test in $22$ of the $27$ tabular cells, retaining $55\%$
+of the stored memory and answering up to $1.99\times$ faster. The advantage grows as the
+budget tightens, reaching $+0.1427$ at $\kappa = 0.2$, and enumeration of the full feasible
+set confirms that the heuristic solver attains the exact optimum in every case where the
+check is possible. On the image datasets it preserves near-uncompressed accuracy while
+removing about a fifth of the nodes. The encoding study supplies the first illustration of
+the two axes moving apart: a better representation raises the uncompressed, random, and
+optimized accuracies together, so the measured advantage of the optimizer can shrink
+precisely as the classifier improves.
+
+The contributions fall into two groups. The first is the formulation itself. It comprises
+a QUBO formulation of post-training RAM-node selection in WiSARD, in which each node is a
+binary structural decision variable, reduced explicitly to canonical form and to its
+equivalent Ising Hamiltonian without auxiliary variables; an objective combining utility,
+redundancy, and cardinality that selects informative and mutually non-redundant subsets
+under a fixed budget, leaving the learning procedure and the stored memories untouched; a
+sparse memory implementation that makes large address sizes practical without the dense
+$\mathcal{O}(2^{a})$ allocation, reproducing exact WiSARD behaviour at between $7{,}500$
+and $8{,}400$ times less stored size; and a design-space study showing how the response
+function, address size, thermometer resolution, and threshold placement jointly determine
+both classification accuracy and problem size.
+
+The second group, and the one we consider more transferable, is a characterization of when
+that formulation is worth applying. It comprises a direct verification that the quadratic
+term performs its intended function, since at equal budget and equal mean utility it
+selects measurably less redundant subsets than a greedy ranking in every configuration
+tested, which separates the question of whether the term works from the question of
+whether it helps; a screening test costing two evaluations and no optimization that
+predicts whether structural selection will pay on a given model and budget, stated as an
+algorithm so that a practitioner can apply it directly, and satisfied by every cell that
+improved significantly; a sensitivity analysis of the redundancy weight $\beta$ showing
+that it is not a transferable constant but scales with the number of selected units,
+together with a leakage-free calibration protocol; evidence that the formulation transfers
+to another model family unchanged, and that where it pays there is governed by the same
+quantity as in WiSARD; and three negative results reported with their mechanism, namely a
+memory-aware knapsack constraint that is dominated, an input-bit selection that fails, and
+an operating point at which selection is no better than random, which together delimit the
+range within which the method should be used.
+
+All experiments use classical simulated annealing. The formulation is compatible with the
+QUBO and Ising forms, but no quantum advantage is claimed, measured, or implied.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:related} reviews
+related work on weightless neural networks, structural compression, and QUBO optimization,
+and Section~\ref{sec:background} provides the necessary background.
+Section~\ref{sec:formulation} presents the proposed formulation.
+Section~\ref{sec:setup} describes the experimental setup, including the reference context
+against standard classifiers and the design-space study that motivates the two protocols.
+Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} analyses them
+and states the limitations, and Section~\ref{sec:conclusion} concludes.

@@ -1,0 +1,98 @@
+\section{Reproducibility Checklist}
+\label{app:repro}
+
+This appendix records the settings needed to reproduce the reported experiments. The
+datasets are MNIST and EMNIST Digits for the image protocol and PenDigits, Letter
+Recognition, and Satimage for the tabular protocol, with dimensions, splits, and
+structural quantities given in Appendix~\ref{app:datasets}.
+
+Each seed determines the random assignment of tuples to nodes and the random-selection
+baseline, while the data partition is held fixed across seeds, and all reported values are
+means over the seeds of the corresponding study. The tabular encoding study, which carries
+the statistical claims, uses the 30 seeds $\{1,\dots,30\}$; the image protocol and the
+resolution study use the five seeds $\{1,\dots,5\}$. For the tabular datasets the split is
+stratified with fixed seed $42$, holding out $25\%$ of the corpus as test and then $20\%$
+of the remaining data as validation. The image datasets use a $20{,}000/5{,}000$
+train/test subset of the full corpora, with $20\%$ of the training portion held out for
+validation. Training builds the memories, validation is used only to estimate the utility
+and redundancy that define the objective, and the test set is used only for final
+evaluation.
+
+All thresholds are fitted on the training set only and applied unchanged to validation and
+test data. Each thermometer emits $T$ ordered bits per feature, giving $d_{\mathrm{eff}} =
+(\text{features})\times T$, and all variants use the interior probabilities $p_i =
+(i+1)/(T+1)$ for $i=0,\dots,T-1$. Uniform placement applies per-feature min-max scaling to
+$[0,1]$ on the training set and puts the thresholds at $\tau_i = p_i$. Gaussian placement
+estimates a per-feature mean and standard deviation on the training set and puts the
+thresholds at $\tau_i = \mu + \sigma\,\Phi^{-1}(p_i)$, with near-zero-variance features
+handled by clamping $\sigma$. Quantile placement puts the thresholds at the empirical
+training quantiles at the same probabilities.
+
+The image protocol uses the binary response with a uniform thermometer at $T=3$ and
+address size $a=28$, and the tabular protocol uses the binary response with a Gaussian
+thermometer at $T=20$ and address size $a=20$, with the quantile thermometer as a
+near-equivalent alternative. Both use the sparse memory backend, which stores only
+observed addresses and reproduces dense lookups exactly. One class-specific problem is
+built per discriminator, combining a normalized discriminative utility, a pairwise
+redundancy penalty, and a cardinality penalty, with coefficients fixed across all datasets
+and protocols at $\alpha = 3.0$, $\beta = 0.2$, and $\lambda = 1.5$. Compression ratios are
+$\kappa \in \{0.6, 0.8, 0.9\}$ with target $k = \max(1, \lfloor \kappa R \rfloor)$ active
+nodes per class. Optimization uses classical simulated annealing via the
+\texttt{dwave-neal} sampler with $500$ reads and $2000$ sweeps per instance, and no
+physical quantum hardware is used at any stage.
+
+Results supporting the manuscript are stored under \texttt{experiments/}. The image
+results are in \texttt{current\_results\_overview/} and the image encoding sweep; the
+tabular resolution study is in \texttt{tabular\_T15\_a20/},
+\texttt{tabular\_T20\_a20/}, and \texttt{tabular\_T15\_vs\_T20/}; the encoding ablation
+over uniform, quantile, and Gaussian placement, with detailed files per dataset, seed, and
+compression ratio, is in \texttt{tabular\_encoding\_ablation\_T20\_a20/}; the analysis of
+representation against selection is in \texttt{tabular\_mechanism\_analysis/}; and the
+consolidated tables and figures are in \texttt{final\_protocol\_decision/} and
+\texttt{consolidated\_feedback\_response/}.
+
+Four caveats apply to these numbers. Statistical power is unequal across studies: the
+tabular encoding study at 30 seeds supports significance testing, whereas the image
+protocol and the resolution study at five seeds have a minimum achievable two-sided
+$p$-value of $0.0625$, so for those only effect sizes and seed-level consistency are
+reported. Image per-$\kappa$ optimization times are estimated as the logged per-seed total
+divided evenly across the three ratios, since the image sweep logged only per-seed totals,
+whereas tabular optimization times are measured directly per seed and ratio. All
+optimization is classical simulated annealing, so no quantum-hardware execution is
+reported and no quantum advantage is claimed. And the evaluation compares the method
+against random selection, greedy top-$k$, and the full uncompressed classifier, all within
+the same trained model; a non-QUBO structural baseline such as heuristic pruning or
+feature selection is not included and is left to future work.
+
+All results were produced with the software versions in
+Table~\ref{tab:app-environment}, on Ubuntu 26.04 LTS with 16 CPU cores. No GPU is used at
+any stage. The optimization is deterministic given the seed, since \texttt{dwave-neal} is
+invoked with an explicit \texttt{seed} argument and the data split is fixed by
+\texttt{random\_state}$=42$ independently of the model seed, so a rerun on the same
+versions reproduces the reported numbers exactly.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Software environment used for all reported results.}
+\label{tab:app-environment}
+\begin{tabular}{ll}
+\toprule
+Component & Version \\
+\midrule
+Python        & 3.14.4 \\
+NumPy         & 2.5.1 \\
+SciPy         & 1.18.0 \\
+scikit-learn  & 1.9.0 \\
+pandas        & 3.0.3 \\
+Matplotlib    & 3.11.0 \\
+dimod         & 0.12.22 \\
+dwave-neal    & 0.6.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% NOTE: the commit hash below identifies the working tree that produced the reported
+% numbers. It must be refreshed if results are regenerated after further commits.
+The code version corresponding to these results is commit
+\texttt{55cb1cd2f4dfdeef23ef8b1e57c368489d6aadae}.

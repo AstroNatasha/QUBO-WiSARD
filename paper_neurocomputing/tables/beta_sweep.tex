@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Sensitivity of the QUBO$-$top-$k$ accuracy difference to the redundancy weight $\beta$ (uniform thermometer, 10 seeds). Each entry is the mean difference at that $\beta$; positive means the pairwise term beats the ranking. $\beta = 0$ is the pure-utility objective and reproduces top-$k$ by construction, so its column measures solver noise. \textbf{These columns are test-set measurements and must not be read as achievable results}: selecting the best column would be selection on the test set. Table~\ref{tab:beta-calibrated} reports the leakage-free version.}
+\label{tab:beta-sweep}
+\begin{tabular}{lrr r rrrrr}
+\toprule
+Dataset & $a$ & $R$ & $\kappa$ & $\beta{=}0$ & $0.2$ & $0.5$ & $1.0$ & $2.0$ \\
+\midrule
+LetterRecognition & 20 & 16 & 0.6 & -0.0179 & -0.0012 & +0.0043 & \textbf{+0.0055} & -0.0239 \\
+LetterRecognition & 20 & 16 & 0.8 & -0.0045 & +0.0001 & \textbf{+0.0005} & -0.0324 & -0.0183 \\
+PenDigits & 20 & 16 & 0.6 & -0.0006 & -0.0010 & +0.0000 & \textbf{+0.0009} & -0.0011 \\
+PenDigits & 20 & 16 & 0.8 & \textbf{+0.0003} & -0.0003 & -0.0004 & -0.0011 & -0.0011 \\
+LetterRecognition & 10 & 32 & 0.6 & \textbf{-0.0008} & -0.0034 & -0.0062 & -0.0351 & -0.0529 \\
+LetterRecognition & 10 & 32 & 0.8 & \textbf{+0.0000} & -0.0027 & -0.0405 & -0.0257 & -0.0491 \\
+PenDigits & 10 & 32 & 0.6 & -0.0013 & \textbf{+0.0033} & +0.0023 & +0.0027 & +0.0028 \\
+PenDigits & 10 & 32 & 0.8 & -0.0004 & +0.0016 & \textbf{+0.0034} & -0.0030 & +0.0017 \\
+Satimage & 20 & 36 & 0.6 & -0.0042 & \textbf{+0.0033} & -0.0116 & +0.0030 & +0.0008 \\
+Satimage & 20 & 36 & 0.8 & -0.0040 & \textbf{+0.0017} & +0.0014 & -0.0063 & -0.0031 \\
+Satimage & 10 & 72 & 0.6 & +0.0002 & +0.0161 & \textbf{+0.0174} & +0.0084 & +0.0022 \\
+Satimage & 10 & 72 & 0.8 & -0.0028 & +0.0029 & \textbf{+0.0236} & +0.0026 & -0.0070 \\
+\bottomrule
+\end{tabular}
+\end{table}

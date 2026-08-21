@@ -1,0 +1,10 @@
+dataset,encoding,full_acc,qubo_acc,random_acc,qubo_gain_vs_random,qubo_loss_vs_full,qubo_vars_per_class,qubo_couplers_per_class
+PenDigits,uniform,0.9822,0.9781,0.9741,0.004,0.0042,16,120
+PenDigits,quantile,0.9826,0.9771,0.9754,0.0017,0.0056,16,120
+PenDigits,gaussian,0.9858,0.9797,0.9791,0.0006,0.006,16,120
+LetterRecognition,uniform,0.8103,0.7781,0.7266,0.0515,0.0322,16,120
+LetterRecognition,quantile,0.9124,0.8918,0.8848,0.007,0.0206,16,120
+LetterRecognition,gaussian,0.9144,0.8949,0.8853,0.0096,0.0195,16,120
+Satimage,uniform,0.881,0.869,0.8643,0.0046,0.012,36,630
+Satimage,quantile,0.8945,0.8892,0.8857,0.0035,0.0053,36,630
+Satimage,gaussian,0.8921,0.8885,0.8863,0.0022,0.0036,36,630

@@ -1,0 +1,409 @@
+\section{Discussion}
+\label{sec:discussion}
+
+The experiments show that, at a fixed budget, the formulation selects subsets that
+preserve more discriminative information than random selection. This section interprets
+that finding rather than restating it. It first explains what governs the size of the
+advantage, which is also what explains the cells where the advantage disappears or
+inverts. It then turns the explanation into a decision procedure a practitioner can run
+before committing to the optimizer. It closes with the limitations of the study and the
+directions that follow from it. Throughout, the method is understood as post-training
+structural compression and not as a way of improving on the full uncompressed classifier.
+
+\subsection{What Governs the Advantage}
+\label{sec:headroom}
+
+A recurring source of confusion in structural-compression studies is the conflation of
+distinct quantities, and the results here are best understood along four separate axes.
+Representation quality is the accuracy of the uncompressed classifier, which reflects the
+configuration and the input encoding. Selection quality is the accuracy difference against
+random selection at the same $\kappa$, which reflects how well the objective chooses which
+nodes to keep. Compression damage is the difference against Full, the accuracy given up in
+order to compress. Optimization cost is the number of variables, the number of couplers,
+and the solve time. These axes are not interchangeable, and a change that moves one need
+not move the others in the same direction. The central mechanistic observation of this
+work is that improving the representation raises Full, random, and optimized accuracy
+together, and can therefore shrink the measured advantage even though the formulation
+itself is unchanged. A smaller gap under a better encoding is not evidence that the
+optimizer became worse; it is evidence that random selection had less to lose.
+
+Two independent lines of evidence support this reading. Raising the tabular resolution
+from $T=15$ to $T=20$ increases the Full, random, and optimized accuracies together, by
+$+0.019$, $+0.029$, and $+0.027$ on average, while the advantage over random selection is
+essentially unchanged at $+0.022$ against $+0.020$. Random selection improves the most,
+because a finer thermometer makes every individual node more informative, so even an
+arbitrary subset classifies better. Separately, at fixed $T=20$ and $a=20$, replacing
+uniform threshold placement with Gaussian or quantile placement raises mean Full accuracy
+from $0.891$ to about $0.931$ and mean optimized accuracy from $0.875$ to about $0.921$,
+while the advantage over random selection falls from $+0.020$ to $+0.004$. Both
+observations reflect the same mechanism: the headroom available to any selector, taken to
+be the accuracy that random compression gives up relative to Full, shrinks as the
+representation improves, because random selection rises toward Full. The task of the
+optimizer, which is to recover part of that headroom, becomes neither easier nor harder,
+but there is less left to recover. The methodological consequence is direct: the advantage
+over random selection is the wrong quantity by which to choose an encoding, and the better
+scientific choice is the encoding with higher absolute accuracy and lower compression
+damage. On that basis Gaussian placement is adopted as the headline tabular encoding,
+with quantile placement a near-equivalent and fully distribution-free alternative, and the
+small difference between them is not interpreted as decisive.
+
+The same quantity explains what otherwise looks like erratic behaviour. Read as raw
+accuracy differences, the results in Table~\ref{tab:wilcoxon-n30} range from $-0.0111$ to
+$+0.0870$, a spread of two orders of magnitude, which invites the reading that the method
+is unreliable. That reading conflates two different things, because what varies between
+cells is not primarily the quality of the selection but the amount of accuracy there is to
+recover at all. Defining the headroom of a cell as $\mathrm{Full} - \mathrm{Random}$, the
+ceiling on what any selection method could contribute, the share actually recovered is
+
+\begin{equation}
+    \text{captured} \;=\;
+    \frac{\mathrm{QUBO} - \mathrm{Random}}{\mathrm{Full} - \mathrm{Random}} .
+    \label{eq:captured}
+\end{equation}
+
+Within the operating range established in Section~\ref{sec:main-results}, meaning $\kappa
+\le 0.8$, the headroom itself varies by a factor of $33$ across cells, from $0.0047$ on the
+near-saturated PenDigits setting under Gaussian placement to $0.1553$ on
+uniform-thermometer Letter Recognition. The captured share does not follow it, staying at
+$33\% \pm 14\%$ with a coefficient of variation of $0.44$ against $1.71$ for the raw gain,
+so normalising by headroom makes the measurement roughly four times more stable
+(Table~\ref{tab:headroom}). The interpretation is that the method recovers about one third
+of whatever is available, and that the cell-to-cell variability is a property of the tasks
+and encodings rather than of the optimizer. The small Gaussian gains that motivated much
+of this analysis are not a failure of selection: on PenDigits at $\kappa=0.8$ the headroom
+is $0.0047$, so even a perfect selector could not have gained more than half a percentage
+point, and the method recovered a normal fraction of it.
+
+\input{tables/headroom_captured}
+
+Two caveats keep this from being oversold. Eq.~\eqref{eq:captured} divides by a quantity
+that approaches zero as the model saturates, so the ratio becomes unstable exactly where
+the raw gain becomes uninformative; at $\kappa = 0.9$ its coefficient of variation rises to
+$6.81$ and individual cells reach $-178\%$, so the captured share is reported only within
+the operating range and treated as undefined outside it. And the ratio is a descriptive
+summary rather than a guarantee, since a one-third recovery rate is an empirical regularity
+over these $18$ cells and not a property derived from the objective.
+
+\label{sec:mild-compression}
+The same mechanism explains why the advantage falls monotonically as $\kappa$ rises and
+turns significantly negative in one cell at $\kappa = 0.9$, and it is worth stating
+because it delimits where the method should be used. The objective trades discriminative
+utility against pairwise redundancy. When many nodes must be discarded, that trade is the
+whole problem: a set of individually strong but mutually correlated nodes is a poor
+choice, and the redundancy term is what steers selection towards a complementary set,
+whereas random selection has no such steering, so the gap between them is wide. When only
+a small fraction is discarded the calculation changes. The optimizer still prefers to drop
+whichever nodes are most redundant with those retained, but a node that is redundant is
+not thereby useless, and may be individually informative and merely correlated with a
+neighbour. Discarding a few such nodes removes real signal, whereas random selection,
+discarding arbitrarily, is as likely to remove a genuinely weak node. At $\kappa = 0.9$
+there is little redundancy left to exploit and the redundancy term is spending its
+influence on nodes that were worth keeping. The negative Satimage cell is consistent with
+this reading, since Satimage has the largest node count of the three tabular datasets at $R
+= 36$ and the smallest class count at $6$, so its discriminators carry the least per-node
+specialization, and removing an eighth of them by a redundancy criterion is where the
+effect should be most visible. The operating range is therefore stated explicitly rather
+than reported as a single aggregate: this is a method for aggressive structural
+compression, significantly better than random selection in $17$ of $18$ cells at $\kappa
+\le 0.8$, falling to $5$ of $9$ at $\kappa = 0.9$, where mild compression is better served
+by random selection or by no selection at all.
+
+\label{sec:knapsack}
+One modelling choice deserves the same treatment, because a reader may reasonably question
+it. The cardinality term counts nodes, but the resource being saved is memory, and under
+the sparse backend nodes are not equal in size, so it is natural to ask whether the
+constraint should be a knapsack on memory, $\lambda ( \sum_r m_r w_r - M )^2$ with $m_r$
+the stored size of node $r$, which reduces to the cardinality penalty exactly when all
+$m_r$ are equal. That variant was implemented, and it is reported here as a negative
+result. Swept across $31$ budget points on the three tabular datasets, the knapsack variant
+is dominated: it is worse at $27$ of them, by $-0.0058$ on average, and it simultaneously
+consumes more memory, at a mean of $51.6\%$ of the stored entries against $49.5\%$ for the
+cardinality term. It is thus not a different point on the accuracy and memory frontier but
+a point below it. Two candidate explanations do not survive measurement. The knapsack term
+does not swamp the redundancy term, since the ratio of redundancy magnitude to constraint
+magnitude is identical in both formulations. Nor does it prefer weak nodes: the rank
+correlation between node size and discriminative utility is negative, between $-0.27$ and
+$-0.32$, so small nodes are in fact the more useful ones. That negative correlation is
+itself the explanation. Because the small nodes are already the high-utility ones, the
+linear utility term selects them without any help from the constraint, so a memory-aware
+constraint is largely redundant with the utility term and buys nothing while adding a
+second, noisier route to the same preference. The spread of node sizes within a class is
+also modest, between $2.7\times$ and $4.0\times$, and the larger spread visible when
+classes are pooled is between-class variation, which a per-class formulation cannot
+exploit. The cardinality term is retained, and the variant is recorded so that the question
+is settled rather than left open.
+
+\subsection{When to Apply the Method}
+\label{sec:when}
+
+Because the benefit varies substantially across settings and the variation is systematic
+rather than noisy, it can be turned into a decision procedure: given a trained model and a
+deployment target, a practitioner should be able to determine before running the optimizer
+whether it will help. Every result in this paper is consistent with a single predictor.
+Define the headroom at a target compression ratio as
+
+\begin{equation}
+    h(\kappa) \;=\; \mathrm{Acc}_{\text{full}} \;-\; \mathrm{Acc}_{\text{random}}(\kappa),
+    \label{eq:headroom-screen}
+\end{equation}
+
+the accuracy that separates the uncompressed model from an uninformed selection at the
+same budget. Obtaining it requires evaluating the trained model once and one random
+selection once, neither of which involves the optimizer, and together they cost a fraction
+of a second on the models studied here. Across the $27$ cells of the tabular study, $h$
+separates the cells where the method significantly beats random selection from those where
+it does not, as Figure~\ref{fig:headroom-predicts} shows.
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Headroom $h(\kappa)$ & Cells & Significant improvement \\
+\midrule
+$h > 0.030$          & $5$  & $5/5$ \hfill $(100\%)$ \\
+$0.010 < h \le 0.030$ & $11$ & $11/11$ \hfill $(100\%)$ \\
+$0.005 < h \le 0.010$ & $5$  & $4/5$ \hfill $(80\%)$ \\
+$h \le 0.005$        & $6$  & $1/6$ \hfill $(17\%)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/characterization/fig_headroom_predicts.pdf}
+\caption{Headroom predicts whether structural selection is worth running. Each point is
+one (encoding, dataset, $\kappa$) cell of the tabular study, $n=30$ seeds. Filled marks
+are cells where QUBO-WiSARD significantly beats random selection; hollow marks are cells
+where it does not. The shaded region is $h \le 0.01$. Every cell to the right of the
+threshold succeeded; the single significantly negative cell lies well inside the shaded
+region. Because $h$ costs two evaluations and no optimization, it can be checked first.}
+\label{fig:headroom-predicts}
+\end{figure}
+
+The rule that follows is simple and, on this evidence, reliable: if $h(\kappa) > 0.01$,
+apply the optimizer, since every one of the sixteen cells above that threshold yielded a
+significant improvement. Below $0.005$ the optimizer is a poor investment, as five of six
+such cells were indistinguishable from random selection and the one significant result
+there was negative. Between the two the outcome is likely but not assured.
+Algorithm~\ref{alg:screening} states the procedure. What it does not contain is as
+important as what it does: no problem is built, no solver is invoked, and no utility or
+redundancy statistics are estimated. It needs one forward pass of the trained model over
+the validation split and one more with a random mask, which is why it can be afforded
+unconditionally. Averaging the random accuracy over a few masks reduces its variance and
+costs proportionally little, since no optimization is involved either way, though the
+single-draw version is what the reported figures use. What makes this practical is that
+headroom is a property of the trained model and the target budget rather than of the
+optimizer, so the screening test can be run first and the optimization skipped when it
+would not pay.
+
+\begin{algorithm}[t]
+\caption{Headroom screening: should the optimizer be run at all?}
+\label{alg:screening}
+\begin{algorithmic}[1]
+
+\Require Trained WiSARD $M$ with $R$ RAM nodes per class, validation set
+$\mathcal{D}_{val}$, target compression ratio $\kappa$, threshold $\tau = 0.01$
+
+\Ensure Decision: run the structural optimizer, or keep the random assignment
+
+\State $k \gets \max(1, \lfloor \kappa R \rfloor)$
+\State $a_{\text{full}} \gets \mathrm{Accuracy}(M, \mathcal{D}_{val})$
+  \Comment{all $R$ nodes active}
+
+\State $\mathbf{w} \gets$ a uniformly random mask retaining $k$ of the $R$ nodes per class
+\State $a_{\text{rand}} \gets \mathrm{Accuracy}(M_{\mathbf{w}}, \mathcal{D}_{val})$
+  \Comment{same budget, uninformed choice}
+
+\State $h \gets a_{\text{full}} - a_{\text{rand}}$
+  \Comment{headroom: what any selector could recover}
+
+\If{$h > \tau$}
+    \State \Return \textsc{Run} \Comment{$16/16$ such cells improved significantly}
+\ElsIf{$h \le \tau/2$}
+    \State \Return \textsc{Skip} \Comment{$5/6$ such cells were indistinguishable from random}
+\Else
+    \State \Return \textsc{Marginal} \Comment{likely but not assured; decide on solver budget}
+\EndIf
+
+\end{algorithmic}
+\end{algorithm}
+
+Headroom is itself largely determined by how aggressively the model is compressed, which
+gives a second and coarser rule. Aggregating over encodings and datasets, the mean
+advantage over random selection is $+0.0168$ at $\kappa = 0.6$, significant in all nine
+cells, $+0.0084$ at $\kappa = 0.8$, significant in eight, and $+0.0021$ at $\kappa = 0.9$,
+significant in five. Removing around $40\%$ of the nodes is where the optimization is most
+clearly worth running, and removing $10\%$ is where it is not. This is a consequence of
+the mechanism rather than a defect: with few nodes to discard there is little scope for a
+bad choice, and therefore little for a good choice to recover.
+
+Two model properties govern whether the pairwise term contributes beyond a ranking, and
+both are measurable in advance. The mean pairwise redundancy among the nodes of a
+discriminator determines how much a complementarity-aware selection can recover, so
+Satimage at $\bar{\rho} \approx 0.30$ is where the quadratic objective significantly
+outperforms greedy top-$k$, while PenDigits and Letter Recognition at $\bar{\rho} \approx
+0.22$ are where a ranking suffices. Satimage also has the largest number of nodes per
+discriminator, at $R = 36$ against $16$, and more nodes means more pairs, hence more
+redundancy structure for the quadratic term to exploit and also a larger problem to solve;
+the two effects point in opposite directions for cost but the same direction for benefit.
+Combining these with the deployment constraint gives the practical summary in
+Table~\ref{tab:when-to-apply}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{When QUBO-WiSARD is worth applying, on the evidence of this study.}
+\label{tab:when-to-apply}
+\begin{tabular}{lll}
+\toprule
+Condition & Favourable & Unfavourable \\
+\midrule
+Headroom $h(\kappa)$        & $> 0.01$              & $< 0.005$ \\
+Compression ratio $\kappa$  & $\le 0.8$             & $\ge 0.9$ \\
+Model accuracy              & below saturation      & near ceiling \\
+Redundancy $\bar{\rho}$     & high (ranking loses)  & low (ranking suffices) \\
+RAM nodes $R$               & many                  & few \\
+Deployment                  & memory-bound, or $>10^{6}$ queries & one-shot use \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All results in this paper are for multi-class classification. This is a real restriction,
+and its origin is worth stating precisely because it determines what would be needed to
+lift it. Of the three terms in the objective, two are task-agnostic: redundancy is a
+correlation between per-node activation profiles and refers only to the behaviour of the
+model, and the cardinality term refers only to the budget, so neither uses class labels.
+The discriminative utility is the single task-specific component, defined as an activation
+margin between the positive and negative examples of a class, which presupposes a
+categorical target. Extending to regression therefore requires replacing the utility and
+nothing else. The natural analogue is a variance-reduction score, measuring how much the
+addressed value distribution of a node narrows the conditional variance of the target,
+which is the criterion used for splits in regression trees, or the mutual information
+between the address of a node and a discretised target. The regression WiSARD variants
+that store per-address counters and partial sums supply exactly the statistics such a score
+would need. This has not been implemented or evaluated here and no claim is made about how
+it would perform; the point is only that the structural obstacle is absent, since a
+regression model has no per-class discriminators and would therefore be optimized by a
+single problem rather than $C$ of them. The same argument applies to sequential and
+multimodal settings, with one additional observation in favour: a multimodal model with
+separate banks per modality has redundancy across modalities, which is precisely the
+structure the pairwise term expresses and which a per-modality ranking cannot see. On the
+analysis of Section~\ref{sec:mechanism} that is the setting where the quadratic formulation
+should matter most, and it is a prediction this work does not test.
+
+A related conclusion concerns the design of the classifier itself. There is no single
+universal configuration. The formulation is general and applies unchanged to any trained
+discriminator, but the representation must be matched to the data domain, because the
+encoding and address size jointly determine both accuracy and the very existence of a
+non-trivial optimization problem. For high-dimensional image inputs the uniform
+configuration at $T=3$ and $a=28$ yields $84$ nodes per class and a meaningfully sized
+problem, whereas for low-dimensional tabular inputs the same configuration collapses to a
+single node per class and there is nothing to select. Restoring a meaningful problem
+requires both a higher resolution and a smaller address size, together with a data-adaptive
+threshold placement. The optimization method and the representation are therefore separate
+design concerns: the former transfers across domains, and the latter must be designed for
+the input distribution at hand.
+
+That separation also has a hardware reading. The variables are nodes rather than individual
+input features, and the number of couplers grows quadratically, so the architecture
+controls the size of the optimization problem before optimization begins: the address size
+sets the node count, and the sparse memory representation makes large address sizes, and
+hence small variable counts, practical by removing the dense storage cost. This yields
+compact per-class problems whose size is a deliberate design outcome rather than a fixed
+consequence of the data. The formulation is naturally an Ising
+problem~\citep{lucas2014ising,glover2019tutorial}, since every variable is a physically
+meaningful binary decision and no auxiliary variables are needed beyond the quadratic
+cardinality penalty. The present experiments are classical simulated annealing experiments
+and no quantum advantage is claimed; the contribution is that the selection problem
+produces a compact, hardware-compatible formulation. This suggests a co-design perspective
+on hardware-aware machine learning, in which the classifier architecture is chosen so that
+the induced optimization problem matches the capabilities of the target solver. The small
+tabular instances at $R=16$ are plausible first proof-of-concept candidates for quantum
+annealing~\citep{johnson2011quantum,mcgeoch2020dwave} or QAOA-style
+pipelines~\citep{farhi2014qaoa}, and the image instances at $R=84$ are more demanding but
+remain a useful benchmark for classical or hybrid solvers. Testing these instances on
+physical hardware is left to future work.
+
+\subsection{Limitations and Threats to Validity}
+\label{sec:limitations}
+
+This subsection collects the limitations in one place, stating them as concretely as the
+evidence allows and separating those established by measurement from those that were not
+tested.
+
+Four limitations follow from the measurements themselves. The method has an operating
+range, and it is narrower than the framing of a general compression technique would
+suggest: the advantage over random selection decays monotonically with the compression
+ratio and loses significance in four of nine cells at $\kappa = 0.9$, with one cell
+significantly negative, so applied to mild compression the method is at best equivalent to
+random selection and can be worse. The benefit is bounded by headroom, which is a property
+of the task rather than of the method: within the operating range the method recovers
+$33\% \pm 14\%$ of the available gap, and the gap itself varies by a factor of $33$ across
+cells, so on a near-saturated configuration there is little to recover no matter how good
+the selection, and an absolute accuracy gain is not by itself an informative measure of the
+optimizer. Better representations shrink the measured advantage, since the Gaussian and
+quantile thermometers raise Full, random, and optimized accuracy together and thereby
+compress the gap even as absolute accuracy improves, so any comparison of selection methods
+is conditional on the encoding and gains reported under a weak encoding should not be read
+as gains that would survive a strong one. And a memory-aware constraint does not help, the
+knapsack variant being dominated at $27$ of $31$ budget points, which is reported because
+the cardinality term is a modelling choice a reader may reasonably question. Transfer to
+another model family is mechanical but not automatically beneficial: the objective runs
+unchanged on random forest pruning and gains nothing there, at $+0.0002$ with $p = 0.43$,
+because those forests have almost no pruning headroom, so generality of the formulation and
+usefulness in a given application are separate claims and only the first is established for
+model families beyond WiSARD.
+
+The scope of the study is limited in four further respects. The tabular protocol covers
+three datasets with $6$ to $26$ classes and $16$ to $36$ raw features and the image
+protocol covers two, so no claim is made about high-dimensional inputs beyond the
+$784$-pixel image case, about regression, about sequential data, or about datasets with
+severe class imbalance. All results use one solver at one budget, simulated annealing at
+$500$ reads and $2000$ sweeps, fixed in advance and not tuned per instance; because the
+solver accounts for over $99\%$ of the optimization cost, a different solver or budget
+would change the cost figures substantially. Solver optimality is settled only where it
+could be checked: exhaustive enumeration of the $2^{16}$ feasible points confirms that
+simulated annealing reached the exact minimum in all $140$ cells at $R = 16$, so the
+comparisons at that size measure the formulation rather than the annealer, but enumeration
+is infeasible for Satimage at $R = 36$ and for the image protocol at $R = 84$, and for
+those sizes optimality is inferred rather than verified. No quantum-hardware execution is
+reported: the formulation is compatible with Ising machines and quantum annealers and that
+mapping is discussed above, but every number in this paper comes from a classical solver,
+and no quantum speedup is claimed, measured, or implied. Statistical power is also unequal
+across protocols, since the tabular encoding study uses $30$ seeds and supports
+significance testing whereas the image protocol and the resolution study use five, where
+the minimum achievable two-sided $p$ is $0.0625$, so their results are reported as effect
+sizes and win counts only.
+
+Three threats to validity remain. The train, validation, and test partition is held fixed
+across seeds so that the seed varies only the tuple assignment and the random baseline,
+which isolates the effect of interest but means the reported variance reflects model
+initialization rather than sampling variability of the data; a cross-validated protocol
+would estimate the latter and is not performed here. Both the utility and the redundancy
+are estimated on the validation split, which is also used to fix the compression budget,
+and although the test set is untouched throughout so the accuracy estimates are unbiased,
+the selection is tuned on a set of finite size and a larger validation split would give
+less noisy utilities. Finally, the Gaussian thermometer is adopted as the headline tabular
+encoding on the basis of the same ablation later used to report results; this is mitigated
+by reporting all three encodings in full in Table~\ref{tab:wilcoxon-n30} rather than only
+the selected one, so the reader can see the effect of the choice, but the choice was
+nonetheless made after seeing the data.
+% TODO: the redundancy-component (objective ablation) evidence exists only for the
+% image experiments (paper/ exp06) and is not yet migrated into paper_fullpaper; when
+% migrated it can substantiate the role of the redundancy term more directly.
+
+\label{sec:future}
+Several directions follow naturally. The benchmark can be broadened to additional image
+and tabular datasets, and the comparison strengthened by adding non-QUBO structural
+baselines such as magnitude-based or saliency-based
+pruning~\citep{han2015deep,li2017pruning,frankle2019lottery} and standard feature-selection
+methods. A sensitivity analysis of the objective coefficients, and alternative
+information-theoretic or probabilistic utility and redundancy measures, may further improve
+selection quality. Optimizing all class discriminators jointly rather than independently is
+a natural extension that trades a larger problem for potentially richer cross-class
+structure. On the hardware side, the compact per-class instances invite execution on
+physical quantum annealers~\citep{johnson2011quantum,mcgeoch2020dwave} or QAOA simulators
+and devices~\citep{farhi2014qaoa}, starting from the small tabular instances at $R=16$. And
+because the formulation requires only a set of discrete structural components with a
+utility and a pairwise redundancy, it may generalize to other weightless architectures and,
+more broadly, to other structural-selection problems.

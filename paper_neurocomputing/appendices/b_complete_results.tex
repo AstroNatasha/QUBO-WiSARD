@@ -1,0 +1,92 @@
+\section{Complete Results}
+\label{app:results}
+
+This appendix collects the supporting tables for the design decisions described in
+Section~\ref{sec:setup}, together with the complete result tables that the main text
+summarises. The primary results, namely the recommended-protocol table, the Wilcoxon
+tests, the aggressive-compression sweep, the redundancy check, the sensitivity and
+calibration of the redundancy weight, the cost tables, and the transfer to random forests,
+are presented in Section~\ref{sec:results} and are referenced rather than duplicated, so
+that each table and its label appears exactly once.
+
+The response function was chosen first, since it affects accuracy without affecting the
+optimization problem at all. Table~\ref{tab:response} reports the uncompressed accuracy
+under the two readouts at the image configuration. Because the objective depends only on
+the selection variables and not on the inference rule, both readouts define the same
+problem of $84$ variables and $3486$ couplers per class, and only the classifier output
+differs.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Uncompressed WiSARD accuracy under the two response functions at the image
+configuration ($T=3$, $a=28$; mean over 5 seeds). Because the QUBO operates only on RAM
+selection, both responses yield the same optimization problem ($R=84$ variables, $3486$
+couplers per class); only the classifier readout differs.}
+\label{tab:response}
+\begin{tabular}{lccc}
+\toprule
+Dataset & Count response & Binary response & $\Delta$\\
+\midrule
+EMNIST & $0.6907$ & $\mathbf{0.9484}$ & $+0.2577$\\
+MNIST  & $0.5840$ & $\mathbf{0.9183}$ & $+0.3343$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The image resolution was then selected over $T\in\{1,2,3\}$ at $a=28$ with uniform
+placement, reported in Table~\ref{tab:encoding_study}. Increasing the resolution enlarges
+the effective dimensionality and therefore the node count, raising accuracy modestly while
+the coupler count grows quadratically.
+
+\input{tables/encoding_study}
+
+For tabular inputs the resolution was raised and the address size lowered in order to
+restore a non-degenerate problem. Table~\ref{tab:tabular-t15-vs-t20} compares $T=15$ and
+$T=20$ at $a=20$ and shows the higher resolution lifting the uncompressed, random, and
+optimized accuracies together while leaving the advantage over random selection
+essentially unchanged, which is the first appearance of the distinction between
+representation quality and selection quality developed in Section~\ref{sec:discussion}.
+
+\input{tables/t15_vs_t20_comparison}
+
+Threshold placement was then compared at fixed $T=20$ and $a=20$, where the uniform,
+quantile, and Gaussian thermometers induce identical problem sizes and differ only in where
+the thresholds sit, so any accuracy difference is attributable purely to representation
+quality. Table~\ref{tab:encoding-comparison} gives the per-dataset means and
+Figure~\ref{fig:full_by_encoding} the corresponding uncompressed accuracies;
+Table~\ref{tab:encoding-ablation} gives the full breakdown by dataset and compression
+ratio.
+
+\input{tables/final_recommended_results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/encoding_ablation/fig1_full_by_encoding.pdf}
+\caption{Full WiSARD accuracy by thermometer encoding at $T=20$, $a=20$ (mean $\pm$ std
+over 30 seeds). All three encodings induce the same QUBO size; only threshold placement
+differs. Gaussian and quantile placement substantially improve representation quality,
+most dramatically on Letter Recognition.}
+\label{fig:full_by_encoding}
+\end{figure}
+
+\input{tables/encoding_ablation_summary}
+
+For completeness, Table~\ref{tab:tabular-t20-a20} additionally reports the tabular results
+under the uniform thermometer at $T=20$ and $a=20$, shown per dataset and compression
+ratio. These are the tabular results before switching to the Gaussian encoding, and they
+are the baseline against which the Gaussian and quantile encodings are compared in the
+ablation.
+
+\input{tables/tabular_summary}
+
+The tabular encoding study reports the mean over 30 random seeds, while the image protocol
+and the resolution study use five. Because the significance claims rest on paired per-seed
+differences, Table~\ref{tab:app-per-seed} summarises the distribution of those differences
+rather than only their mean, giving for each of the 27 cells the quartiles of the gain over
+random selection across the 30 seeds and the fraction of seeds on which the optimizer wins.
+Across all $810$ per-seed comparisons the median gain is $+0.0032$ and the optimizer wins
+on $71.7\%$ of them. The complete per-seed values are in the detailed files listed in
+Appendix~\ref{app:repro}.
+
+\input{tables/per_seed_distribution}

@@ -1,0 +1,517 @@
+\section{Results}
+\label{sec:results}
+
+This section reports what the formulation achieves under the two protocols established in
+Section~\ref{sec:setup}. Throughout, the uncompressed classifier is the upper reference
+rather than a competitor to be surpassed, and the decisive comparison is against random
+selection at the same budget, so any advantage measures the quality of structural
+selection and not an increase in model capacity. All optimization uses classical simulated
+annealing via \texttt{dwave-neal}; no quantum-hardware execution is reported. Reported
+values are means over random seeds, 30 for the tabular study on which the statistical
+claims rest and five for the image protocol. Results are read along four axes:
+representation quality, given by Full accuracy; selection quality, given by the gain over
+random selection at fixed $\kappa$; compression damage, given by the loss against Full;
+and optimization cost, given by variables, couplers, and solve time. The section reports
+the main comparison first, then examines whether the quadratic term is doing the work
+attributed to it, then the cost of running the method, and finally how far it carries
+beyond WiSARD.
+
+\subsection{Main Comparison and the Role of the Compression Ratio}
+\label{sec:main-results}
+
+Two domain-specific protocols are evaluated at compression ratios
+$\kappa\in\{0.6,0.8,0.9\}$, both using the standard binary response, the sparse memory
+backend, and simulated annealing. The image protocol covers MNIST and EMNIST Digits with a
+uniform thermometer at $T=3$ and $a=28$, giving $R=84$ variables and $3486$ couplers per
+class. The tabular protocol covers PenDigits, Letter Recognition, and Satimage with a
+Gaussian thermometer at $T=20$ and $a=20$, giving $R=16$ variables and $120$ couplers for
+the first two and $R=36$ variables and $630$ couplers for Satimage. The quantile
+thermometer is a near-equivalent, distribution-free alternative rather than the headline
+tabular encoding. Table~\ref{tab:final-protocol} consolidates the results for both domains
+and Figure~\ref{fig:final_accuracy} shows the corresponding accuracies at $\kappa=0.8$.
+
+\input{tables/final_protocol_table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/final_decision/fig1_final_accuracy.pdf}
+\caption{Full vs.\ Random vs.\ QUBO accuracy at $\kappa=0.8$ under the recommended
+protocols (image: uniform $T=3$, $a=28$; tabular: Gaussian $T=20$, $a=20$). Full is the
+uncompressed upper reference; QUBO-WiSARD is compared against Random at the same RAM
+budget.}
+\label{fig:final_accuracy}
+\end{figure}
+
+Under the image protocol, QUBO-WiSARD preserves almost all of the uncompressed accuracy
+while removing roughly one node in five. At $\kappa=0.8$, retaining $67$ of $84$ nodes for
+a reduction of about $20\%$, EMNIST Digits gives Full $0.9484$, QUBO $0.9464$, and Random
+$0.9447$, a compression damage of only $0.0020$ and a selection advantage of $+0.0017$;
+MNIST gives Full $0.9183$, QUBO $0.9150$, and Random $0.9109$, a damage of $0.0033$ and an
+advantage of $+0.0041$. The method therefore retains essentially Full-level accuracy under
+moderate compression while outperforming random selection at the same budget. The
+advantage is modest at this setting because the classifier is already near saturation,
+leaving little headroom for selection to recover. It is larger under stronger compression,
+where the optimizer exceeds random selection by $+0.0047$ on EMNIST and $+0.0130$ on MNIST
+at $\kappa=0.6$, and smallest under mild compression. That monotonic pattern, in which
+selection matters more as more nodes are removed, recurs in the tabular results.
+
+Under the tabular protocol with 30 seeds, QUBO-WiSARD beats random selection in seven of
+the nine dataset and budget settings at $p<0.05$, and the two remaining settings are both
+at $\kappa=0.9$ and are statistically indistinguishable from random rather than worse than
+it. The per-dataset picture reflects how much headroom each task leaves. Letter
+Recognition is the clearest case: with $26$ classes and Full accuracy near $0.914$,
+aggressive compression genuinely stresses the classifier, so informed selection matters
+most, and at $\kappa=0.6$ the optimizer reaches $0.8784$ against $0.8606$ for random
+selection, an advantage of $+0.0178$ on all $30$ seeds at $p<0.0001$ while removing about
+$42\%$ of the nodes; it wins significantly at every ratio, by $+0.0178$, $+0.0078$, and
+$+0.0032$. PenDigits is close to saturation at Full accuracy near $0.986$, so both random
+and optimized selection already sit near Full and the advantage shrinks as compression
+relaxes, giving $+0.0036$ at $p=0.001$, $+0.0011$ at $p=0.027$, and $-0.0000$ at $p=0.74$
+across the three ratios; at the mildest setting there is simply no accuracy left for either
+strategy to recover. Satimage gains are small but significant under compression, at
+$+0.0020$ with $p=0.036$ and $+0.0019$ with $p=0.017$, and vanish at $\kappa=0.9$ with
+$-0.0003$ at $p=0.75$, where only four of $36$ nodes are removed. The overall reading
+matches the image results: accuracy is preserved better than under random selection at a
+matched budget, and the advantage concentrates where compression is aggressive or the task
+is hard. Both non-significant cells sit at the mildest ratio, and the same boundary appears
+across all three encodings, so it is a property of the operating point rather than of any
+one dataset; Section~\ref{sec:discussion} gives the mechanism.
+
+Because the optimizer and the random baseline are evaluated on identical seeds and
+budgets, the per-seed difference is paired and can be tested directly at 30 seeds.
+Table~\ref{tab:wilcoxon-n30} reports a two-sided Wilcoxon signed-rank test for all $3
+\times 3 \times 3 = 27$ combinations of encoding, dataset, and compression ratio.
+Twenty-two of the $27$ cells are significant at $p<0.05$, $21$ in favour of QUBO-WiSARD
+and one against it. The strongest cells are unambiguous: under uniform placement on Letter
+Recognition the method wins on all $30$ seeds at every ratio, with mean gains of $+0.0870$,
+$+0.0470$, and $+0.0243$ and $p<0.0001$ throughout.
+
+\input{tables/wilcoxon_n30}
+
+The more informative pattern is how the advantage varies with the compression ratio.
+Aggregating across encodings and datasets gives the following.
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+$\kappa$ & mean QUBO $-$ Random & cells significant at $p<0.05$\\
+\midrule
+$0.6$ (remove $\approx 42\%$) & $+0.0168$ & $9/9$\\
+$0.8$ (remove $\approx 25\%$) & $+0.0084$ & $8/9$\\
+$0.9$ (remove $\approx 12\%$) & $+0.0021$ & $5/9$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The trend is monotone in both columns: the more aggressive the compression, the larger the
+advantage of principled selection and the more consistently it is detectable. At $\kappa =
+0.6$ the method wins in every one of the nine configurations tested, with significance in
+all nine. At $\kappa = 0.9$, where only about an eighth of the nodes are removed, the mean
+advantage falls by nearly an order of magnitude and four of the nine cells are
+indistinguishable from random selection. Figure~\ref{fig:gain-by-kappa} shows the same
+picture cell by cell.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/characterization/fig_gain_by_kappa.pdf}
+\caption{The advantage over random selection concentrates where compression is
+aggressive. Each point is one (encoding, dataset) cell at the given $\kappa$, $n=30$
+seeds; filled marks are significant at $p<0.05$, hollow marks are not, and the horizontal
+bar is the group mean. Both the mean advantage and the proportion of significant cells
+fall monotonically as fewer RAM nodes are removed.}
+\label{fig:gain-by-kappa}
+\end{figure}
+
+This resolves an apparent weakness in the aggregate numbers. Read as a single average, the
+Gaussian gain over random selection looks small; read against $\kappa$, it is small
+precisely where the method has least to do. The regime the method is designed for, in
+which a substantial fraction of the memory is discarded, is also the regime in which it is
+most clearly better than choosing at random. One cell runs the other way and is reported
+rather than set aside: under uniform placement on Satimage at $\kappa = 0.9$, the method is
+significantly worse than random selection, by $-0.0112$ with $9/30$ wins at $p = 0.0019$,
+with the corresponding quantile cell trending the same way at $-0.0012$ and $p = 0.061$.
+The mechanism is taken up in Section~\ref{sec:discussion}.
+
+The grid reported so far stops at $\kappa = 0.6$. Since the advantage grows monotonically
+as more nodes are removed, that boundary sits at the edge of the regime the method is for
+rather than inside it, and it understates what the method does.
+Table~\ref{tab:aggressive} extends the ratio to $\kappa = 0.2$, at which four fifths of
+the nodes are discarded and the retained model holds roughly a fifth of the stored
+entries. The trend continues and steepens: on Letter Recognition the advantage over random
+selection reaches $+0.1427$, an order of magnitude beyond anything visible on the original
+grid, and every dataset shows its largest gain at its most aggressive setting.
+
+\input{tables/aggressive_kappa}
+
+The same extension settles the comparison against a greedy ranking that
+Section~\ref{sec:mechanism} would otherwise leave conditional. At $\kappa = 0.2$ the
+optimizer exceeds top-$k$ by $+0.0580$ on Letter Recognition and $+0.0197$ on PenDigits,
+and the margin shrinks monotonically as compression relaxes until the two become
+indistinguishable near $\kappa = 0.6$. This is obtained at the published $\beta = 0.2$,
+with no tuning of any kind. The reading is that the earlier near-tie was an artefact of
+where the comparison was made. Selecting a complementary subset and selecting the
+individually strongest nodes give similar answers when almost everything is kept, because
+there is little scope for the choice to differ, and they diverge exactly when the budget
+forces a genuine choice, which is the regime a compression method is used in.
+
+Every result in this paper comes from a heuristic solver run at a fixed budget that was
+never tuned per instance. If that solver failed to reach the minimum, the comparison
+against random selection would be partly measuring the annealer rather than the
+formulation, and nothing in the preceding paragraphs would separate the two. For
+discriminators with $R = 16$ nodes the question is decidable by enumeration, since the
+feasible set contains $2^{16} = 65{,}536$ points and the true minimum can be computed
+exactly and compared against what the annealer returned. Across the $140$ combinations of
+seed and compression ratio on PenDigits and Letter Recognition, simulated annealing reached
+the exact optimum in every case, with residual differences of order $10^{-13}$, which is
+floating-point noise rather than optimization error. The comparisons in this paper are
+therefore reported as properties of the objective. The check does not extend to Satimage
+at $R = 36$ or to the image protocol at $R = 84$, where enumeration is infeasible, and for
+those the only available observation is that the same solver and budget are exact wherever
+they can be tested, which is evidence rather than proof.
+
+\subsection{Does the Pairwise Term Do Its Job?}
+\label{sec:mechanism}
+
+The redundancy term is the only reason this objective is a quadratic problem rather than a
+sort. Drop it and the problem collapses, since maximising $\sum_r U_{c,r} w_r$ under a
+cardinality constraint is solved exactly by keeping the $k$ highest-utility nodes, in
+$\mathcal{O}(R \log R)$ time and with no solver at all. The quadratic term is what turns a
+ranking problem into a set-selection problem, and it is therefore the part of the
+formulation that has to earn its place. This subsection tests it directly, first asking
+whether the term does what it was designed to do, which is a question about the selected
+sets rather than about accuracy, and then asking when doing so translates into better
+classification.
+
+The motivating observation is that discriminative utility and redundancy are different
+properties, and that a set of individually strong nodes need not be a strong set. Two nodes
+that both fire reliably for class $c$ contribute twice to the cost of the discriminator
+and once to its evidence if they fire on the same inputs. A ranking cannot express this,
+because it scores each node in isolation, whereas a pairwise objective can. Three
+selections are therefore compared at the same budget $k$: the full objective; top-$k$,
+which keeps the $k$ nodes of highest utility and ignores redundancy entirely, and is
+exactly the $\beta = 0$ limit of that objective; and random selection. Top-$k$ is the
+baseline that matters here, and it is not a strawman but a strong, cheap, and entirely
+reasonable selector. If the quadratic formulation cannot be distinguished from it, it is
+unnecessary.
+
+For a selected set $S$ the mean pairwise redundancy among its members is
+
+\begin{equation}
+    \bar{\rho}(S) = \frac{2}{|S|(|S|-1)} \sum_{r<s \,\in\, S} \rho_{r,s},
+    \label{eq:rhobar}
+\end{equation}
+
+which is measured alongside the mean utility $\bar{U}(S)$. A selector that is working
+should reach a lower $\bar{\rho}$ than top-$k$ without giving up utility. That is what
+happens, in every configuration tested (Table~\ref{tab:redundancy-check},
+Figure~\ref{fig:redundancy-paired}). The optimized selection is consistently less
+redundant than the ranking while retaining essentially the same mean utility: $\bar{U}$
+differs by roughly $0.004$, well under one percent, whereas $\bar{\rho}$ falls by up to
+$0.015$. Random selection, as expected, is both the most redundant and by far the least
+useful. The mechanism therefore works as designed, and this is established without
+reference to accuracy at all. Given the same budget and the same utilities, the quadratic
+term finds a genuinely more complementary set of memory nodes.
+
+\input{tables/redundancy_check}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/characterization/fig_redundancy_paired.pdf}
+\caption{The pairwise term selects more complementary sets. Each point is one
+(dataset, $\kappa$) configuration; the axes are the mean redundancy $\bar{\rho}$ among
+the nodes selected by the QUBO and by greedy top-$k$ respectively. All nine points lie
+below the diagonal, so the QUBO selection is less redundant in every configuration, at a
+mean utility cost of $0.26\%$.}
+\label{fig:redundancy-paired}
+\end{figure}
+
+Whether a less redundant set classifies better is a separate question, and the answer is
+not uniformly yes. Measured against top-$k$ on accuracy, the optimizer wins clearly on
+Satimage and is statistically indistinguishable on PenDigits and Letter Recognition. The
+pattern is not arbitrary, as ordering the datasets by how much redundancy their
+discriminators contain in the first place makes clear.
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Dataset & $R$ & mean $\rho$ over all pairs & QUBO $-$ top-$k$ accuracy \\
+\midrule
+PenDigits          & $16$ & $\approx 0.22$ & $-0.0022$ \\
+Letter Recognition & $16$ & $\approx 0.22$ & $-0.0010$ \\
+Satimage           & $36$ & $\approx 0.30$ & $\mathbf{+0.0048}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Satimage has both the largest number of nodes per discriminator and the highest overall
+redundancy among them, and it is the dataset on which reducing redundancy pays. This is
+the expected ordering rather than a surprise, since the pairwise term can only recover
+accuracy that redundancy was costing, so its benefit is bounded by how much redundancy is
+present. The shape of the argument recurs in Section~\ref{sec:discussion}, where the
+advantage over random selection is bounded by the headroom between Full and random
+accuracy. The two are the same kind of statement at different levels: against random
+selection, what is available to recover is the accuracy lost by choosing badly, and
+against a ranking, what is available to recover is the accuracy lost to redundancy
+specifically. In both cases the method recovers a fraction of what is there, and what
+varies between datasets is how much is there.
+
+The comparison above uses the published $\beta = 0.2$ throughout. That value was fixed
+early, on the image protocol, and carried unchanged into every subsequent experiment, so it
+is worth asking whether the near-tie against top-$k$ on two of three datasets is a property
+of the formulation or of that one number. Table~\ref{tab:beta-sweep} sweeps $\beta$ over
+$\{0, 0.2, 0.5, 1, 2\}$ at two address sizes, which also varies the node count without
+touching the data. The $\beta = 0$ column is a useful control, since it is the pure-utility
+objective and therefore reproduces top-$k$ by construction, so its entries measure only
+solver noise, which they confirm to be small.
+
+\input{tables/beta_sweep}
+
+Two things are visible. First, $\beta = 0.2$ is rarely the best choice: across the twelve
+cells the maximum sits at $0.5$ or $1.0$ more often than at $0.2$, and the value of moving
+there is not negligible, since on Satimage with $R = 72$ the difference between $\beta =
+0.2$ and $\beta = 0.5$ is $+0.0207$ at $\kappa = 0.8$. Second, and more interestingly,
+where the pairwise term pays tracks the node count. The two cells with the largest
+advantage over top-$k$ are both Satimage at $a = 10$, where each discriminator has $R = 72$
+nodes, the largest configuration tested, while the cells where it never helps are Letter
+Recognition at $a = 10$, whose selections the ranking already handles. This restates the
+earlier prediction in a second, independent way: more nodes means more pairs, hence more
+redundancy structure available, hence more for a quadratic objective to exploit than a
+ranking can reach.
+
+These numbers are a sensitivity analysis and not results. Table~\ref{tab:beta-sweep}
+reports test accuracy at each $\beta$, and reading the best column off it and presenting
+that as the performance of the method would be selection on the test set. The resulting
+figure would not be attainable by any practitioner who did not already know the test
+labels, and it would overstate the method by exactly the amount that a free choice over
+five candidates is worth. The table is therefore treated as an upper bound, and $\beta =
+0.2$ is kept everywhere else. The legitimate version selects $\beta$ on the validation
+split and touches the test set once.
+
+\label{sec:beta-calibrated}
+For every seed and configuration the problem is solved once per candidate $\beta \in \{0,
+0.2, 0.5, 1, 2\}$, the candidate with the highest validation accuracy is selected, and
+that single selection is evaluated on the test set. The test set is therefore used exactly
+as it is under the fixed-$\beta$ protocol, once and at the end, and the two are directly
+comparable. The baselines receive no calibration, since top-$k$ has no hyperparameter to
+tune and extending a free choice to one method and not to the comparison would tilt it, so
+where the calibrated optimizer still wins, it wins under a protocol harder on it than a
+symmetric one would be.
+
+\input{tables/beta_calibrated}
+
+Calibration lifts the advantage over the ranking from $+0.0017$ at the fixed $\beta = 0.2$
+to $+0.0067$, significant in six of the twelve configurations and negative in none. The
+two largest margins are again the two Satimage cells at $R = 72$, at $+0.0230$ and
+$+0.0271$ with $p < 0.01$ in both, which is the third independent confirmation that the
+pairwise term pays where the number of nodes, and hence the amount of exploitable
+redundancy, is largest. The selected values are informative in themselves. Across all
+cells $\beta^{\star}$ is distributed over the whole candidate range with no dominant mode,
+which is what one expects of a quantity that is not a constant. More tellingly, the
+selection tracks the regime: on Letter Recognition at $a = 10$ the validation split chose
+$\beta = 0$, the pure-utility objective that is the ranking, on five of ten seeds, while on
+Satimage at $a = 10$ it chose $\beta = 0.5$ on six of ten. Given only validation data, the
+procedure recovers the operating-range distinction without being told it exists.
+Calibration is not free, and the cost is reported alongside the benefit: on the two
+Satimage cells at $a = 20$ the calibrated selection is very slightly worse on test than the
+fixed $\beta = 0.2$, by $-0.0009$ and $-0.0008$, which is the expected penalty of choosing
+among five candidates on a finite validation split. The gain is real on average and not
+guaranteed cell by cell.
+
+What this establishes is that the quadratic term performs its function, selecting less
+redundant sets at equal budget and equal utility in every configuration measured, and that
+the quadratic form is the correct formulation of the selection problem. Complementarity is
+a pairwise property and a ranking scores each node in isolation, so no ordering of
+$U_{c,r}$ can express it; the formulation captures what the problem actually is, and
+top-$k$ is recovered exactly as its $\beta = 0$ special case rather than standing outside
+it. How much that formulation buys in practice is governed by $\bar{\rho}$, which is
+measurable before the optimizer is run. On Satimage, the most redundant of the three
+discriminator sets, the advantage over a ranking is significant, whereas on PenDigits and
+Letter Recognition, where redundancy is lower, a ranking captures most of what is
+available. A practitioner can therefore determine in advance which regime a given model is
+in.
+
+\subsection{Cost of Applying the Optimization}
+\label{sec:cost}
+
+A structural compression method is only useful if the cost of computing the compression is
+small relative to the benefit it produces. Applying the method to a trained model requires
+four steps: building the activation tensor on the validation split, computing the
+per-class discriminative utility, computing the pairwise redundancy matrix, and solving
+one problem per class. Table~\ref{tab:opt-cost} decomposes the wall-clock cost of each,
+and the decomposition is lopsided. Everything the method itself contributes, meaning the
+activation tensor, the utility vector, and the redundancy matrix, costs less than
+$0.03$~s in every configuration, which is under one half of one percent of the total. The
+remaining $99.5\%$ is simulated annealing. This is worth stating plainly because it
+determines how the cost scales: it is governed by the solver and by the number of
+variables per class, not by the size of the dataset or by any part of the formulation.
+Measured against training the optimization is expensive in relative terms, since a WiSARD
+trains in roughly $0.02$~s and optimization costs between $297\times$ and $582\times$ that,
+but measured in absolute terms it is small, at between $2.6$~s and $8.0$~s, once, offline,
+for the whole model.
+
+\input{tables/optimization_cost}
+
+The two resources the method saves behave differently and should not be pooled. Memory is
+saved immediately, because selection removes nodes and their stored contents permanently
+and the reduced model occupies its smaller footprint from the moment selection completes,
+with nothing to amortize. Table~\ref{tab:cost-view} reports the retained memory directly
+rather than inferring it from the node count, because the two are not interchangeable:
+under the sparse backend a node stores one entry per distinct address it observed during
+training, and those counts differ by a factor of $2.7$ to $4.0$ within a single
+discriminator, so removing a fixed fraction of nodes frees a variable fraction of memory
+and only the latter is the quantity of interest.
+
+\input{tables/cost_view}
+
+At $\kappa = 0.6$ the retained model holds $54.8\%$ to $56.0\%$ of the stored entries of
+the full model, and the whole compressed model occupies between $64$ and $190$~KiB at six
+bytes per entry. For a deployment target constrained by memory rather than by throughput
+this is the operative benefit, and the optimization cost is paid once at build time. The
+table also quantifies a design choice that is easy to overlook. A dense count table would
+allocate $2^{a}$ slots per class and node pair regardless of how many are ever written, and
+at $a = 20$ that is over a million slots each, whereas the number of distinct observed
+addresses is bounded by the training set size. The sparse backend is consequently between
+$7{,}574$ and $8{,}403$ times smaller than the dense equivalent on these datasets.
+Compression by node selection operates on top of that, and the two are complementary
+rather than alternatives: the backend removes the addresses that were never written, and
+the optimizer removes the nodes that are not worth keeping.
+
+Latency, by contrast, is saved per query and must be amortized. The reduced model predicts
+faster, by $1.13\times$ to $1.71\times$ depending on the compression ratio, but each
+individual query saves only microseconds. Dividing the optimization cost by the per-query
+saving gives the break-even point, at between $1.3$ and $4.9$ million inferences depending
+on dataset and ratio. Below that volume the optimization has not paid for itself in time;
+above it, the saving compounds indefinitely. The operating regime is therefore stated
+rather than a single verdict: the method is appropriate when the model is built once and
+deployed under a memory constraint, or when it is built once and queried on the order of
+$10^6$ times or more, and it is not appropriate for one-shot or low-volume use, where the
+seconds spent optimizing exceed anything the compressed model recovers. Because the cost
+is almost entirely the solver, it is also the component most open to substitution. The
+annealing budget used throughout, of $500$ reads and $2000$ sweeps, was fixed in advance
+and not tuned per instance, and a cheaper budget, a different classical solver, or
+specialized annealing hardware would move the totals in Table~\ref{tab:opt-cost} without
+touching the rest of the method. The reported cost is that of the configuration actually
+run, and is an upper bound rather than an intrinsic property of the formulation.
+
+\subsection{Applicability Beyond WiSARD}
+\label{sec:generality}
+
+The formulation was developed for WiSARD, but nothing in it is specific to weightless
+networks. The objective has three terms and each imposes one requirement on the host
+model. The binary variables must correspond to discrete, removable units, meaning parts of
+the model that can be deactivated individually without retraining, which WiSARD supplies
+as nodes and which excludes any component whose removal invalidates the remaining
+parameters. The linear term needs a per-unit discriminative utility, a score measuring how
+much each unit contributes to separating the classes, and this is the only term that is
+task-specific, since it is defined against class labels. The quadratic term needs a
+pairwise redundancy score, a measure of how similarly two units behave, which in WiSARD is
+the correlation between activation profiles and in general is any correlation between
+per-unit outputs across a held-out set. The cardinality term imposes nothing further, and
+neither redundancy nor cardinality refers to class labels at all, so two of the three terms
+are task-agnostic and adapting the method to a new setting reduces to redefining the
+utility.
+
+A random forest satisfies all three conditions, since trees are removable without
+retraining, per-tree predictive margin gives a utility, and correlation between per-tree
+correctness profiles gives a redundancy. The identical objective, penalty, and solver were
+therefore applied to random forest ensemble pruning, changing only the definitions of $U$
+and $\rho$ and dropping the per-class decomposition, since a forest has a single predictor
+rather than one discriminator per class and therefore yields one problem instead of $C$.
+The transfer is mechanical: no term was added, removed, or reweighted, and the same
+$\alpha$, $\beta$, and $\lambda$ were used. This answers the applicability question in the
+strong form, since the method is not merely analogous to ensemble pruning but is the same
+optimization once the three quantities are supplied.
+Table~\ref{tab:rf-transfer} reports the outcome on the same three tabular datasets, with
+$64$ trees per forest and five seeds. The pipeline runs end to end without modification and
+at comparable cost, at $2.6$~s of annealing per configuration against $2.6$ to $8.0$~s for
+WiSARD, which is the point being demonstrated. What it does not demonstrate is a benefit:
+aggregated over all $45$ paired comparisons, the optimizer beats random tree removal by
+$+0.0002$ with $25/45$ wins and Wilcoxon $p=0.43$, which is indistinguishable from no
+effect.
+
+\input{tables/rf_transfer}
+
+The reason is visible in the headroom column, and it is the same quantity that governs the
+WiSARD results. The mean gap between Full and random accuracy across these cells is
+$0.0013$, with a maximum of $0.0064$, whereas the uniform-thermometer Letter Recognition
+cell that produced the largest WiSARD gain has a headroom of $0.0837$, more than an order
+of magnitude larger. A random forest of $64$ trees is a heavily redundant ensemble whose
+accuracy degrades very slowly under pruning, so discarding $40\%$ of its trees at random
+costs almost nothing and leaves almost nothing for principled selection to recover. The
+experiment therefore confirms transferability and, at the same time, illustrates the scope
+condition: these particular forests are the wrong place to look for a benefit, because
+they are saturated with respect to pruning. This is reported rather than searching for a
+model family on which the transfer happens to look favourable. The claim is that the
+formulation applies wherever the three ingredients exist, and whether it pays in a given
+application is a separate question, answered by the headroom of that application and not by
+the formulation.
+
+\label{sec:bit-selection}
+The same three ingredients exist one stage earlier in the pipeline. Input bits have a
+discriminative utility, given by mutual information with the label, pairs of bits have a
+redundancy, given by correlation across the training set, and the budget is how many bits
+to retain. Substituting these into the identical objective gives a bit-selection method at
+no modelling cost, and thermometer encodings appear to be an ideal target, since
+consecutive bits of one feature are near-monotone transformations of each other, so a
+ranking by marginal utility concentrates its choice on a few features and discards the
+rest. The result is negative, and decisively so. Selecting $140$ to $220$ of the encoded
+bits by this route gives a mean accuracy of $0.786$, against $0.880$ for a ranking and
+$0.826$ for random selection: worse than both baselines, and worse than choosing at random
+by $0.040$. The cause is visible in the composition of the selected sets. The optimizer
+does reduce redundancy as designed, lowering $\bar{\rho}$ on Letter Recognition from
+$0.115$ to $0.060$, but it pays for that reduction with utility, dropping $\bar{U}$ from
+$0.439$ to $0.330$. At this stage that is a bad trade, and sweeping $\beta$ confirms it is
+a monotone one.
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+$\beta$ & Accuracy & $\bar{\rho}$ selected & $\bar{U}$ selected \\
+\midrule
+$0.200$ & $0.7296$ & $0.0598$ & $0.3298$ \\
+$0.050$ & $0.7926$ & $0.0848$ & $0.3884$ \\
+$0.020$ & $0.8416$ & $0.0944$ & $0.4051$ \\
+$0.005$ & $0.8474$ & $0.0994$ & $0.4134$ \\
+$0.000$ & $\mathbf{0.8634}$ & $0.1058$ & $0.4152$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The optimum is $\beta = 0$, the pure-utility objective, which is the ranking. Two distinct
+effects produce this, and separating them is what makes the result informative rather than
+merely discouraging. The first is that redundancy among bits is concentrated rather than
+diffuse. The intuition that thermometer bits are highly redundant is correct for bits of
+the same feature and wrong in aggregate: measured over all pairs, the mean bit redundancy
+is $0.07$ on Letter Recognition, $0.18$ on PenDigits, and $0.21$ on Satimage, which is
+lower than the $0.22$ to $0.33$ measured among nodes, because the overwhelming majority of
+bit pairs come from different features and are uncorrelated. A penalty summed uniformly
+over all pairs is the wrong instrument for redundancy that lives in a small, structured
+subset of them. The second is that $\beta$ does not transfer across problem sizes. The
+redundancy term grows as $\mathcal{O}(k^{2})$ in the number of selected units while the
+utility term grows as $\mathcal{O}(k)$, so selecting $160$ bits gives each unit roughly
+$80$ co-selected partners each contributing $\beta \rho$, whereas selecting $10$ nodes
+gives it about $5$. The same $\beta$ is therefore an order of magnitude more influential in
+the larger problem, and the value calibrated for $R = 16$ over-penalises redundancy by
+roughly $16\times$ when applied to $320$ variables.
+
+This second point is a practical warning that applies to the method as published. The
+coefficients $\alpha = 3.0$, $\beta = 0.2$, and $\lambda = 1.5$ are not universal
+constants: $\beta$ must be rescaled with the number of variables, approximately as $1/k$,
+and carrying them unchanged to a differently sized problem fails silently rather than
+loudly. The failure is reported rather than only the working configuration, because a
+reader applying the method at a different scale would otherwise meet it unaided.
+Applicability is not the same as benefit. Structural selection recovers a share of the
+headroom between the full model and random selection, so its benefit is bounded by that
+headroom and vanishes as the host model approaches saturation, and that bound is a
+property of the method rather than of WiSARD, so it transfers along with the objective.
+The random forest experiments confirm it: on the datasets where the forest is already near
+ceiling, the headroom is negligible and selection recovers nothing distinguishable from
+noise, exactly as observed for WiSARD under the Gaussian encoding. The practical guidance
+is therefore identical across model families, which is to apply structural selection where
+the host model has not saturated and to expect the absolute gain to track the headroom
+rather than the method. This is a scope condition rather than a limitation of any single
+model: a method that recovers a fixed share of available headroom is well characterized,
+and what varies between applications is how much headroom there is to recover.

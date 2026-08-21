@@ -1,0 +1,80 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presented QUBO-WiSARD, a post-training structural compression method for WiSARD
+weightless neural networks. The method treats each RAM node of a trained discriminator as
+a binary decision variable and formulates node selection as a Quadratic Unconstrained
+Binary Optimization problem combining a discriminative utility term, a pairwise redundancy
+penalty, and an explicit cardinality budget, solving one such problem independently per
+class. It does not retrain the classifier and does not modify the stored contents, and
+selects only which already-trained nodes remain active at inference. It is therefore not
+intended to outperform the full uncompressed classifier, which serves as the upper
+reference, and the decisive comparison throughout is against random selection at the same
+budget.
+
+The accompanying design-space study clarified how the front-end governs both accuracy and
+the size of the optimization problem. The standard binary response improves accuracy
+substantially while leaving the problem unchanged, and a sparse memory representation makes
+large address sizes practical by avoiding dense $\mathcal{O}(2^{a})$ allocation. Most
+importantly, no single configuration suits all inputs. The uniform thermometer at $T=3$
+with address size $a=28$ is appropriate for high-dimensional image data but collapses on
+low-dimensional tabular data, where it can leave only a single node per class. Tabular
+inputs instead require a higher resolution and a data-adaptive threshold placement, leading
+to a Gaussian thermometer at $T=20$ and $a=20$ as the headline tabular configuration, with
+a quantile thermometer as a near-equivalent, distribution-free alternative.
+
+The two resulting protocols behave consistently with this picture. Under the image
+protocol, the method preserves accuracy close to the uncompressed model while removing
+roughly one fifth of the nodes, and it exceeds random selection at the same budget. Under
+the tabular protocol it beats random selection significantly in seven of the nine dataset
+and compression settings over $30$ seeds, the two exceptions being at the mildest ratio and
+statistically indistinguishable from random rather than worse than it. Extending the sweep
+to the aggressive compression the method is designed for strengthens this considerably: at
+$\kappa = 0.2$ the advantage over random selection reaches $+0.1427$, and the advantage
+over a greedy ranking, absent under mild compression, becomes clear at $+0.0580$.
+Exhaustive enumeration of the feasible set confirms that simulated annealing attains the
+exact optimum in every case where the check is computationally possible, so these
+comparisons reflect the objective rather than the solver. The encoding study additionally
+showed that a better representation raises the uncompressed, random, and optimized
+accuracies together, so the absolute advantage over random selection may shrink even as
+accuracy improves. Representation quality and selection quality are distinct axes and
+should be interpreted separately.
+
+From an optimization standpoint, the variables correspond to nodes rather than to pixels,
+input features, or numerical weights, and the number of variables per class follows
+directly from the architecture as $R=\lfloor d_{\mathrm{eff}}/a \rfloor$, with couplers
+growing as $R(R-1)/2$. The sparse memory representation and the choice of address size
+therefore give direct control over the size of the resulting instances, yielding compact
+class-specific problems. All experiments use classical simulated annealing; the
+contribution is a formulation of structural compression compatible with the QUBO and Ising
+forms, and no claim of quantum advantage is made.
+
+Several directions remain open, and they are worth distinguishing from the questions this
+paper has already settled. A greedy ranking baseline, a sensitivity analysis of the
+redundancy weight, and a transfer to a second model family are reported here rather than
+deferred, and what follows are the questions they raise. The most immediate concerns the
+objective coefficients. The redundancy weight is shown not to be a transferable constant,
+since it scales with the number of selected units and its published value is rarely
+optimal, but only that coefficient is swept while the other two are held fixed. A joint
+calibration, and a scaling rule derived rather than measured, would remove a
+hyperparameter that currently has to be tuned per problem size. Two structural extensions
+follow from the mechanism. Optimizing all class discriminators jointly trades a larger
+problem for cross-class structure that per-class instances cannot see. More promisingly, a
+multimodal model with separate banks per modality carries redundancy across modalities,
+which is exactly the structure the pairwise term expresses and which a per-modality ranking
+cannot reach, and on the analysis of Section~\ref{sec:mechanism} that is where the
+quadratic formulation should matter most, though it is untested here.
+
+The evaluation can be broadened along two axes this study deliberately did not cross. All
+results are for multi-class classification, because the utility term is the one component
+defined against class labels, and adapting it to regression requires replacing that term
+with a variance-reduction criterion and nothing else. And the comparison is always against
+selection baselines within the same trained classifier, never against other weightless
+architectures, so applying the method to a stronger weightless model and confirming that
+the operating range of Section~\ref{sec:when} transfers to it would test the generality
+claim where it matters most. Finally, because the formulation reduces to a standard problem
+with compact per-class instances and no auxiliary variables, it invites evaluation on
+physical Ising hardware. This is an available direction rather than a promise: nothing in
+the present results suggests that a different solver would change the operating range,
+which is determined by the data and the model rather than by how the objective is
+minimised.

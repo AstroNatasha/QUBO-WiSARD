@@ -1,0 +1,507 @@
+\section{The QUBO Formulation}
+\label{sec:formulation}
+
+This section states the method. It formulates the structural optimization of a trained
+WiSARD classifier as a Quadratic Unconstrained Binary Optimization problem, and it does so
+in three steps: a per-node measure of discriminative usefulness, a pairwise measure of
+structural redundancy, and an objective that combines the two under an explicit budget and
+reduces to a standard quadratic form. The section closes with the implementation and
+sizing consequences that follow, since the size of the resulting problem is not a fixed
+property of the method but a controllable consequence of how the classifier was built.
+
+Unlike conventional compression techniques, which modify network parameters through weight
+pruning, quantization, or retraining, the approach operates exclusively on the
+architecture of an already trained network. It does not alter the learning algorithm, the
+stored memory contents, or the input representation, and identifies only the subset of RAM
+nodes offering the best compromise between discriminative performance and structural
+compactness. It is therefore a post-training structural compression method, and is not
+intended to outperform the full uncompressed classifier. The full WiSARD is the
+uncompressed upper reference, and the meaningful comparison is against random selection at
+the same budget, which isolates the quality of structural selection from the effect of
+reducing model size. The formulation is independent of the input encoding and address size
+and applies unchanged to any trained discriminator; the specific image and tabular
+protocols used in the experiments are established in Section~\ref{sec:setup}.
+
+The motivation originates in the observation that WiSARD discriminators frequently contain
+substantial structural redundancy. Because each discriminator is composed of multiple RAM
+nodes that independently memorize different projections of the input space, distinct nodes
+often learn highly correlated activation patterns, so multiple memories may contribute
+nearly identical information during inference, increasing computational cost without a
+proportional improvement in classification performance. Rather than asking how the
+parameters of a network should be optimized, the question becomes which RAM nodes should
+remain active after training. Because WiSARD is intrinsically weightless, architectural
+selection is the primary mechanism available for reducing model complexity while
+preserving decision boundaries.
+
+The problem is inherently combinatorial. For a discriminator composed of $R$ nodes, every
+subset of memories represents a distinct classifier, so the search space contains $2^{R}$
+structural configurations and exhaustive evaluation becomes intractable as $R$ grows.
+Quadratic Unconstrained Binary Optimization provides a convenient representation for such
+a space, expressing the problem entirely through binary variables and quadratic
+interactions, and making it compatible with classical simulated annealing, quantum
+annealing, digital annealers, and gate-based quantum algorithms after the standard
+transformation to the Ising form. The same mathematical formulation can therefore be
+optimized by different computational backends without modifying the objective.
+
+\begin{algorithm}[t]
+\caption{QUBO-WiSARD Structural Optimization}
+\label{alg:qubo_wisard}
+\begin{algorithmic}[1]
+
+\Require
+Training set $\mathcal D_{tr}$,
+validation set $\mathcal D_{val}$,
+compression ratio $\kappa$,
+QUBO parameters $\alpha,\beta,\lambda$
+
+\Ensure
+Compressed WiSARD classifier
+
+\State Train a standard WiSARD classifier using $\mathcal D_{tr}$
+\State Freeze the learned RAM memories
+
+\State Compute binary RAM activations on $\mathcal D_{val}$
+
+\For{each class $c$}
+
+    \State Estimate discriminative utility $U_{c,r}$ for every RAM
+
+    \State Estimate pairwise redundancy $\rho_{r,s}$ from validation activations
+
+    \State Normalize utilities $\tilde U_{c,r}$
+
+    \State Set target number of selected RAMs
+    \[
+        k=\max(1,\lfloor \kappa R\rfloor)
+    \]
+
+    \State Construct the class-specific QUBO
+
+    \[
+    E_c(\mathbf w)=
+    -\alpha\sum_r \tilde U_{c,r}w_r
+    +\beta\sum_{r<s}\rho_{r,s}w_rw_s
+    +\lambda\left(\sum_rw_r-k\right)^2
+    \]
+
+    \State Solve the QUBO using the selected optimizer
+
+    \State Store the optimal RAM mask $\mathbf w_c$
+
+\EndFor
+
+\For{each test sample}
+
+    \For{each class}
+
+        \State Evaluate only RAMs with $w_{c,r}=1$
+
+        \State Compute the standard binary WiSARD score
+
+    \EndFor
+
+    \State Predict the class with the highest score
+
+\EndFor
+
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:qubo_wisard} summarizes the complete workflow. A conventional network
+is first trained using the entire set of RAM nodes. The trained model is then analyzed to
+estimate the discriminative utility and the structural redundancy associated with every
+node, and these statistics are incorporated into a class-specific objective whose solution
+determines the subset of memories employed during inference. The optimization is therefore
+a post-training structural refinement stage, entirely independent of the original learning
+procedure, and it combines three complementary requirements: the selected nodes should
+individually exhibit high discriminative capability, they should provide complementary
+rather than redundant information, and their number should satisfy a predefined
+compression budget so that the structural complexity of the resulting classifier can be
+controlled directly.
+
+\subsection{Discriminative Utility}
+\label{sec:utility}
+
+The first objective is to preserve the nodes that contribute most effectively to the
+classification task. An informative RAM should respond consistently to samples belonging
+to its own class while remaining inactive for samples from competing classes. Nodes that
+activate indiscriminately across multiple classes provide little discriminative
+information, even if they are frequently accessed during inference.
+
+To quantify this behaviour, every node is evaluated on an independent validation set after
+training has completed. The validation set is never used to update the stored memories and
+serves exclusively to estimate how informative each node is with respect to the final
+classification task. This post-training evaluation separates learning from structural
+optimization, so the same trained classifier can generate different compressed
+architectures without retraining. Let $A_{n,c,r}\in\{0,1\}$ denote the binary response of
+node $r$ of discriminator $c$ on validation sample $n$. Since the standard response is
+binary, $A_{n,c,r}=1$ indicates that the queried address was observed during training for
+class $c$, and $A_{n,c,r}=0$ that the corresponding location was never stored. The
+discriminative utility of node $r$ is the difference between its expected activation for
+samples of its own class and its expected activation for samples of all remaining classes,
+
+\begin{equation}
+U_{c,r}
+=
+\mathbb{E}
+\left[
+A_{n,c,r}
+\,\middle|\,
+y_n=c
+\right]
+-
+\mathbb{E}
+\left[
+A_{n,c,r}
+\,\middle|\,
+y_n\neq c
+\right].
+\label{eq:utility}
+\end{equation}
+
+This quantity measures the extent to which a node behaves as a class-specific detector.
+Large positive values indicate memories frequently activated by samples of their own class
+while remaining relatively inactive for competing classes. Values close to zero correspond
+to nodes whose activation patterns carry little discriminative power, and negative values
+indicate memories responding more often to samples from other classes than to their own,
+which makes them undesirable candidates for selection.
+
+Unlike frequency-based importance measures, this utility does not reward a node simply
+because it activates often, and instead measures class selectivity explicitly. The
+distinction matters in WiSARD because certain input patterns occur frequently across
+multiple classes, particularly those associated with background regions or
+low-information portions of the input space. Such nodes may produce high activation
+frequencies while contributing little to the final decision, and
+Equation~(\ref{eq:utility}) suppresses them by contrasting within-class against
+between-class activations. Utility values are computed independently for every
+discriminator, so each class may preserve a different subset of nodes according to its own
+activation statistics, which is consistent with the one-discriminator-per-class
+architecture and avoids forcing all classes into the same structural configuration.
+
+The utility term alone favours individually informative nodes but does not prevent the
+optimization from selecting several memories that encode essentially the same information,
+since nodes may exhibit nearly identical activation patterns when they memorize highly
+correlated regions of the input representation. Selecting all of them would enlarge the
+compressed classifier without substantially improving its predictive capability, so a
+second objective is required.
+
+\subsection{Structural Redundancy}
+\label{sec:redundancy}
+
+Several nodes frequently respond to nearly identical subsets of the input space, so
+multiple memories encode the same decision evidence. If they are selected simultaneously,
+the resulting classifier contains structural duplication that raises inference cost while
+adding little discriminative information. The phenomenon arises naturally from the random
+addressing strategy of WiSARD: although the tuples associated with different nodes are
+generated independently, many of them observe highly correlated portions of the encoded
+input space. Thermometer encoding introduces further correlation between neighbouring
+binary variables, since adjacent levels are not statistically independent. Distinct nodes
+may therefore activate together even though they read different address subsets. From an
+optimization perspective, selecting two highly correlated nodes yields diminishing
+returns, because once one has been selected the second contributes little novel
+information. The objective should therefore encourage diversity among the selected
+memories, which is the principal motivation for introducing pairwise interactions.
+
+To estimate redundancy, every node is represented by its activation pattern over the
+validation set. Let $B_{\cdot,r} = (B_{1,r}, B_{2,r}, \ldots, B_{N,r})$ denote the binary
+activation vector of node $r$, where $B_{n,r}=1$ indicates that the node recognizes
+validation sample $n$. Two nodes with similar activation vectors are considered to encode
+similar structural information regardless of the particular addresses stored internally,
+and their redundancy is quantified by the absolute Pearson correlation coefficient
+
+\begin{equation}
+\rho_{r,s}
+=
+\left|
+\mathrm{corr}
+\left(
+B_{\cdot,r},
+B_{\cdot,s}
+\right)
+\right|.
+\label{eq:redundancy}
+\end{equation}
+
+The absolute value is used because both strong positive and strong negative correlations
+indicate statistical dependence between activation patterns. Positively correlated nodes
+tend to fire simultaneously, while negatively correlated nodes still convey highly
+predictable information about one another, and in both cases the second node contributes
+less novel information once the first has been selected. Pearson correlation was chosen as
+a simple, computationally efficient and symmetric measure of linear dependence. More
+elaborate similarity measures, including mutual information, cosine similarity, or
+kernel-based metrics, could be substituted without modifying the optimization framework,
+which requires only that pairwise relationships be represented by a symmetric matrix
+$\mathbf{P} = [\rho_{r,s}]$.
+
+Unlike the discriminative utility, which evaluates each node individually, redundancy is
+inherently a pairwise property and cannot be represented by independent linear rewards. It
+induces quadratic interactions between decision variables, which is what makes the
+quadratic binary form the appropriate framework here. Redundancy is also evaluated
+entirely after training: the stored contents are never modified, and the activation
+statistics are never used to retrain the classifier. The optimization decides only which
+already-trained memories remain active at inference, a separation that simplifies the
+pipeline and allows one trained network to generate several compressed architectures at
+different budgets. The term promotes diversity rather than sparsity, since sparsity is
+enforced independently by the cardinality term introduced below. What the redundancy term
+determines is which subset of memories provides the largest amount of complementary
+information under the available budget, so the optimization seeks not simply fewer nodes
+but a collection whose activation patterns collectively cover the largest amount of the
+discriminative information contained in the original network.
+
+\subsection{The Objective, Its Canonical Form, and Its Size}
+\label{sec:objective}
+
+The two preceding criteria do not by themselves determine how many nodes should remain
+active. That is controlled by a user-defined compression ratio, which allows the
+optimization to run under different structural budgets and enables direct investigation of
+the trade-off between classification performance and structural complexity. Let
+$\kappa\in(0,1]$ denote the retention ratio, where $\kappa=1$ corresponds to the original
+architecture and smaller values represent progressively stronger compression. For a
+discriminator containing $R$ nodes, the target number of selected memories is
+
+\begin{equation}
+k=\max\!\left(1,\;\lfloor \kappa R\rfloor\right).
+\label{eq:kappa}
+\end{equation}
+
+The floor operation yields an integer target and the lower bound of one guarantees that at
+least one node is retained even under aggressive compression. Several values of $\kappa$
+are investigated experimentally in order to characterize the behaviour of the method
+across compression levels.
+
+The optimization is represented by a binary decision vector $\mathbf{w} = (w_1,\ldots,w_R)$
+in which $w_r = 1$ if node $r$ is retained and $w_r = 0$ otherwise. Unlike
+feature-selection methods, these variables do not represent input dimensions: each
+variable corresponds to an entire RAM node together with all memory locations stored
+within it, so the optimization modifies the architecture of the discriminator while
+leaving both the training algorithm and the stored memories unchanged. Using the utility
+and redundancy measures defined above, structural selection is expressed as
+
+\begin{equation}
+E(\mathbf{w})
+=
+-\alpha
+\sum_{r=1}^{R}
+\widetilde{U}_{r}w_r
++
+\beta
+\sum_{r<s}
+\rho_{r,s}
+w_rw_s
++
+\lambda
+\left(
+\sum_{r=1}^{R}w_r-k
+\right)^2.
+\label{eq:qubo}
+\end{equation}
+
+The first term rewards nodes of high discriminative utility. Since the objective is
+minimized, utility appears with a negative sign, making informative nodes more likely to
+be retained, and the utility scores are normalized to $[0,1]$ before optimization to
+ensure numerical compatibility with the remaining components. The second term penalizes
+the simultaneous selection of highly correlated nodes; unlike the utility contribution,
+which acts independently on each variable, it depends on pairs and therefore introduces
+the quadratic interactions that distinguish this formulation from a conventional linear
+feature-selection problem. The third term imposes the structural budget by penalizing
+deviations from the target count. Rather than enforcing the constraint explicitly, the
+quadratic penalty incorporates it into the objective, producing a standard unconstrained
+problem in which $\lambda$ controls the relative importance of satisfying the budget.
+Figure~\ref{fig:qubo_graph} shows the resulting structure.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/structural/fig_qubo_interaction_graph.pdf}
+\caption{Structure of a class-specific QUBO. Each node is one binary RAM-selection
+variable $w_r$ (keep or remove RAM $r$); each edge is a redundancy coupler
+$\rho_{r,s}$. One such QUBO is built and solved independently per class.}
+\label{fig:qubo_graph}
+\end{figure}
+
+Equation~\eqref{eq:qubo} is an energy function, not yet a matrix. Reducing it to standard
+form uses the idempotence of binary variables, $w_r^{2}=w_r$, which lets the squared
+penalty be expanded into linear and quadratic parts,
+
+\begin{equation}
+\lambda\left(\sum_{r=1}^{R} w_r - k\right)^{2}
+=
+\lambda(1-2k)\sum_{r=1}^{R} w_r
+\;+\;
+2\lambda\sum_{r<s} w_r w_s
+\;+\;
+\lambda k^{2}.
+\label{eq:penalty-expansion}
+\end{equation}
+
+The constant $\lambda k^{2}$ shifts every energy equally and does not affect the
+minimiser, so it is dropped. Substituting Eq.~\eqref{eq:penalty-expansion} into
+Eq.~\eqref{eq:qubo} and collecting terms gives the canonical form $E(\mathbf{w}) =
+\mathbf{w}^{\mathsf{T}} \mathbf{Q}\, \mathbf{w}$ with
+
+\begin{align}
+Q_{r,r} &= -\alpha \widetilde{U}_{c,r} + \lambda(1-2k),
+\label{eq:qdiag}\\[2pt]
+Q_{r,s} &= \beta \rho_{r,s} + 2\lambda,
+\qquad r < s .
+\label{eq:qoff}
+\end{align}
+
+This is the matrix passed to the solver. The accompanying implementation also exposes a
+uniform activation cost $\gamma$, added to every diagonal coefficient, which biases the
+solution toward smaller selections independently of utility; it is set to $\gamma = 0$
+throughout this work and is therefore absent from
+Eqs.~\eqref{eq:qdiag}--\eqref{eq:qoff}. Two properties are worth noting. The compression
+budget contributes to both coefficients, through a negative linear pull $\lambda(1-2k)$
+that favours selecting nodes and a uniform positive coupling $2\lambda$ that penalises
+selecting too many, so the target $k$ is enforced by the balance between them rather than
+by either alone. And the redundancy enters only off-diagonal, which is the formal
+statement of a claim made throughout this paper: it is the sole source of quadratic
+structure, and setting $\beta = 0$ reduces Eqs.~\eqref{eq:qdiag}--\eqref{eq:qoff} to a
+problem whose minimiser is obtained by sorting $\widetilde{U}_{c,r}$.
+
+Ising machines and gate-based variational algorithms operate on spin variables $\sigma_r
+\in \{-1,+1\}$ rather than binary ones. The standard change of variable $w_r =
+(1+\sigma_r)/2$ maps Eqs.~\eqref{eq:qdiag}--\eqref{eq:qoff} to the Ising Hamiltonian
+
+\begin{equation}
+H(\boldsymbol{\sigma})
+=
+\sum_{r=1}^{R} h_r \sigma_r
+\;+\;
+\sum_{r<s} J_{r,s}\, \sigma_r \sigma_s
+\;+\;
+\text{const},
+\label{eq:ising}
+\end{equation}
+
+whose coefficients follow directly from expanding the substitution,
+
+\begin{equation}
+h_r = \frac{Q_{r,r}}{2} + \frac{1}{4}\sum_{s \neq r} Q_{r,s},
+\qquad
+J_{r,s} = \frac{Q_{r,s}}{4}.
+\label{eq:ising-coeffs}
+\end{equation}
+
+The transformation is exact and introduces no auxiliary variables, so a discriminator with
+$R$ nodes requires exactly $R$ spins. The couplings $J_{r,s}$ inherit the structure of the
+redundancy matrix, which gives the interaction graph of Figure~\ref{fig:qubo_graph} its
+Ising reading, with nodes becoming spins and redundancy couplers becoming pairwise
+couplings. All results in this paper are obtained with classical simulated annealing;
+Eq.~\eqref{eq:ising} records that the formulation is compatible with Ising-based hardware,
+and no claim of quantum advantage follows from that compatibility.
+
+Each of the three components captures a distinct aspect of the problem, and none is
+sufficient alone. Maximizing utility without redundancy control often selects several
+nodes encoding nearly identical information, minimizing redundancy alone may retain
+structurally diverse but weakly discriminative memories, and omitting the cardinality term
+admits the trivial solution in which every node remains active. Only their combination
+promotes classifiers that are simultaneously informative, diverse, and compact.
+
+A practical obstacle stands between this formulation and the address sizes that make it
+efficient. Conventional implementations store each RAM as a dense lookup table containing
+every possible address, so storage grows exponentially with the address size: an address
+of $a$ bits requires $2^{a}$ locations regardless of how many are actually observed during
+training. Increasing $a$ from $10$ to $28$ enlarges the address space from $1\,024$ to
+$268\,435\,456$ locations per node, and although only a small fraction of those addresses
+is ever encountered, the dense implementation must allocate all of them. The memory
+requirement therefore becomes dominated by unobserved addresses. This is especially
+restrictive here, because the dimensionality of the optimization problem is determined by
+the number of nodes rather than by the size of their internal memories, so larger address
+sizes produce substantially smaller problems while making the classifier itself
+prohibitively expensive to store.
+
+The implementation used here replaces the dense allocation with a sparse associative
+memory. Each node stores only the addresses actually observed during training, together
+with their occurrence counts, and unseen addresses are implicitly assumed to have zero
+count and require no allocation. This preserves the mathematical behaviour of the original
+model exactly: address lookup produces the same binary response the dense representation
+would give, and the activation patterns, utility estimates, redundancy statistics, and
+objective are all unchanged. Only the storage mechanism differs. Memory consumption
+becomes proportional to the number of distinct addresses $M$ memorized during training,
+requiring $\mathcal{O}(M)$ rather than $\mathcal{O}(2^{a})$ storage, with $M \ll 2^{a}$ for
+typical classification datasets. The practical impact is substantial: moving from $a=10$
+to $a=28$ would raise the theoretical dense requirement from a few megabytes to well over
+one hundred gigabytes, rendering the experiments infeasible on commodity hardware. Beyond
+its role as an implementation improvement, the sparse representation is what allows the
+structural optimization to be studied in the regime where the number of nodes is small,
+since larger address sizes simultaneously produce smaller optimization problems.
+
+That relationship can be stated precisely. The complexity of the problem is determined by
+the architecture of the classifier rather than by any set of learned weights, since
+weightless networks adjust no numerical parameters. Let the encoded input contain
+$d_{\mathrm{eff}}$ binary variables and let each node receive tuples of length $a$.
+Assuming non-overlapping tuples, one discriminator contains
+
+\begin{equation}
+R=
+\left\lfloor
+\frac{d_{\mathrm{eff}}}{a}
+\right\rfloor
+\label{eq:number_rams_complexity}
+\end{equation}
+
+nodes, so increasing the address size decreases the number of nodes almost linearly while
+enlarging the address space of each. Since one independent problem is constructed per
+discriminator, each contains exactly $R$ binary variables, and for a task with $C$ classes
+the total number of optimization variables is
+
+\begin{equation}
+N_{\mathrm{QUBO}}
+=
+CR.
+\label{eq:qubo_variables}
+\end{equation}
+
+This total refers to $C$ separate instances of $R$ variables each, solved independently,
+and is a convenience measure of the overall optimization scale rather than a single joint
+problem. The pairwise term introduces quadratic interactions, so assuming all pairs are
+potentially present the maximum number of quadratic coefficients per class is
+
+\begin{equation}
+N_{\mathrm{couplers}}
+=
+\frac{R(R-1)}{2}.
+\label{eq:couplers}
+\end{equation}
+
+Unlike the number of variables, which decreases linearly with increasing address size, the
+number of interactions decreases quadratically, so relatively small reductions in the
+number of nodes produce substantially smaller instances. This matters for both classical
+and quantum backends: simulated annealing grows more expensive as the number of quadratic
+interactions grows, and quantum hardware must physically represent those interactions
+through couplers or two-qubit gates. Design choices at the representation level therefore
+propagate through the whole pipeline, from the input encoding to $d_{\mathrm{eff}}$, then
+to $R$, then to $N_{\mathrm{QUBO}}$ and $N_{\mathrm{couplers}}$. Increasing the thermometer
+resolution enlarges the effective input dimensionality and therefore the number of nodes,
+whereas increasing the address size reduces the number of nodes while enlarging the address
+space each one handles, and the sparse representation decouples these two effects by
+eliminating the exponential memory overhead.
+
+The experiments in Section~\ref{sec:results} show that these architectural parameters
+produce markedly different optimization regimes and that the appropriate configuration is
+domain-specific rather than universal. For high-dimensional image inputs, the image
+protocol with a uniform thermometer at $T=3$ and address size $a=28$ gives
+$d_{\mathrm{eff}}=2352$ and $R=\lfloor 2352/28\rfloor = 84$ nodes per class, hence
+class-specific problems with $84$ binary variables and up to $84\cdot 83/2 = 3486$
+quadratic couplings, whereas a lower resolution of $T=1$ at the same address size would
+give $R=28$ variables and $378$ couplings. For low-dimensional tabular inputs, the tabular
+protocol with a Gaussian thermometer at $T=20$ and address size $a=20$ gives $R=16$
+variables and $120$ couplings for the $16$-feature datasets, PenDigits and Letter
+Recognition, and $R=36$ variables and $630$ couplings for Satimage. In every case the
+number of variables and couplers is a direct and controllable consequence of the encoding
+and address size rather than a fixed property of the method.
+
+Two characteristics of the formulation matter from the perspective of quantum
+optimization. The objective is expressed directly in standard form, requiring no auxiliary
+variables and no constraints beyond the quadratic penalty already incorporated. And the
+variables correspond to physically meaningful architectural decisions rather than to
+artificial binary encodings introduced solely for optimization. The same formulation can
+therefore be executed using classical simulated annealing, quantum annealing, or digital
+annealers, or converted into the equivalent Ising Hamiltonian for gate-based algorithms
+such as the Quantum Approximate Optimization Algorithm~\citep{farhi2014qaoa}. No
+computational advantage for quantum optimization is claimed here. The contribution is that
+structural optimization of a weightless classifier admits a compact quadratic
+representation whose dimensionality can be controlled through architectural design, giving
+problems small enough to motivate future evaluation on emerging hardware while remaining
+fully solvable classically.

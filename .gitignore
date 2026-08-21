@@ -39,3 +39,26 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# Session/tooling config and scratch (not project content)
+.claude/
+tmp/
+HANDOFF.md
+
+# Downloaded templates and generated submission bundles (regenerable)
+*.zip
+
+# Verbose run logs
+*.log
+
+# LaTeX build artifacts (paper_neurocomputing/, paper_fullpaper/)
+*.aux
+*.abs
+*.bbl
+*.blg
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.spl

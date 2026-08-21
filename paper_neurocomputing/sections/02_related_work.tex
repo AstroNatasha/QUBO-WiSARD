@@ -1,0 +1,119 @@
+\section{Related Work}
+\label{sec:related}
+
+QUBO-WiSARD sits at the intersection of three established lines of research: weightless
+neural networks, model compression through structural selection, and binary combinatorial
+optimization in the QUBO and Ising forms. It is neither the first weightless neural
+network, nor the first WiSARD variant, nor the first QUBO formulation for a
+machine-learning task, nor the first quantum-inspired optimization method. Its
+contribution is the specific formulation of post-training RAM-node selection in WiSARD as
+a QUBO, together with the design study that establishes when such selection pays.
+
+Weightless neural networks learn through memory-based mechanisms rather than through the
+continuous adaptation of numerical
+weights~\citep{aleksander1990neural,deGregorio2018experimental}. Instead of gradient
+descent over parameters, such a network records observed input patterns in lookup tables
+and classifies by recall. WiSARD is the canonical architecture of this
+family~\citep{aleksander1984wisard}: it builds one discriminator per class, each composed
+of several Random Access Memory nodes. An input pattern is binarized, randomly permuted,
+and partitioned into tuples, and each tuple addresses one RAM. Under the standard binary
+response, a RAM contributes a single vote indicating whether the addressed location was
+written during training, and the predicted class is the discriminator with the largest
+number of firing RAMs. Modern implementations make this pipeline readily
+reproducible~\citep{lima2019wisardpkg}. The architecture is attractive for its extremely
+fast single-pass training and its hardware-friendly inference, but the property that
+matters most here is structural: a trained discriminator is literally a collection of
+interchangeable RAM nodes, which makes the RAM the natural unit of a structural selection
+problem.
+
+Because WiSARD operates on binary patterns, the mapping from raw inputs to bits is a
+central design choice. Thermometer encoding is a common front-end for continuous or
+grayscale inputs, and WiSARD accuracy is known to be sensitive to the encoding resolution,
+the address size, and the discriminator response function.
+% TODO(cite): canonical reference(s) for thermometer/unary encoding and for the
+% sensitivity of WiSARD to encoding/address size/response.
+Several variants extend the basic model in different directions. BTHOWeN combines counting
+Bloom filters with hardware-friendly hashing and a Gaussian nonlinear thermometer encoding
+to reduce both model size and energy at the edge~\citep{BTHOWeN}, and Differentiable
+Weightless Neural Networks make the lookup tables trainable by gradient
+descent~\citep{bacellar2024dwn}. Both target the model itself, and neither treats the
+trained structure as an optimization object, which is the gap addressed here. Prior work in
+this area studies how such choices affect classification accuracy or memory footprint. The
+present paper adds an orthogonal consideration: the same representation choices of
+resolution, threshold placement, and address size also determine the size of the
+optimization problem induced by structural selection, since they set the effective
+dimensionality $d_{\mathrm{eff}}$ and hence the RAM count $R=\lfloor
+d_{\mathrm{eff}}/a\rfloor$. Encoding is therefore not only an accuracy lever but also a
+lever on optimization feasibility, a point developed in Section~\ref{sec:setup}.
+
+Reducing the size of a trained model is a long-standing goal. In conventional weighted
+networks this is typically achieved through weight
+pruning~\citep{han2015deep,li2017pruning}, sparsity-inducing retraining such as the
+lottery-ticket procedure~\citep{frankle2019lottery}, quantization, or knowledge
+distillation.
+% TODO(cite): representative quantization and knowledge-distillation references if a
+% broader compression survey is desired.
+All of these techniques operate on learned numerical weights or connections. QUBO-WiSARD
+addresses the related goal of a more compact classifier, but in a setting where those
+techniques do not apply, since a weightless model has no learned numerical weights to
+prune or quantize. The selectable objects are the RAM nodes themselves. The method
+therefore performs post-training structural compression: the classifier is not retrained
+and the stored RAM contents are never modified, and the method computes only a per-class
+binary mask indicating which already-trained nodes remain active at inference. This
+differs from weight pruning both in what is removed, whole RAM nodes rather than scalar
+weights, and in when it acts, after training and without any fine-tuning.
+
+Quadratic Unconstrained Binary Optimization expresses a combinatorial problem through
+linear rewards and pairwise quadratic interactions over binary variables, and maps
+directly to the Ising model~\citep{lucas2014ising,glover2019tutorial}. Such formulations
+have been applied to scheduling, routing, graph partitioning, and a range of selection and
+clustering problems. Within machine learning, binary optimization has been used to train
+classifiers and probabilistic models, including a binary classifier trained with the
+quantum adiabatic algorithm~\citep{neven2008binary}, quantum-assisted learning of
+graphical models~\citep{benedetti2017quantum}, and quantum-annealing-based training of
+deep networks~\citep{adachi2015dnn}.
+% TODO(cite): representative QUBO/Ising feature-selection reference (ML-specific
+% subset selection), which the current bib does not contain.
+QUBO-WiSARD belongs to this class but differs in its optimization object. Rather than
+encoding model weights, data assignments, or feature indices as binary variables, it uses
+the RAM nodes of a WiSARD discriminator as the structural variables. Each variable
+corresponds to a physically meaningful architectural decision, namely whether to keep or
+remove one RAM, and the objective combines a per-RAM discriminative utility, a pairwise
+redundancy penalty, and an explicit cardinality term expressing the compression budget.
+
+QUBO and Ising instances can be tackled by a spectrum of solvers. Classical simulated
+annealing~\citep{kirkpatrick1983sa} provides a reproducible baseline and is used here via
+the \texttt{dwave-neal} sampler~\citep{neal2019}. Quantum
+annealing~\citep{kadowaki1998quantum,johnson2011quantum} and its path-integral
+approximation~\citep{martonak2002sqa} target the same Ising form, as do gate-based
+approaches such as QAOA~\citep{farhi2014qaoa} within the broader landscape of quantum
+machine learning and variational quantum
+algorithms~\citep{biamonte2017qml,cerezo2021vqa}. Practical guidance and tooling for such
+solvers continue to mature~\citep{mcgeoch2020dwave,openjij2022}. Every experiment reported
+in this paper uses classical simulated annealing. The relevance of that literature here is
+compatibility: because RAM selection is expressed as a standard QUBO instance, the same
+problems could in principle be evaluated on quantum or quantum-inspired hardware in future
+work.
+
+Relative to all of the above, the contribution of this paper is deliberately narrow.
+Unlike prior WiSARD research, it does not propose a new learning rule or a new encoding in
+isolation, and the encoding study serves the optimization rather than the reverse. Unlike
+generic network-compression research, it does not prune numerical weights, since a
+weightless model has none, and instead selects whole RAM nodes after training. Unlike
+prior QUBO formulations in machine learning, it takes the internal RAM-node structure of a
+discriminator as the binary optimization object, combining discriminative utility,
+pairwise redundancy, and cardinality control in a single class-specific objective. It also
+differs from quantum weightless neural network proposals~\citep{DASILVA201252}, which
+reformulate the learning mechanism itself using quantum states or superposition. That
+distinction is worth stating precisely: \citet{DASILVA201252} quantise what a RAM node
+stores, representing memory contents as selector qubits and searching configuration space
+by a Grover-based superposition learning algorithm, whereas the present work leaves memory
+contents to ordinary classical counting and treats only the network's structure as the
+optimization object. The two approaches are orthogonal rather than competing.
+
+The contributions situated by this discussion are therefore the formulation of
+post-training RAM-node selection as a QUBO, the use of RAM nodes as meaningful binary
+structural variables, the combination of discriminative utility, pairwise redundancy, and
+cardinality control in one objective, the evaluation of QUBO selection against random
+selection under fixed budgets, and the analysis of how representation choices govern the
+resulting problem size and optimization feasibility.

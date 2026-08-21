@@ -1,0 +1,36 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Extending the compression sweep below $\kappa=0.6$ (Gaussian thermometer, $T{=}20$, $a{=}20$, 10 seeds). Both the advantage over random selection and the advantage over greedy top-$k$ grow as compression tightens, and both do so at the published $\beta = 0.2$ with no tuning. \emph{Mem.} is the fraction of stored entries retained.}
+\label{tab:aggressive}
+\begin{tabular}{lr rrr rr r}
+\toprule
+Dataset & $\kappa$ & Full & QUBO & Rand & vs Rand & vs top-$k$ & Mem. \\
+\midrule
+PenDigits & 0.2 & 0.9858 & 0.9472 & 0.8892 & \textbf{+0.0580} & \textbf{+0.0197} & 21.3\% \\
+ & 0.3 & 0.9858 & 0.9584 & 0.9249 & \textbf{+0.0335} & +0.0100 & 27.1\% \\
+ & 0.4 & 0.9858 & 0.9689 & 0.9545 & \textbf{+0.0144} & +0.0021 & 38.2\% \\
+ & 0.5 & 0.9858 & 0.9735 & 0.9688 & +0.0047 & -0.0004 & 49.0\% \\
+ & 0.6 & 0.9858 & 0.9755 & 0.9731 & +0.0024 & -0.0017 & 54.5\% \\
+ & 0.8 & 0.9858 & 0.9815 & 0.9801 & +0.0014 & -0.0003 & 71.4\% \\
+ & 0.9 & 0.9858 & 0.9846 & 0.9837 & +0.0008 & -0.0004 & 84.7\% \\
+\midrule
+LetterRecognition & 0.2 & 0.9156 & 0.7731 & 0.6304 & \textbf{+0.1427} & \textbf{+0.0580} & 22.8\% \\
+ & 0.3 & 0.9156 & 0.8060 & 0.7149 & \textbf{+0.0910} & \textbf{+0.0322} & 28.5\% \\
+ & 0.4 & 0.9156 & 0.8437 & 0.7962 & \textbf{+0.0475} & +0.0084 & 39.7\% \\
+ & 0.5 & 0.9156 & 0.8711 & 0.8430 & \textbf{+0.0281} & +0.0013 & 50.1\% \\
+ & 0.6 & 0.9156 & 0.8798 & 0.8619 & \textbf{+0.0179} & +0.0006 & 55.7\% \\
+ & 0.8 & 0.9156 & 0.8991 & 0.8907 & +0.0084 & -0.0002 & 73.6\% \\
+ & 0.9 & 0.9156 & 0.9079 & 0.9050 & +0.0029 & -0.0003 & 86.7\% \\
+\midrule
+Satimage & 0.2 & 0.8920 & 0.8549 & 0.8108 & \textbf{+0.0441} & +0.0038 & 20.5\% \\
+ & 0.3 & 0.8920 & 0.8641 & 0.8461 & \textbf{+0.0180} & +0.0004 & 28.0\% \\
+ & 0.4 & 0.8920 & 0.8706 & 0.8631 & +0.0075 & -0.0033 & 37.4\% \\
+ & 0.5 & 0.8920 & 0.8815 & 0.8767 & +0.0049 & +0.0009 & 47.7\% \\
+ & 0.6 & 0.8920 & 0.8831 & 0.8815 & +0.0016 & +0.0009 & 56.0\% \\
+ & 0.8 & 0.8920 & 0.8888 & 0.8874 & +0.0014 & -0.0021 & 75.9\% \\
+ & 0.9 & 0.8920 & 0.8895 & 0.8904 & -0.0009 & -0.0011 & 87.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
