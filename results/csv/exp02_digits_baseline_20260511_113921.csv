@@ -1,2 +1,0 @@
-dataset,address_size,seed,n_rams,train_size,val_size,test_size,accuracy,train_time_s,predict_time_s,train_memory_mb,predict_memory_mb
-digits,10,1,6,1149,288,360,0.65,0.003,0.0005,0.24,0.05

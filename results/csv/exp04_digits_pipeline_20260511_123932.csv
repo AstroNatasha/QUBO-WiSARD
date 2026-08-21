@@ -1,2 +1,0 @@
-dataset,seed,address_size,n_rams,k_ratio,k,alpha,beta,lam,num_reads,num_sweeps,train_size,val_size,test_size,baseline_acc,qubo_acc,random_acc,qubo_vs_baseline,qubo_vs_random,avg_rams_qubo,avg_rams_random,reduction_pct,t_train_s,t_activation_s,t_utility_s,t_redundancy_s,t_solve_total_s,t_sparse_s,t_random_s
-digits,1,10,6,0.8,4,3.0,0.2,1.5,500,2000,1149,288,360,0.65,0.5139,0.5,-0.1361,0.0139,4.0,4.0,33.33,0.0,0.0,0.0006,0.0004,0.82,0.0,0.0

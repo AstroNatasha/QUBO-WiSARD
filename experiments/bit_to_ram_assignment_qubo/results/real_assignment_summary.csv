@@ -1,3 +1,0 @@
-setting,d_eff,R,a,n_vars,n_terms,solver_used,sa_time_s,ls_time_s,sa_feasible,violations,sa_energy,sa_redundancy,ls_redundancy,rand_mean,rand_std,rand_best,sa_beats_rand_mean,sa_beats_rand_best,ls_beats_sa
-FULL,80,16,5,1280,61440,simulated annealing (dwave-neal),40.106,3.208,True,0,-5736.9725,23.0275,13.8947,29.7931,1.8649,24.831,True,True,True
-REDUCED,40,8,5,320,7680,simulated annealing (dwave-neal),6.994,1.962,True,0,-2865.6897,14.3103,10.0898,18.3001,1.4263,15.0862,True,True,True

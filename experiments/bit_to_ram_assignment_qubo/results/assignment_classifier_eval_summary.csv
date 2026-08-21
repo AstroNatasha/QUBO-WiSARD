@@ -1,5 +1,0 @@
-strategy,n,acc_mean,acc_std,acc_best,acc_worst,red_mean,red_best,feasible,beats_rand_mean,beats_rand_best
-Random,20,0.7204,0.0311,0.7722,0.6489,29.2898,26.2052,all,,
-SA-QUBO,1,0.7035,0.0,0.7035,0.7035,24.7062,24.7062,True,False,False
-LocalSearch,1,0.7299,0.0,0.7299,0.7299,13.9378,13.9378,True,True,False
-Greedy,1,0.7012,0.0,0.7012,0.7012,22.1295,22.1295,True,False,False

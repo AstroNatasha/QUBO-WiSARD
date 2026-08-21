@@ -1,196 +1,117 @@
 # QUBO-WiSARD
 
-A combinatorial perspective on weightless neural networks through QUBO-based selection of discriminative memory nodes.
+Reproduction package for **"Structural Compression of Weightless Neural Networks: A QUBO
+Formulation and Its Operating Range"** (manuscript in [`paper_neurocomputing/`](paper_neurocomputing/)).
 
-> **Also in this repository:** [README_course.md](README_course.md) documents a separate
-> course project on the *structural* problem, namely the assignment of encoded input bits
-> to RAM nodes, formulated as a 2-local QUBO and a k-local HUBO. It is independent of the
-> RAM-selection work described below and lives in `src/wisard.py`, `src/qubo.py`,
-> `src/solve_classical.py`, `experiments/run_poc.py` and `notebooks/presentation.ipynb`.
+A trained WiSARD classifier is a collection of interchangeable RAM nodes. This work
+formulates the choice of *which nodes to keep* as a Quadratic Unconstrained Binary
+Optimization problem, solved once per class discriminator after training. The classifier
+is never retrained and the stored memories are never modified: the optimizer produces only
+a binary mask applied at inference. The uncompressed model is therefore an upper reference
+rather than a competitor, and the decisive comparison is against **random selection at the
+same budget**, which isolates the quality of the selection from the effect of shrinking the
+model.
 
----
-
-## Overview
-
-This project investigates how the internal structure of a WiSARD classifier can be optimized using combinatorial optimization.
-
-Traditional WiSARD models use all RAM nodes equally during inference, even though many of these memory units may be redundant or weakly informative. In this work, RAM selection is formulated as a Quadratic Unconstrained Binary Optimization (QUBO) problem, allowing the model to identify compact and discriminative subsets of memory nodes.
-
-The proposed approach, called **QUBO-WiSARD**, combines:
-
-- discriminative utility maximization;
-- redundancy reduction between RAM activations;
-- structural sparsity constraints.
-
-The resulting formulation connects weightless neural networks with combinatorial optimization and annealing-based computation.
-
----
-
-## Main Idea
-
-Each RAM node inside the WiSARD discriminator is treated as a binary decision variable:
-
-- `1` → RAM is active
-- `0` → RAM is removed
-
-The optimization seeks subsets of RAMs that:
-
-1. maximize discriminative contribution;
-2. avoid redundant activation patterns;
-3. maintain a target compression level.
-
-The optimization objective is:
-
+The objective, solved per class, is
 
 ```math
 E_c(w_c)=
 -\alpha \sum_{r=1}^{R}\tilde{U}_{c,r}w_{c,r}
-+\beta \sum_{r,s}\rho_{r,s}w_{c,r}w_{c,s}
++\beta \sum_{r<s}\rho_{r,s}w_{c,r}w_{c,s}
 +\lambda\left(\sum_{r=1}^{R}w_{c,r}-k\right)^2
 ```
 
-where:
+with $\tilde{U}_{c,r}$ a per-node discriminative utility, $\rho_{r,s}$ the pairwise
+redundancy between activation profiles, and $k=\lfloor \kappa R\rfloor$ the retention
+budget. Setting $\beta = 0$ collapses the problem to a ranking, so the quadratic term is
+what the formulation has to justify.
 
-- $\tilde{U}_{c,r}$ represents discriminative utility;
-- $\rho_{r,s}$ models redundancy between RAMs;
-- $k$ controls the target number of active RAMs.
+All optimization uses classical simulated annealing (`dwave-neal`). The formulation maps
+to the Ising form without auxiliary variables, but **no quantum advantage is claimed,
+measured, or implied**.
 
----
+## Headline results
 
-## Motivation
+Over 30 seeds per configuration, paired Wilcoxon signed-rank:
 
-Weightless neural networks are naturally interpretable because classification emerges from memory lookups instead of learned weights.
+| | |
+|---|---|
+| Significant wins over random selection | 22 of 27 (encoding, dataset, $\kappa$) cells |
+| Advantage at $\kappa = 0.2$ (Letter Recognition) | $+0.1427$ |
+| Advantage at $\kappa = 0.6$ / $0.8$ / $0.9$ (mean) | $+0.0168$ / $+0.0084$ / $+0.0021$ |
+| Memory retained at $\kappa = 0.6$ | $54.8\%$–$56.0\%$ |
+| Inference speedup | up to $1.99\times$ |
+| Solver optimality at $R=16$ | exact optimum in 140 of 140 cells (exhaustive enumeration) |
 
-However, their structure is usually fixed after initialization.
+The advantage grows monotonically as compression tightens. The method is for **aggressive**
+compression: at $\kappa = 0.9$ four of nine cells are indistinguishable from random, and one
+is significantly worse. A screening test costing two evaluations and no optimization
+predicts which regime a given model is in.
 
-This project explores the hypothesis that:
+Negative results are reported as part of the contribution: a memory-aware knapsack
+constraint is dominated, input-bit selection is worse than a ranking, and transfer to
+random forest pruning gains nothing because those forests have no pruning headroom.
 
-> WiSARD architectures contain exploitable structural redundancy that can be optimized through principled combinatorial selection.
-
-Instead of pruning numerical weights, we optimize the selection of memory-based pattern detectors.
-
----
-
-## Methodology
-
-The pipeline is composed of the following stages:
-
-1. Train baseline WiSARD
-2. Compute activation tensor
-3. Estimate discriminative utility
-4. Model redundancy
-5. Construct QUBO
-6. Solve optimization with simulated annealing
-7. Perform sparse inference
-
----
-
-## Experimental Setup
-
-### Dataset
-
-- EMNIST Digits
-- 28×28 grayscale images
-- Binary thresholding
-
-### WiSARD Configuration
-
-- Address size: `a = 10`
-- RAMs per class: `R = 78`
-
-### Compression Levels
-
-```math
-k = \lfloor \kappa R \rfloor
-```
-
-with:
-
-- `κ = 0.6`
-- `κ = 0.8`
-- `κ = 0.9`
-
----
-
-## Results
-
-| Method | κ | Accuracy | RAM Reduction |
-|---|---|---|---|
-| WiSARD Baseline | – | 0.669 | 0% |
-| Random Selection | 0.8 | 0.653 | 21.8% |
-| QUBO-WiSARD | 0.8 | 0.670 | 21.8% |
-
-Key observations:
-
-- QUBO-WiSARD preserves baseline performance while reducing active RAMs;
-- the method consistently outperforms random selection under the same sparsity level;
-- the results indicate that WiSARD contains meaningful structural redundancy.
-
----
-
-## Conceptual Contribution
-
-This work proposes a reinterpretation of WiSARD:
-
-- RAMs behave as binary pattern detectors;
-- classification emerges from aggregating subsets of patterns;
-- QUBO acts as a principled subset selection mechanism.
-
-This creates a bridge between:
-
-- weightless neural networks;
-- structured model compression;
-- combinatorial optimization;
-- annealing-based computation.
-
----
-
-## Computational Perspective
-
-The optimization is currently solved using classical simulated annealing, but the formulation is naturally compatible with:
-
-- Ising mappings;
-- quantum annealing;
-- adiabatic quantum computing frameworks.
-
-The project therefore sits at the intersection of:
-
-- neural computation;
-- optimization;
-- emerging computational paradigms.
-
----
-
-## Repository Structure
+## Repository layout
 
 ```text
 .
-├── QuantumWiSARD.ipynb
-├── data/
-├── experiments/
-├── models/
-├── results/
-├── figures/
-└── README.md
+├── src/                    the method: encoding, WiSARD, QUBO construction, solvers
+├── experiments/            one directory per experiment: runner, results, figures
+├── analysis/               shared statistical machinery and dataset setup
+├── configs/                default configuration
+├── paper_neurocomputing/   the manuscript (Elsevier CAS)
+├── requirements-lock.txt   exact resolved environment (reproduces the numbers)
+├── requirements.txt        loose bounds (development)
+└── pyproject.toml
 ```
 
----
+## Reproducing
 
-## Future Directions
+**Environment.** The reported numbers were produced under Python 3.14.4 on Ubuntu 26.04,
+16 CPU cores, no GPU:
 
-Possible extensions include:
+```bash
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements-lock.txt
+```
 
-- quantum annealing implementations;
-- alternative utility and redundancy metrics;
-- adaptive RAM mapping strategies;
-- applications to other weightless architectures;
-- deployment on resource-constrained hardware.
+Use `requirements-lock.txt`, not `requirements.txt`: the latter carries loose lower bounds
+and will resolve to different versions than the ones the results depend on.
 
----
+**Data.** Nothing is versioned here. The tabular datasets are fetched from OpenML with
+pinned versions and the image datasets through `torchvision`, both automatically on first
+run. See [`analysis/DATA_SETUP.md`](analysis/DATA_SETUP.md).
 
+**Experiments.** Each directory under `experiments/` is self-contained: a `run_*.py` that
+produces `*_detailed.csv`, and where applicable an `analyze_*.py` that produces the
+statistical tables. The entry points behind the main claims:
 
----
+| claim | entry point |
+|---|---|
+| Main tabular results, 30 seeds, encoding ablation | `experiments/tabular_encoding_ablation_T20_a20_seeds30/run_ablation.py` then `analyze_ablation.py` |
+| Sweep to $\kappa = 0.2$ and solver-optimality check | `experiments/aggressive_kappa/run_aggressive.py` |
+| Pairwise term vs. greedy top-$k$ | `experiments/redundancy_check/run_redundancy_check.py` |
+| Redundancy-weight sensitivity and leakage-free calibration | `experiments/beta_sweep/run_beta_sweep.py`, `run_beta_calibrated.py` |
+| Memory, latency and optimization cost | `experiments/cost_metrics/run_cost_metrics.py` |
+| Transfer to random forest pruning | `experiments/generalization_rf/run_rf_pruning.py` |
+| Reference context against MLP and random forest | `experiments/reference_context/run_reference_models.py` |
+
+Runs are deterministic given the seed: `dwave-neal` receives an explicit seed and the data
+split is fixed by `random_state=42` independently of the model seed.
+
+Appendix C of the manuscript is the authoritative checklist: it records the splits, the
+objective coefficients ($\alpha = 3.0$, $\beta = 0.2$, $\lambda = 1.5$), the solver budget
+(500 reads, 2000 sweeps), the software versions, and the caveats.
+
+**Building the manuscript.** See [`paper_neurocomputing/README.md`](paper_neurocomputing/README.md).
+
+## Scope of this branch
+
+`main` carries only what is needed to reproduce the paper. Earlier drafts, superseded
+result sets, presentation material, and a separate course project on bit-to-RAM assignment
+are preserved on the `archive/pre-submission` branch.
 
 ## Authors
 
-Developed by Natasha Costa da Fonseca and collaborators.
+Natasha Costa da Fonseca and collaborators.

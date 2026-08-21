@@ -1,9 +1,0 @@
-split,row,detail,cB,accuracy,acc_best,acc_worst,pct_rank
-0,random,n=50,81.9822,0.6887,0.7584,0.6124,
-0,LocalSearch,ref,86.844,0.7147,,,80.0
-0,best_by_cB,"lam=50,reads=300,sweeps=3000",83.93,0.6823,,,36.0
-0,best_by_acc(diagnostic),"lam=100,reads=300,sweeps=3000",83.6416,0.7045,,,74.0
-1,random,n=50,81.8083,0.6909,0.7431,0.6201,
-1,LocalSearch,ref,86.5828,0.7125,,,86.0
-1,best_by_cB,"lam=50,reads=1000,sweeps=3000",84.0495,0.722,,,90.0
-1,best_by_acc(diagnostic),"lam=20,reads=300,sweeps=3000",83.7233,0.7311,,,92.0
