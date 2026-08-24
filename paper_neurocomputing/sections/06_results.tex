@@ -382,6 +382,18 @@ Compression by node selection operates on top of that, and the two are complemen
 rather than alternatives: the backend removes the addresses that were never written, and
 the optimizer removes the nodes that are not worth keeping.
 
+The six bytes per entry assumed above are those of the sorted-array layout, a packed
+$32$-bit address key with a $16$-bit count, and the choice of that layout over the obvious
+alternative was measured rather than assumed. Storing each node as a hash map instead, the
+structure a dictionary-based implementation would use, holds identical content and returns
+identical predictions in every configuration tested, but costs $67.5$ bytes per entry
+against $6.0$, and inference is $2.7\times$ to $3.4\times$ slower across the three tabular
+datasets at both the full model and $\kappa = 0.6$. The size penalty is close to intrinsic,
+since a hash table carries bucket and node overhead a packed array does not, whereas the
+latency penalty is partly an artefact of probing a hash map one address at a time where a
+sorted array is searched for a whole batch at once; a compiled implementation could narrow
+the second gap but not the first.
+
 Latency, by contrast, is saved per query and must be amortized. The reduced model predicts
 faster, by $1.13\times$ to $1.71\times$ depending on the compression ratio, but each
 individual query saves only microseconds. Dividing the optimization cost by the per-query

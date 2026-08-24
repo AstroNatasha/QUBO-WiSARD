@@ -190,8 +190,8 @@ placement (Table~\ref{tab:encoding_study}). Increasing $T$ enlarges $d_{\mathrm{
 therefore the node count, which rises through $R=28$, $56$, and $84$, raising accuracy
 modestly while the coupler count grows quadratically from $378$ to $1540$ to $3486$ per
 class. The resolution $T=3$ offers the best accuracy of the three and matches the
-configuration commonly used in the WiSARD and Dynamic WiSARD Network literature,
-% TODO(cite): WiSARD/DWN references for the T=3 image configuration (replace placeholder keys).
+configuration commonly used in the WiSARD and Dynamic WiSARD Network
+literature~\citep{BTHOWeN,bacellar2024dwn},
 so it is adopted, giving $d_{\mathrm{eff}} = 2352$ and $R = 84$ nodes, hence $84$ variables
 and $3486$ possible couplers per class. Larger address sizes are what keep this tractable:
 by Eq.~\eqref{eq:ramcount} the node count falls as $a$ grows, so $a=10$ would give $R=235$
@@ -237,8 +237,9 @@ advantage are once again distinct, and here they move in opposite directions. Ga
 placement gives the best mean compressed accuracy and is therefore adopted as the headline
 tabular encoding, with quantile placement a near-equivalent and fully distribution-free
 alternative at $0.919$; the difference between them is small and no decisive advantage is
-claimed for either.
-% TODO(cite): references for Gaussian and quantile/distributive thermometer encodings.
+claimed for either. The Gaussian placement is the nonlinear thermometer introduced for
+weightless models by~\citet{BTHOWeN}; the quantile placement is its distribution-free
+counterpart, using empirical rather than fitted quantiles.
 The supporting tables and the per-cell ablation are collected in
 Appendix~\ref{app:results}.
 
@@ -319,8 +320,8 @@ involved. The gain over random selection is the accuracy difference at the same 
 the direct measure of selection quality. The loss against Full is the accuracy difference
 in the other direction, measuring the compression damage incurred. Because the optimizer
 and the random baseline are evaluated on identical seeds and budgets, the gain is a paired
-quantity, and the 30 seeds per cell admit a two-sided Wilcoxon signed-rank test on the
-paired differences, reported alongside the win count and the mean difference. The seed
+quantity, and the 30 seeds per cell admit a two-sided Wilcoxon signed-rank
+test~\citep{zar2010biostatistical} on the paired differences, reported alongside the win count and the mean difference. The seed
 count was chosen deliberately: at $n=5$ the smallest achievable two-sided $p$ is $0.0625$,
 so significance is unreachable by construction and only effect sizes can be discussed,
 whereas at $n=30$ the test has enough resolution to separate the cells where selection
