@@ -5,9 +5,11 @@ QUBO-WiSARD sits at the intersection of three established lines of research: wei
 neural networks, model compression through structural selection, and binary combinatorial
 optimization in the QUBO and Ising forms. It is neither the first weightless neural
 network, nor the first WiSARD variant, nor the first QUBO formulation for a
-machine-learning task, nor the first quantum-inspired optimization method. Its
-contribution is the specific formulation of post-training RAM-node selection in WiSARD as
-a QUBO, together with the design study that establishes when such selection pays.
+machine-learning task, nor the first quantum-inspired optimization method, nor the first
+attempt to remove RAM nodes from a trained weightless model. Its contribution is the
+specific formulation of post-training RAM-node selection in WiSARD as a QUBO, which makes
+complementarity between nodes expressible where a per-node score cannot express it,
+together with the design study that establishes when such selection pays.
 
 Weightless neural networks learn through memory-based mechanisms rather than through the
 continuous adaptation of numerical
@@ -32,13 +34,17 @@ grayscale inputs, and WiSARD accuracy is known to be sensitive to the encoding r
 the address size, and the discriminator response function.
 % TODO(cite): canonical reference(s) for thermometer/unary encoding and for the
 % sensitivity of WiSARD to encoding/address size/response.
-Several variants extend the basic model in different directions. BTHOWeN combines counting
-Bloom filters with hardware-friendly hashing and a Gaussian nonlinear thermometer encoding
-to reduce both model size and energy at the edge~\citep{BTHOWeN}, and Differentiable
-Weightless Neural Networks make the lookup tables trainable by gradient
-descent~\citep{bacellar2024dwn}. Both target the model itself, and neither treats the
-trained structure as an optimization object, which is the gap addressed here. Prior work in
-this area studies how such choices affect classification accuracy or memory footprint. The
+Several variants extend the basic model in different directions. Bloom WiSARD replaces the
+lookup table of each RAM node with a Bloom filter, trading exact membership for a
+probabilistic test and reducing memory by up to six orders of magnitude at competitive
+accuracy~\citep{santiago2019bloom,santiago2020bloomwisard}; the false positives that a
+Bloom filter admits were found to build robustness rather than merely to cost accuracy.
+BTHOWeN builds on that substitution, pairing counting Bloom filters with hardware-friendly
+hashing and a Gaussian nonlinear thermometer encoding to reduce size and energy at the
+edge~\citep{BTHOWeN}, and Differentiable Weightless Neural Networks make the lookup tables
+trainable by gradient descent~\citep{bacellar2024dwn}. All three target what a node stores
+or how it is trained rather than which nodes are kept. Prior work in this area studies how
+such choices affect classification accuracy or memory footprint. The
 present paper adds an orthogonal consideration: the same representation choices of
 resolution, threshold placement, and address size also determine the size of the
 optimization problem induced by structural selection, since they set the effective
@@ -62,6 +68,23 @@ and the stored RAM contents are never modified, and the method computes only a p
 binary mask indicating which already-trained nodes remain active at inference. This
 differs from weight pruning both in what is removed, whole RAM nodes rather than scalar
 weights, and in when it acts, after training and without any fine-tuning.
+
+Removing RAM nodes from a trained weightless model has been proposed
+before. \citet{susskind2022pruning} score each node by its contribution to the correct
+output, summing the node response over a labelled set with a positive weight on the
+samples of the node's own class and a negative weight on the rest, and then cull the
+lowest-scoring nodes; they report $24\%$ to $70\%$ size reduction at an accuracy cost
+within one percentage point, on datasets that include Letter Recognition and Satimage. That
+score is structurally the same quantity as the utility $U_{c,r}$ defined in
+Section~\ref{sec:formulation}, differing in normalisation, and their non-uniform variant,
+which prunes different nodes in different discriminators, matches the per-class
+decomposition adopted here. The present work therefore does not claim to introduce
+post-training node removal in weightless models. What it adds is the observation that
+scoring nodes one at a time cannot express complementarity between them, and that the
+resulting problem is a quadratic one rather than a ranking: a per-node ranking is recovered
+exactly as the $\beta = 0$ special case of the objective below, and the greedy top-$k$
+baseline used throughout the experiments is precisely that criterion, which is what makes
+the comparison against it the comparison that matters.
 
 Quadratic Unconstrained Binary Optimization expresses a combinatorial problem through
 linear rewards and pairwise quadratic interactions over binary variables, and maps

@@ -30,10 +30,13 @@ weightless neural networks.
 Most existing efforts toward improving WiSARD performance have focused on modifying the
 learning procedure, proposing alternative input encodings, adjusting the discriminator
 response function, or developing weightless variants. Comparatively less attention has
-been devoted to the structural optimization of already trained discriminators. In
-particular, little is known about the degree of redundancy present among RAM nodes, or
-about how that redundancy can be exploited to produce more compact architectures without
-substantially degrading classification performance.
+been devoted to the structural optimization of already trained discriminators. Where it has
+been addressed, nodes are ranked by an individual contribution score and the weakest are
+culled~\citep{susskind2022pruning}. That treats each node in isolation, so little is known
+about the degree of redundancy present among RAM nodes, or about how that redundancy can be
+exploited to produce more compact architectures without substantially degrading
+classification performance. Redundancy is a property of pairs, and a ranking has no way to
+express it.
 
 Two questions follow, and this paper answers both. The first is how to select a subset of
 nodes well. The second, which the literature on structural compression more often leaves

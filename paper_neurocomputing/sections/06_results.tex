@@ -191,9 +191,13 @@ because it scores each node in isolation, whereas a pairwise objective can. Thre
 selections are therefore compared at the same budget $k$: the full objective; top-$k$,
 which keeps the $k$ nodes of highest utility and ignores redundancy entirely, and is
 exactly the $\beta = 0$ limit of that objective; and random selection. Top-$k$ is the
-baseline that matters here, and it is not a strawman but a strong, cheap, and entirely
-reasonable selector. If the quadratic formulation cannot be distinguished from it, it is
-unnecessary.
+baseline that matters here, and it is not a strawman. It is a strong, cheap and entirely
+reasonable selector, and it is also the criterion under which node removal has previously
+been done in weightless models: \citet{susskind2022pruning} rank nodes by an individual
+contribution score and cull the weakest, which is the same rule up to the normalisation of
+the score. Comparing against top-$k$ is therefore comparing against published practice, not
+against an invented foil. If the quadratic formulation cannot be distinguished from it, it
+is unnecessary.
 
 For a selected set $S$ the mean pairwise redundancy among its members is
 
