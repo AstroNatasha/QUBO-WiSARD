@@ -41,9 +41,14 @@ accuracy~\citep{santiago2019bloom,santiago2020bloomwisard}; the false positives 
 Bloom filter admits were found to build robustness rather than merely to cost accuracy.
 BTHOWeN builds on that substitution, pairing counting Bloom filters with hardware-friendly
 hashing and a Gaussian nonlinear thermometer encoding to reduce size and energy at the
-edge~\citep{BTHOWeN}, and Differentiable Weightless Neural Networks make the lookup tables
-trainable by gradient descent~\citep{bacellar2024dwn}. All three target what a node stores
-or how it is trained rather than which nodes are kept. Prior work in this area studies how
+edge~\citep{BTHOWeN}. That line continues towards hardware: LogicWiSARD synthesises a
+trained model directly into logic, dispensing with the memories
+altogether~\citep{miranda2022logicwisard}, and ULEEN combines filter-based nodes with
+multi-pass training and ensembles for ultra-low-energy edge
+inference~\citep{susskind2023uleen}. In a different direction, Differentiable Weightless
+Neural Networks make the lookup tables trainable by gradient
+descent~\citep{bacellar2024dwn}. All of these target what a node stores, how it is
+realised, or how it is trained, rather than which nodes are kept. Prior work in this area studies how
 such choices affect classification accuracy or memory footprint. The
 present paper adds an orthogonal consideration: the same representation choices of
 resolution, threshold placement, and address size also determine the size of the
