@@ -84,7 +84,10 @@ Letter Recognition, and the Statlog Landsat Satellite dataset.
 \caption{Datasets used to produce the reported results. Image datasets use a
 $20{,}000/5{,}000$ train/test subset of the full corpora (marked $^{\dagger}$);
 tabular datasets use the complete corpus with a stratified split. ``Features'' are raw
-input attributes (pixels for image data).}
+input attributes (pixels for image data). The five below the second rule were added after
+the protocol had been fixed on the three above it, and were run under that protocol
+unchanged. At $T=20$ and $a=20$ the node count equals the feature count, so all eight
+tabular datasets clear the $R \geq 10$ feasibility gate.}
 \label{tab:datasets}
 \begin{tabular}{llrrr}
 \toprule
@@ -92,20 +95,32 @@ Dataset & Domain & Samples & Features & Classes\\
 \midrule
 MNIST              & Image   & $25{,}000^{\dagger}$ & 784 & 10\\
 EMNIST Digits      & Image   & $25{,}000^{\dagger}$ & 784 & 10\\
+\midrule
 PenDigits          & Tabular & $10{,}992$           & 16  & 10\\
 Letter Recognition & Tabular & $20{,}000$           & 16  & 26\\
 Satimage           & Tabular & $6{,}430$            & 36  & 6\\
+\midrule
+Optical Digits     & Tabular & $5{,}620$            & 64  & 10\\
+Texture            & Tabular & $5{,}500$            & 40  & 11\\
+Waveform           & Tabular & $5{,}000$            & 40  & 3\\
+Image Segmentation & Tabular & $2{,}310$            & 19  & 7\\
+Vehicle            & Tabular & $846$                & 18  & 4\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The datasets span raw dimensionalities from $16$ to $784$ features and class counts from
-$6$ to $26$, and are all standard benchmarks in the weightless neural network and tabular
+$3$ to $26$, and are all standard benchmarks in the weightless neural network and tabular
 classification literature. This diversity reduces the risk of drawing conclusions from a
 single data distribution and, more importantly, exposes the sensitivity of the WiSARD
-front-end to the input domain. Additional datasets such as Optical Digits, Image
-Segmentation, and Vehicle are candidates for a broader benchmark and are discussed only as
-future work in Section~\ref{sec:discussion}; no results are reported for them here.
+front-end to the input domain. The five datasets added after the protocol was fixed were
+chosen to spread the two quantities the analysis identifies as governing the outcome
+rather than to be places where the method was expected to win. Optical Digits carries the
+largest node count tested at $R = 64$; Texture and Waveform form a matched pair at $R = 40$
+with $11$ and $3$ classes, which isolates class count at identical optimization cost; and
+Image Segmentation and Vehicle sit at the small end at $R = 19$ and $R = 18$. Because they
+were never used to set any protocol choice, they function as a held-out test of the
+screening rule developed in Section~\ref{sec:discussion}.
 
 Since a WiSARD operates on binary patterns, a continuous input must first be mapped to
 bits, and each node reads a tuple of $a$ bits drawn from the resulting vector. With an

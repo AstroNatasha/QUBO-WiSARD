@@ -1,9 +1,9 @@
 \section{Dataset Details}
 \label{app:datasets}
 
-This appendix documents the five datasets used to produce the results reported in the
-paper. Only datasets for which complete experiments were run are included; candidate
-datasets discussed as future work (Section~\ref{sec:future}) are deliberately omitted.
+This appendix documents the ten datasets used to produce the results reported in the
+paper: two image corpora and eight tabular ones, the last five of which were added after
+the protocol had been fixed and were run under it unchanged.
 Table~\ref{tab:app-dataset-char} lists the raw dataset characteristics and the
 train/validation/test partition, and Table~\ref{tab:app-dataset-struct} lists the
 protocol-derived structural quantities (effective dimensionality, RAM count, and QUBO
@@ -28,6 +28,12 @@ EMNIST Digits      & Image (digits)      & $25{,}000$ & 784 & 10 & $16{,}000$ & 
 PenDigits          & Tabular (digits)    & $10{,}992$ & 16  & 10 & $6{,}595$  & $1{,}649$ & $2{,}748$\\
 Letter Recognition & Tabular (characters)& $20{,}000$ & 16  & 26 & $12{,}000$ & $3{,}000$ & $5{,}000$\\
 Satimage           & Tabular (remote s.) & $6{,}430$  & 36  & 6  & $3{,}857$  & $965$     & $1{,}608$\\
+\midrule
+Optical Digits     & Tabular (digits)    & $5{,}620$  & 64  & 10 & $3{,}372$  & $843$     & $1{,}405$\\
+Texture            & Tabular (texture)   & $5{,}500$  & 40  & 11 & $3{,}300$  & $825$     & $1{,}375$\\
+Waveform           & Tabular (synthetic) & $5{,}000$  & 40  & 3  & $3{,}000$  & $750$     & $1{,}250$\\
+Image Segmentation & Tabular (image seg.)& $2{,}310$  & 19  & 7  & $1{,}386$  & $346$     & $578$\\
+Vehicle            & Tabular (silhouette)& $846$      & 18  & 4  & $507$      & $127$     & $212$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -51,6 +57,12 @@ EMNIST Digits      & uniform  & 3  & 28 & $2352$ & 84 & $3486$\\
 PenDigits          & Gaussian & 20 & 20 & $320$  & 16 & $120$\\
 Letter Recognition & Gaussian & 20 & 20 & $320$  & 16 & $120$\\
 Satimage           & Gaussian & 20 & 20 & $720$  & 36 & $630$\\
+\midrule
+Optical Digits     & Gaussian & 20 & 20 & $1280$ & 64 & $2016$\\
+Texture            & Gaussian & 20 & 20 & $800$  & 40 & $780$\\
+Waveform           & Gaussian & 20 & 20 & $800$  & 40 & $780$\\
+Image Segmentation & Gaussian & 20 & 20 & $380$  & 19 & $171$\\
+Vehicle            & Gaussian & 20 & 20 & $360$  & 18 & $153$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -62,9 +74,9 @@ under the uniform and quantile thermometers in the encoding ablation
 size in Table~\ref{tab:app-dataset-struct} unchanged, since every thermometer emits $T$
 bits per feature.
 
-The three tabular datasets are retrieved programmatically from OpenML through
+The eight tabular datasets are retrieved programmatically from OpenML through
 \texttt{sklearn.datasets.fetch\_openml}, using the names and versions in
-Table~\ref{tab:app-provenance}; all three originate from the UCI Machine Learning
+Table~\ref{tab:app-provenance}; all originate from the UCI Machine Learning
 Repository. The image datasets are obtained through \texttt{torchvision}. Pinning the
 OpenML version is what makes the retrieval reproducible, since the default version can
 change over time.
@@ -79,9 +91,40 @@ so that the same corpus is fetched on any rerun.}
 \toprule
 Dataset & OpenML name & Version & Origin \\
 \midrule
-PenDigits          & \texttt{pendigits} & 1 & UCI Pen-Based Recognition of Handwritten Digits \\
-Letter Recognition & \texttt{letter}    & 1 & UCI Letter Recognition \\
-Satimage           & \texttt{satimage}  & 1 & UCI Statlog (Landsat Satellite) \\
+PenDigits          & \texttt{pendigits}     & 1 & UCI Pen-Based Recognition of Handwritten Digits \\
+Letter Recognition & \texttt{letter}        & 1 & UCI Letter Recognition \\
+Satimage           & \texttt{satimage}      & 1 & UCI Statlog (Landsat Satellite) \\
+Optical Digits     & \texttt{optdigits}     & 1 & UCI Optical Recognition of Handwritten Digits \\
+Texture            & \texttt{texture}       & 1 & UCI/Statlog Texture \\
+Waveform           & \texttt{waveform-5000} & 1 & UCI Waveform Database Generator \\
+Image Segmentation & \texttt{segment}       & 1 & UCI Statlog Image Segmentation \\
+Vehicle            & \texttt{vehicle}       & 1 & UCI Statlog Vehicle Silhouettes \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection*{Preprocessing}
+
+The tabular features are used exactly as the repository supplies them. No imputation is
+performed, because none is required: all eight tabular corpora were checked and none
+contains a missing value. No scaling is applied beyond what the thermometer itself
+performs, since the min-max rescaling of the uniform placement and the per-feature mean
+and standard deviation of the Gaussian placement are part of the encoding and are fitted
+on the training split alone. Class labels are mapped to consecutive integers, which
+affects nothing beyond indexing.
+
+Two properties of the corpora are worth recording because they are not corrected for.
+Optical Digits contains two constant features and Image Segmentation one; the Gaussian
+placement handles them through the variance clamp described in
+Section~\ref{sec:protocols}, emitting $T$ bits that never vary. Those bits carry no
+information yet still count toward $d_{\mathrm{eff}}$ and hence toward the node count, so
+$40$ of the $1280$ encoded bits of Optical Digits, and $20$ of the $380$ of Image
+Segmentation, are inert. And several corpora contain exactly duplicated feature vectors:
+$1{,}332$ of the $20{,}000$ rows of Letter Recognition, $224$ of $2{,}310$ in Image
+Segmentation, and $27$ of $5{,}500$ in Texture. These are collisions rather than data
+errors, since Letter Recognition in particular describes each sample by $16$
+small-range integer attributes. They are not removed, which is the usual treatment of
+these benchmarks, but under a random stratified split a duplicated pair can straddle
+training and test, so the absolute accuracies of the affected datasets are mildly
+optimistic. The comparison the paper rests on is unaffected, because Full, Random and
+QUBO are evaluated on the identical split and any inflation applies to all three equally.
