@@ -8,6 +8,7 @@ table and the figure that carry it should show every cell measured under the
 tabular protocol. This reads per-seed results from both sources and writes:
 
     paper_neurocomputing/tables/headroom_captured.tex
+    paper_neurocomputing/tables/expansion_results.tex
     paper_neurocomputing/figures/characterization/fig_headroom_predicts.pdf
 
 Sources, both 30 seeds and both under the identical protocol:
@@ -55,15 +56,17 @@ def load_ablation() -> pd.DataFrame:
            .rename(columns={"k_ratio": "kappa", "qubo": "acc_qubo",
                             "random": "acc_random"}))
     piv = piv.merge(base, on=["encoding", "dataset", "seed"])
+    piv["R"] = piv.dataset.map({"PenDigits": 16, "LetterRecognition": 16,
+                                "Satimage": 36}).fillna(0).astype(int)
     return piv[["encoding", "dataset", "seed", "kappa",
-                "acc_full", "acc_qubo", "acc_random"]]
+                "acc_full", "acc_qubo", "acc_random", "R"]]
 
 
 def load_expansion() -> pd.DataFrame:
     d = pd.read_csv(EXP / "expansion_detailed.csv")
     d["encoding"] = "gaussian"
     return d[["encoding", "dataset", "seed", "kappa",
-              "acc_full", "acc_qubo", "acc_random"]]
+              "acc_full", "acc_qubo", "acc_random", "R"]]
 
 
 def summarise(per_seed: pd.DataFrame) -> pd.DataFrame:
@@ -164,12 +167,58 @@ def write_figure(s: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+NICE = {"OpticalDigits": "Optical Digits", "Texture": "Texture",
+        "Waveform": "Waveform", "ImageSegmentation": "Image Segmentation",
+        "Vehicle": "Vehicle"}
+
+
+def write_expansion_table(per_seed: pd.DataFrame, path: Path) -> None:
+    """Per-cell results for the five datasets added after the protocol was fixed."""
+    d = per_seed[per_seed.dataset.isin(NICE)]
+    lines = [
+        r"\begin{table}[t]", r"\centering", r"\small",
+        (r"\caption{The five tabular datasets added after the protocol was fixed, run "
+         r"under it unchanged with the Gaussian thermometer at $T=20$, $a=20$ and $30$ "
+         r"seeds per cell. Gain is QUBO$-$Random, and it carries a two-sided Wilcoxon "
+         r"signed-rank test on the paired per-seed differences ($^{*}p<0.05$, "
+         r"$^{**}p<0.01$, $^{***}p<0.001$). Ordered by headroom rather than by dataset "
+         r"these fall into the same pattern as the original three, which "
+         r"Section~\ref{sec:when} tests against all $42$ cells together.}"),
+        r"\label{tab:expansion}", r"\begin{tabular}{lr r rrr r r r}", r"\toprule",
+        r"Dataset & $R$ & $\kappa$ & Full & Rand & QUBO & Gain & Wins & $p$\\",
+        r"\midrule",
+    ]
+    prev = None
+    for ds in ["OpticalDigits", "Texture", "Waveform", "ImageSegmentation", "Vehicle"]:
+        for k in sorted(d[d.dataset == ds].kappa.unique()):
+            g = d[(d.dataset == ds) & (d.kappa == k)]
+            diff = (g.acc_qubo - g.acc_random).values
+            p_val = float(wilcoxon(diff, alternative="two-sided").pvalue)
+            m = diff.mean()
+            st = ("" if (m <= 0 or p_val >= .05) else
+                  r"$^{***}$" if p_val < .001 else
+                  r"$^{**}$" if p_val < .01 else r"$^{*}$")
+            if prev is not None and ds != prev:
+                lines.append(r"\addlinespace")
+            name = NICE[ds] if ds != prev else ""
+            rr = f"{int(g.R.max())}" if ds != prev else ""
+            lines.append(
+                f"{name} & {rr} & {k:.1f} & {g.acc_full.mean():.4f} & "
+                f"{g.acc_random.mean():.4f} & {g.acc_qubo.mean():.4f} & "
+                f"${m:+.4f}${st} & {int((diff > 0).sum())}/30 & "
+                f"{'<0.0001' if p_val < 1e-4 else f'{p_val:.4f}'}\\\\")
+            prev = ds
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    path.write_text("\n".join(lines))
+
+
 def main():
     per_seed = pd.concat([load_ablation(), load_expansion()], ignore_index=True)
     s = summarise(per_seed)
     s.to_csv(EXP / "combined_headroom.csv", index=False)
 
     write_table(s, PAPER / "tables" / "headroom_captured.tex")
+    write_expansion_table(per_seed, PAPER / "tables" / "expansion_results.tex")
     write_figure(s, PAPER / "figures" / "characterization" / "fig_headroom_predicts.pdf")
 
     run = s[s.headroom > THRESH_RUN]

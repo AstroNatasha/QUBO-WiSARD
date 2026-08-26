@@ -56,8 +56,9 @@ consolidated tables and figures are in \texttt{final\_protocol\_decision/} and
 \texttt{consolidated\_feedback\_response/}. The five datasets added after the protocol was
 fixed are in \texttt{tabular\_expansion\_seeds30/}, which imports its run routine from the
 encoding ablation so that both traverse an identical code path, and whose
-\texttt{build\_combined\_headroom.py} regenerates the headroom table and the screening
-figure from the per-seed results of both studies. The Bloom filter backend, its validation
+\texttt{build\_combined\_headroom.py} regenerates the headroom table, the per-cell
+results table for those five datasets, and the screening figure from the per-seed results
+of both studies. The Bloom filter backend, its validation
 and its sweep are in \texttt{bloom\_filter/}, and the comparison of the sorted-array
 memory against a hash map is in \texttt{dict\_backend\_benchmark/}.
 
