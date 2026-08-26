@@ -24,22 +24,47 @@
 
 % Short title / short authors (running heads)
 \shorttitle{Structural Compression of Weightless Neural Networks}
-\shortauthors{TODO(author)}
+\shortauthors{N. C. da Fonseca et al.}
 
 % Main title (preserved from paper_fullpaper)
 \title[mode = title]{Structural Compression of Weightless Neural Networks: A QUBO Formulation and Its Operating Range}
 
-% -------- Author information (placeholders; not yet decided) --------
-\author[1]{TODO(author)}
+% -------- Author information --------
+\author[1]{Natasha Costa da Fonseca}
 \cormark[1]
-\ead{TODO(author)}
-\credit{TODO(credit)}
-\affiliation[1]{organization={TODO(author)},
-            addressline={TODO(author)},
-            city={TODO(author)},
-            country={TODO(author)}}
+\ead{natasha@cos.ufrj.br}
+
+\author[1]{Priscila Machado Vieira Lima}
+\ead{priscilamvl@cos.ufrj.br}
+
+\author[2]{Leandro Santiago de Ara\'{u}jo}
+\ead{leandro@ic.uff.br}
+
+\author[3]{Pablo Rangel}
+\ead{pablorangel@cos.ufrj.br}
+
+\author[1]{Claudio Miceli de Farias}
+\ead{cmicelifarias@cos.ufrj.br}
+
+\affiliation[1]{organization={Systems Engineering and Computer Science Program (PESC),
+                              COPPE, Federal University of Rio de Janeiro (UFRJ)},
+            city={Rio de Janeiro},
+            state={Rio de Janeiro},
+            country={Brazil}}
+
+\affiliation[2]{organization={Universidade Federal Fluminense (UFF)},
+            city={Niter\'{o}i},
+            state={Rio de Janeiro},
+            country={Brazil}}
+
+\affiliation[3]{organization={Institute of Computing,
+                              Federal University of Rio de Janeiro (UFRJ)},
+            city={Rio de Janeiro},
+            state={Rio de Janeiro},
+            country={Brazil}}
+
 \cortext[1]{Corresponding author}
-% -------------------------------------------------------------------
+% ------------------------------------
 
 % NOTE: the CAS `abstract' environment is verbatim-captured to \jobname.abs by
 % cas-common.sty and re-read at \maketitle, so its body is NOT expanded here.
@@ -103,17 +128,22 @@ Simulated annealing \sep Ising optimization
 \input{sections/07_discussion}        % 7. Discussion
 \input{sections/08_conclusion}        % 8. Conclusion
 
-% ==================== Declarations (Elsevier; placeholders) ====================
+% ==================== Declarations (Elsevier) ====================
 \section*{Declaration of competing interest}
-TODO(declarations)
+The authors declare that they have no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Data and code availability}
-TODO(data-availability)
+The source code used to implement the proposed method and reproduce the experiments is
+publicly available at \url{https://github.com/AstroNatasha/QUBO-WiZARD}. The datasets used
+in this study are publicly available from their original sources and are retrieved
+programmatically at run time, with the OpenML names and pinned versions listed in
+Appendix~\ref{app:datasets}.
 
 \section*{CRediT authorship contribution statement}
 TODO(credit)
 
-% \printcredits is intentionally omitted while author/\credit information is TODO.
+% \printcredits is intentionally omitted while the per-author \credit roles are TODO.
 
 % ==================== Appendices ====================
 \appendix
