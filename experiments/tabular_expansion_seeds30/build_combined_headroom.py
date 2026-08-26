@@ -86,9 +86,14 @@ def summarise(per_seed: pd.DataFrame) -> pd.DataFrame:
 
 def write_table(s: pd.DataFrame, path: Path) -> None:
     """LaTeX table, grouped by encoding then dataset, matching the previous format."""
-    order = {"uniform": 0, "quantile": 1, "gaussian": 2}
-    s = s.sort_values(["encoding", "dataset", "kappa"],
-                      key=lambda c: c.map(order) if c.name == "encoding" else c)
+    # Sort so the three datasets the protocol was fixed on come first inside each
+    # encoding block and the five added afterwards follow, which is what the caption
+    # promises; plain alphabetical order interleaves them.
+    orig = {"LetterRecognition", "PenDigits", "Satimage"}
+    enc_order = {"uniform": 0, "quantile": 1, "gaussian": 2}
+    s = s.assign(_e=s.encoding.map(enc_order),
+                 _n=(~s.dataset.isin(orig)).astype(int))
+    s = s.sort_values(["_e", "_n", "dataset", "kappa"]).drop(columns=["_e", "_n"])
     lines = [
         r"\begin{table}[t]", r"\centering", r"\small",
         (r"\caption{Headroom and the share of it recovered, $n=30$ per cell, over all "
@@ -103,23 +108,23 @@ def write_table(s: pd.DataFrame, path: Path) -> None:
         r"\begin{tabular}{ll r rrr}", r"\toprule",
         r"Enc. & Dataset & $\kappa$ & Headroom & Gain & Captured \\",
     ]
-    orig = {"LetterRecognition", "PenDigits", "Satimage"}
     prev_enc = prev_ds = None
-    first_new = True
+    prev_new = None
     for _, r in s.iterrows():
         is_new = r.dataset not in orig
-        if is_new and first_new:
+        if r.encoding != prev_enc:
+            if prev_enc is not None:
+                lines.append(r"\midrule")
+            prev_ds = None
+        elif is_new and prev_new is False:
             lines.append(r"\midrule\midrule")
-            prev_enc = prev_ds = None
-            first_new = False
-        elif r.encoding != prev_enc and not is_new:
-            lines.append(r"\midrule")
+            prev_ds = None
         enc = _tex(r.encoding) if r.encoding != prev_enc else ""
         ds = _tex(r.dataset) if r.dataset != prev_ds else ""
         cap = "--" if not np.isfinite(r.captured) else f"{100*r.captured:.0f}\\%"
         lines.append(f"{enc} & {ds} & {r.kappa:.1f} & {r.headroom:.4f} & "
                      f"{r.gain:+.4f} & {cap} \\\\")
-        prev_enc, prev_ds = r.encoding, r.dataset
+        prev_enc, prev_ds, prev_new = r.encoding, r.dataset, is_new
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     path.write_text("\n".join(lines))
 

@@ -154,7 +154,7 @@ Define the headroom at a target compression ratio as
 the accuracy that separates the uncompressed model from an uninformed selection at the
 same budget. Obtaining it requires evaluating the trained model once and one random
 selection once, neither of which involves the optimizer, and together they cost a fraction
-of a second on the models studied here. Across the $27$ cells of the tabular study, $h$
+of a second on the models studied here. Across the $42$ cells of the tabular study, $h$
 separates the cells where the method significantly beats random selection from those where
 it does not, as Figure~\ref{fig:headroom-predicts} shows.
 
@@ -421,7 +421,7 @@ ratio and loses significance in four of nine cells at $\kappa = 0.9$, with one c
 significantly negative, so applied to mild compression the method is at best equivalent to
 random selection and can be worse. The benefit is bounded by headroom, which is a property
 of the task rather than of the method: within the operating range the method recovers
-$33\% \pm 14\%$ of the available gap, and the gap itself varies by a factor of $33$ across
+$41\% \pm 25\%$ of the available gap, and the gap itself varies by a factor of $64$ across
 cells, so on a near-saturated configuration there is little to recover no matter how good
 the selection, and an absolute accuracy gain is not by itself an informative measure of the
 optimizer. Better representations shrink the measured advantage, since the Gaussian and
