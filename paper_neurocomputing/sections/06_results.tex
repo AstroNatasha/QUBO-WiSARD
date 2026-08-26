@@ -170,6 +170,30 @@ at $R = 36$ or to the image protocol at $R = 84$, where enumeration is infeasibl
 those the only available observation is that the same solver and budget are exact wherever
 they can be tested, which is evidence rather than proof.
 
+The three tabular datasets discussed so far are the ones on which the protocol was fixed,
+which makes them the weakest possible test of a rule meant to predict outcomes in advance.
+Five further datasets were therefore run afterwards under that protocol unchanged, through
+the same code path, with the same splits, seeds, objective coefficients and solver budget,
+and with the Gaussian encoding since the encoding question is already settled. They were
+chosen to spread the quantities the analysis says govern the outcome rather than to be
+places where the method was expected to win: Optical Digits at $R = 64$ is the largest node
+count tested, Texture and Waveform are a matched pair at $R = 40$ with $11$ and $3$ classes
+that isolates class count at identical optimization cost, and Image Segmentation and
+Vehicle sit at the small end at $R = 19$ and $R = 18$.
+
+The outcome divides cleanly along the line the framework predicts. Waveform is the
+strongest cell measured anywhere in this work: at $\kappa = 0.6$ the optimizer gains
+$+0.0530$ over random selection, winning on all $30$ seeds, and recovers $97\%$ of the
+headroom available. That is mechanically explicable rather than fortunate, since $19$ of
+its $40$ attributes are noise by construction, so the nodes reading them carry no signal
+and the objective discards them. Vehicle, the hardest task of the five at an uncompressed
+accuracy of $0.726$, gains $+0.0178$ at $\kappa = 0.6$ and $+0.0102$ at $\kappa = 0.8$, both
+significant. Image Segmentation gains $+0.0081$ at $\kappa = 0.6$. At the other end,
+Optical Digits and Texture are near saturation at $0.979$ and $0.968$, and their gains fall
+to between $-0.0007$ and $+0.0034$, mostly not significant. Ordered by headroom rather than
+by dataset, the five new tasks fall into exactly the same pattern as the original three,
+and Section~\ref{sec:discussion} tests the screening rule against all $42$ cells together.
+
 \subsection{Does the Pairwise Term Do Its Job?}
 \label{sec:mechanism}
 

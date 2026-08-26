@@ -33,18 +33,25 @@
 \author[1]{Natasha Costa da Fonseca}
 \cormark[1]
 \ead{natasha@cos.ufrj.br}
+\credit{Conceptualization, Methodology, Software, Validation, Formal analysis,
+        Investigation, Visualization, Writing -- original draft,
+        Writing -- review \& editing}
 
 \author[1]{Priscila Machado Vieira Lima}
 \ead{priscilamvl@cos.ufrj.br}
+\credit{Conceptualization, Methodology, Supervision, Writing -- review \& editing}
 
 \author[2]{Leandro Santiago de Ara\'{u}jo}
 \ead{leandro@ic.uff.br}
+\credit{Conceptualization, Methodology, Supervision, Writing -- review \& editing}
 
 \author[3]{Pablo Rangel}
 \ead{pablorangel@cos.ufrj.br}
+\credit{Conceptualization, Methodology, Supervision, Writing -- review \& editing}
 
 \author[1]{Claudio Miceli de Farias}
 \ead{cmicelifarias@cos.ufrj.br}
+\credit{Conceptualization, Methodology, Supervision, Writing -- review \& editing}
 
 \affiliation[1]{organization={Systems Engineering and Computer Science Program (PESC),
                               COPPE, Federal University of Rio de Janeiro (UFRJ)},
@@ -93,8 +100,9 @@ equal mean utility it selects measurably less redundant sets of RAM nodes than a
 ranking, in every configuration tested. Both its advantage over random selection and its
 advantage over ranking are bounded by measurable properties of the trained model, namely
 the Full$-$Random headroom and the mean inter-node redundancy respectively, and we give a
-screening test, costing two evaluations and no optimization, that predicted every
-successful case in our study. The resulting guidance is explicit: the method is for
+screening test, costing two evaluations and no optimization, above whose threshold every
+one of the $23$ cells tested improved significantly, including all fifteen from five
+datasets added after the protocol was fixed. The resulting guidance is explicit: the method is for
 aggressive compression of models that have not saturated, and its benefit is predictable
 in advance rather than incidental. Two of the objective's three terms are label-free, so
 adaptation to other model families requires redefining only the utility term; we
@@ -140,10 +148,9 @@ in this study are publicly available from their original sources and are retriev
 programmatically at run time, with the OpenML names and pinned versions listed in
 Appendix~\ref{app:datasets}.
 
-\section*{CRediT authorship contribution statement}
-TODO(credit)
-
-% \printcredits is intentionally omitted while the per-author \credit roles are TODO.
+% \printcredits emits its own \section* heading and assembles the statement from the
+% per-author \credit declarations via the .aux file, so it needs two pdflatex passes.
+\printcredits
 
 % ==================== Appendices ====================
 \appendix

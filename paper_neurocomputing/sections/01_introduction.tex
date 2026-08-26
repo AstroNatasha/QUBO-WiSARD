@@ -129,8 +129,9 @@ selects measurably less redundant subsets than a greedy ranking in every configu
 tested, which separates the question of whether the term works from the question of
 whether it helps; a screening test costing two evaluations and no optimization that
 predicts whether structural selection will pay on a given model and budget, stated as an
-algorithm so that a practitioner can apply it directly, and satisfied by every cell that
-improved significantly; a sensitivity analysis of the redundancy weight $\beta$ showing
+algorithm so that a practitioner can apply it directly, and above whose threshold every
+cell tested improved significantly, on five datasets added after the protocol was fixed as
+well as on the three it was fixed on; a sensitivity analysis of the redundancy weight $\beta$ showing
 that it is not a transferable constant but scales with the number of selected units,
 together with a leakage-free calibration protocol; evidence that the formulation transfers
 to another model family unchanged, and that where it pays there is governed by the same
