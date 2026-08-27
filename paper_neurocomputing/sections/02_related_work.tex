@@ -30,10 +30,9 @@ problem.
 
 Because WiSARD operates on binary patterns, the mapping from raw inputs to bits is a
 central design choice. Thermometer encoding is a common front-end for continuous or
-grayscale inputs, and WiSARD accuracy is known to be sensitive to the encoding resolution,
-the address size, and the discriminator response function.
-% TODO(cite): canonical reference(s) for thermometer/unary encoding and for the
-% sensitivity of WiSARD to encoding/address size/response.
+grayscale inputs~\citep{buckman2018thermometer}, and WiSARD accuracy is known to be
+sensitive to the encoding resolution, the address size, and the discriminator response
+function.
 Several variants extend the basic model in different directions. Bloom WiSARD replaces the
 lookup table of each RAM node with a Bloom filter, trading exact membership for a
 probabilistic test and reducing memory by up to six orders of magnitude at competitive
@@ -60,10 +59,9 @@ lever on optimization feasibility, a point developed in Section~\ref{sec:setup}.
 Reducing the size of a trained model is a long-standing goal. In conventional weighted
 networks this is typically achieved through weight
 pruning~\citep{han2015deep,li2017pruning}, sparsity-inducing retraining such as the
-lottery-ticket procedure~\citep{frankle2019lottery}, quantization, or knowledge
-distillation.
-% TODO(cite): representative quantization and knowledge-distillation references if a
-% broader compression survey is desired.
+lottery-ticket procedure~\citep{frankle2019lottery},
+quantization~\citep{jacob2018quantization}, or knowledge
+distillation~\citep{hinton2015distilling}.
 All of these techniques operate on learned numerical weights or connections. QUBO-WiSARD
 addresses the related goal of a more compact classifier, but in a setting where those
 techniques do not apply, since a weightless model has no learned numerical weights to
@@ -99,9 +97,16 @@ clustering problems. Within machine learning, binary optimization has been used 
 classifiers and probabilistic models, including a binary classifier trained with the
 quantum adiabatic algorithm~\citep{neven2008binary}, quantum-assisted learning of
 graphical models~\citep{benedetti2017quantum}, and quantum-annealing-based training of
-deep networks~\citep{adachi2015dnn}.
-% TODO(cite): representative QUBO/Ising feature-selection reference (ML-specific
-% subset selection), which the current bib does not contain.
+deep networks~\citep{adachi2015dnn}. Closest to the objective used here,
+\citet{mucke2023feature} select input features by a QUBO that trades an importance score
+against a pairwise redundancy under a cardinality constraint, which is the same three-part
+structure. The difference is what the binary variables stand for, and it is not cosmetic: a
+feature is a column of the data and exists before any model is trained, whereas a RAM node
+is a piece of a trained classifier and carries the addresses written into it. Selecting
+features changes what the model sees and requires retraining; selecting nodes leaves the
+learned memories untouched and changes only which of them vote. Section~\ref{sec:results}
+also reports what happens when the same objective is pointed at the input bits of this
+pipeline instead of at its nodes, and the answer is that it does worse than a ranking.
 QUBO-WiSARD belongs to this class but differs in its optimization object. Rather than
 encoding model weights, data assignments, or feature indices as binary variables, it uses
 the RAM nodes of a WiSARD discriminator as the structural variables. Each variable

@@ -74,9 +74,10 @@ rather than on any specific data modality, and because the two domains turn out 
 genuinely different encodings. Table~\ref{tab:datasets} summarizes the five datasets. The
 image datasets are MNIST~\citep{lecun1998mnist} and the digits split of
 EMNIST~\citep{cohen2017emnist}, and the tabular datasets are Pen-Based Handwritten Digits,
-Letter Recognition, and the Statlog Landsat Satellite dataset.
-% TODO(cite): add UCI/Statlog references for PenDigits, Letter Recognition, Satimage
-% (and OpenML as the retrieval source if desired).
+Letter Recognition, and the Statlog Landsat Satellite dataset. All eight tabular corpora
+originate from the UCI Machine Learning Repository~\citep{uci2023} and are retrieved
+through OpenML~\citep{vanschoren2013openml} at pinned versions, listed in
+Appendix~\ref{app:datasets}.
 
 \begin{table}[t]
 \centering
@@ -165,8 +166,7 @@ Solver        & SA (\texttt{dwave-neal}) & SA (\texttt{dwave-neal})\\
 
 Thermometer encoding maps each scalar feature to $T$ ordered bits by comparing it against
 $T$ thresholds, so a $d$-feature input becomes a binary vector of dimension
-$d_{\mathrm{eff}} = dT$.
-% TODO(cite): thermometer/unary encoding reference for WiSARD inputs.
+$d_{\mathrm{eff}} = dT$~\citep{buckman2018thermometer}.
 Every thermometer variant emits exactly $T$ bits per feature, so at a fixed $T$ they all
 produce identical $d_{\mathrm{eff}}$, identical node count, and therefore identical
 variables and couplers. Only the placement of the thresholds differs. Three placements are
@@ -181,7 +181,6 @@ variance features handled by clamping $\sigma_f$; this placement was introduced 
 weightless models by~\citet{BTHOWeN}. Quantile placement uses the empirical training
 quantiles of each feature, so every bit fires on approximately $1/(T+1)$ of the data
 regardless of the distribution of the feature.
-% TODO(cite): reference for distributive/quantile thermometer encoding.
 
 Both protocols use the standard binary response at inference, in which each node
 contributes one vote when the queried address was observed during training and zero
