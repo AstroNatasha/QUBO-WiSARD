@@ -19,8 +19,18 @@
 
 \begin{document}
 \let\WriteBookmarks\relax
-\def\floatpagepagefraction{1}
-\def\textpagefraction{.001}
+
+% Float placement. The two lines the CAS example file carries here,
+% \floatpagepagefraction and \textpagefraction, are not LaTeX parameters at all:
+% the real names are \floatpagefraction and \textfraction, so those definitions
+% were inert. cas-common.sty already sets generous values for the rest, but it
+% leaves \floatpagefraction at .9, which forbids LaTeX from building a float page
+% unless floats fill 90% of it. With 26 tables in a single-column layout that is
+% rarely achievable, so float pages are refused and the whole queue is flushed
+% after the bibliography. Relaxing it lets one large table hold a float page on
+% its own, near the text that refers to it.
+\renewcommand{\floatpagefraction}{.6}
+\setcounter{bottomnumber}{2}
 
 % Short title / short authors (running heads)
 \shorttitle{Structural Compression of Weightless Neural Networks}

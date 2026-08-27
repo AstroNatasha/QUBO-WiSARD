@@ -155,7 +155,11 @@ def write_figure(s: pd.DataFrame, path: Path) -> None:
                        zorder=3,
                        label=f"{lab}, {'significant' if sig else 'not significant'}")
 
-    ax.set_xscale("symlog", linthresh=1e-3)
+    # Plain log, not symlog: every headroom measured is strictly positive (the
+    # smallest is 0.0024), so the linear region symlog inserts around zero only
+    # produced a stray "0" tick at the left edge.
+    ax.set_xscale("log")
+    ax.set_xlim(6e-4, 3e-1)
     ax.set_xlabel(r"headroom  $h(\kappa) = \mathrm{Full} - \mathrm{Random}$")
     ax.set_ylabel(r"gain  $\mathrm{QUBO} - \mathrm{Random}$")
     ax.set_title("Headroom predicts whether structural selection is worth running",
