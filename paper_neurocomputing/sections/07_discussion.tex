@@ -485,17 +485,16 @@ nonetheless made after seeing the data.
 % migrated it can substantiate the role of the redundancy term more directly.
 
 \label{sec:future}
-Several directions follow naturally. The benchmark can be broadened to additional image
-and tabular datasets, and the comparison strengthened by adding non-QUBO structural
-baselines such as magnitude-based or saliency-based
-pruning~\citep{han2015deep,li2017pruning,frankle2019lottery} and standard feature-selection
-methods. A sensitivity analysis of the objective coefficients, and alternative
-information-theoretic or probabilistic utility and redundancy measures, may further improve
-selection quality. Optimizing all class discriminators jointly rather than independently is
-a natural extension that trades a larger problem for potentially richer cross-class
-structure. On the hardware side, the compact per-class instances invite execution on
-physical quantum annealers~\citep{johnson2011quantum,mcgeoch2020dwave} or QAOA simulators
-and devices~\citep{farhi2014qaoa}, starting from the small tabular instances at $R=16$. And
-because the formulation requires only a set of discrete structural components with a
-utility and a pairwise redundancy, it may generalize to other weightless architectures and,
-more broadly, to other structural-selection problems.
+One of these limitations admits a direct remedy and is worth naming here rather than in the
+closing section, because it is the one a reader is most likely to raise. Every comparison in
+this paper is internal to the trained classifier, against random selection, against greedy
+top-$k$, and against the uncompressed model. A non-QUBO structural baseline, such as
+magnitude-based or saliency-based
+pruning~\citep{han2015deep,li2017pruning,frankle2019lottery} adapted to nodes, or a standard
+feature-selection method applied to the same budget, would test whether the quadratic
+formulation earns its place against the wider literature and not only against the two
+selectors it is measured against here. Alternative utility and redundancy measures,
+information-theoretic or probabilistic rather than the activation margin and the absolute
+correlation used throughout, belong to the same question. The remaining directions follow
+from the mechanism rather than from these limitations, and are collected in
+Section~\ref{sec:conclusion}.
