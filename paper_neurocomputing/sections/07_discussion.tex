@@ -108,9 +108,11 @@ this reading, since Satimage has the largest node count of the three tabular dat
 specialization, and removing an eighth of them by a redundancy criterion is where the
 effect should be most visible. The operating range is therefore stated explicitly rather
 than reported as a single aggregate: this is a method for aggressive structural
-compression, significantly better than random selection in $17$ of $18$ cells at $\kappa
-\le 0.8$, falling to $5$ of $9$ at $\kappa = 0.9$, where mild compression is better served
-by random selection or by no selection at all.
+compression, significantly better than random selection in $25$ of the $28$ cells at
+$\kappa \le 0.8$, falling to $6$ of $14$ at $\kappa = 0.9$, where mild compression is
+better served by random selection or by no selection at all. A ninth cell at $\kappa = 0.9$
+reaches significance against the method rather than for it, and is counted here as a loss
+rather than as a win.
 
 \label{sec:knapsack}
 One modelling choice deserves the same treatment, because a reader may reasonably question
@@ -417,8 +419,8 @@ tested.
 Four limitations follow from the measurements themselves. The method has an operating
 range, and it is narrower than the framing of a general compression technique would
 suggest: the advantage over random selection decays monotonically with the compression
-ratio and loses significance in four of nine cells at $\kappa = 0.9$, with one cell
-significantly negative, so applied to mild compression the method is at best equivalent to
+ratio and loses significance in eight of the fourteen cells at $\kappa = 0.9$, with one
+cell significantly negative, so applied to mild compression the method is at best equivalent to
 random selection and can be worse. The benefit is bounded by headroom, which is a property
 of the task rather than of the method: within the operating range the method recovers
 $41\% \pm 25\%$ of the available gap, and the gap itself varies by a factor of $64$ across
