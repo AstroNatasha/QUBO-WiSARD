@@ -308,6 +308,30 @@ structure the pairwise term expresses and which a per-modality ranking cannot se
 analysis of Section~\ref{sec:mechanism} that is the setting where the quadratic formulation
 should matter most, and it is a prediction this work does not test.
 
+The two front-end parameters are often discussed together, as though raising either were
+the same kind of decision. They are not, and Table~\ref{tab:design-parameters} separates
+them. Raising the thermometer resolution $T$ from $15$ to $20$ buys accuracy and pays for
+it: the node count rises by a third and the coupler count by four fifths, for a mean gain
+of $+0.031$ in compressed accuracy. That is a genuine trade, and it is bounded below by the
+feasibility gate, since too coarse a resolution leaves fewer than ten nodes and there is
+nothing to select. Raising the address size $a$ from $10$ to $20$ is not a trade at all. It
+halves the node count, quarters the coupler count, and raises compressed accuracy by
+$+0.095$ on average, three times the gain that the resolution buys at four times the cost.
+A longer address is a more specific memory: with $a=10$ many distinct inputs collide onto
+the same location and the node fires indiscriminately, which is exactly the low-utility
+behaviour the objective is designed to discard.
+
+The reason $a$ is not ordinarily free is storage, since a dense table over $a$ bits
+allocates $2^{a}$ locations whether or not they are ever written, and that is what the
+sparse backend of Section~\ref{sec:formulation} removes. The practical rule that follows is
+worth stating plainly, because it inverts the intuition that a bigger address size is a
+luxury: raise the address size as far as the encoding allows, and raise the resolution only
+until the node count clears the feasibility gate. The first is the parameter that improves
+the classifier and shrinks its optimization problem at the same time; the second must be
+paid for.
+
+\input{tables/design_parameters}
+
 A related conclusion concerns the design of the classifier itself. There is no single
 universal configuration. The formulation is general and applies unchanged to any trained
 discriminator, but the representation must be matched to the data domain, because the
@@ -450,7 +474,36 @@ Recognition. Under a random stratified split a duplicated pair can straddle trai
 test, so the absolute accuracies of those datasets are mildly optimistic; the comparison
 this paper rests on is unaffected, since Full, Random and QUBO share the identical split
 and any inflation applies to all three equally. Appendix~\ref{app:datasets} records the
-counts and the two datasets carrying constant features. All results use one solver at one budget, simulated annealing at
+counts and the two datasets carrying constant features.
+
+Two properties of the formulation bound what was searched, and both are worth stating
+because a reader may take them for gaps that were never examined. The objective has three
+coefficients but only two degrees of freedom: scaling $\alpha$, $\beta$ and $\lambda$ by a
+common factor scales the energy without moving its minimiser, so only the ratios
+$\beta/\alpha$ and $\lambda/\alpha$ are free. Sweeping $\beta$ at fixed $\alpha$, as
+Section~\ref{sec:mechanism} does over five values, is therefore a sweep of the first ratio,
+and the second is bracketed rather than tuned: were $\lambda$ too small the budget would be
+violated, and the realised node count departs from its target by at most one node in any
+cell measured, while were it too large the penalty would swamp the other terms and
+selection would become indistinguishable from random, which it is not in any of the
+twenty-three cells above the screening threshold. The budget terms are in any case constant
+in $r$ and in $(r,s)$: they fix the cardinality and do not discriminate between nodes, so
+what separates one selected set from another is $\alpha$ and $\beta$ alone.
+
+The second is that the compression budget is uniform across classes. The target
+$k = \max(1, \lfloor \kappa R \rfloor)$ is computed once and applied to every
+discriminator, so the optimizer chooses which nodes each class keeps but not how many.
+That is not an oversight but a consequence of the readout the paper preserves: the class
+score is an unnormalised sum over active nodes, so a class allowed more nodes would have a
+higher attainable score and the arg-max would favour it independently of the evidence.
+Letting the budget vary across classes therefore requires changing the decision rule as
+well, for instance by normalising each score by the number of nodes that produced it, and
+that change would have to be validated on the uncompressed classifier before it could be
+used on a compressed one. It is the extension this analysis most clearly points to, since
+the classes that lose most under compression are exactly those a non-uniform budget could
+protect, and it is left untested here.
+
+All results use one solver at one budget, simulated annealing at
 $500$ reads and $2000$ sweeps, fixed in advance and not tuned per instance; because the
 solver accounts for over $99\%$ of the optimization cost, a different solver or budget
 would change the cost figures substantially. Solver optimality is settled only where it

@@ -142,6 +142,29 @@ entries. The trend continues and steepens: on Letter Recognition the advantage o
 selection reaches $+0.1427$, an order of magnitude beyond anything visible on the original
 grid, and every dataset shows its largest gain at its most aggressive setting.
 
+Read as accuracy at a fixed budget, that is the answer to whether the objective works. It
+is not the question a practitioner asks. Nobody chooses a compression ratio and then
+discovers what accuracy falls out; they decide what accuracy they can afford to give up and
+ask how small the model can be made. Table~\ref{tab:compression-frontier} restates the same
+measurements that way. Under a budget of two accuracy points, structural selection removes
+$62.5\%$ of the nodes of PenDigits, $50\%$ of Satimage and $25\%$ of Letter Recognition,
+against $50\%$, $50\%$ and $12.5\%$ for random selection at the same cost. Under five
+points it removes $81\%$, $81\%$ and $50\%$, against $62.5\%$, $72\%$ and $25\%$. The
+advantage of the optimizer is therefore not only a fraction of a percentage point of
+accuracy: at a fixed tolerance for damage it is between $8$ and $25$ further points of the
+classifier removed, which is the quantity a deployment actually spends.
+
+\input{tables/compression_frontier}
+
+Two things in that table are worth separating. The reductions are quantised by the node
+count, so at $R=16$ they can only move in steps of $6.25$ points, and the differences
+against random selection inherit that granularity rather than being resolved to it. And the
+percentage of nodes removed and the percentage of memory removed track each other to within
+four points across every cell, with a mean gap of $1.8$. That is an independent reading of
+the negative knapsack result of Section~\ref{sec:headroom}: a constraint on the node count
+is already an accurate stand-in for a constraint on memory, which is why replacing it with
+an explicit memory budget bought nothing.
+
 \input{tables/aggressive_kappa}
 
 The same extension settles the comparison against a greedy ranking that
@@ -385,9 +408,12 @@ for the whole model.
 \input{tables/optimization_cost}
 
 The two resources the method saves behave differently and should not be pooled. Memory is
-saved immediately, because selection removes nodes and their stored contents permanently
-and the reduced model occupies its smaller footprint from the moment selection completes,
-with nothing to amortize. Table~\ref{tab:cost-view} reports the retained memory directly
+saved immediately and needs no amortization, because a deselected node is never consulted
+again and its stored addresses can be discarded outright. The implementation measured here
+applies the mask at inference rather than rebuilding the memories, so an inactive node
+costs no lookup and no time but its array is still allocated; the memory figures below are
+what the model occupies once those arrays are dropped, which is a deployment step and not
+an experimental result. Table~\ref{tab:cost-view} reports the retained memory directly
 rather than inferring it from the node count, because the two are not interchangeable:
 under the sparse backend a node stores one entry per distinct address it observed during
 training, and those counts differ by a factor of $2.7$ to $4.0$ within a single

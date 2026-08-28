@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\caption{What the two front-end parameters cost and buy, at $\kappa=0.6$ on the tabular datasets. Raising the thermometer resolution $T$ from $15$ to $20$ at $a=20$, and raising the address size $a$ from $10$ to $20$ at $T=20$, both improve accuracy, but they move the size of the optimization problem in opposite directions. $\Delta$acc is the change in compressed accuracy.}
+\label{tab:design-parameters}
+\begin{tabular}{llrrrrr}
+\toprule
+Change & Dataset & \multicolumn{2}{c}{$R$} & \multicolumn{2}{c}{Couplers} & $\Delta$acc\\
+\midrule
+$T$: $15\!\to\!20$ & PenDigits & 12 & 16 & 66 & 120 & $+0.0035$\\
+\midrule
+$a$: $10\!\to\!20$ & PenDigits & 32 & 16 & 496 & 120 & $+0.0247$\\
+\midrule
+$T$: $15\!\to\!20$ & Letter Recognition & 12 & 16 & 66 & 120 & $+0.0646$\\
+\midrule
+$a$: $10\!\to\!20$ & Letter Recognition & 32 & 16 & 496 & 120 & $+0.1742$\\
+\midrule
+$T$: $15\!\to\!20$ & Satimage & 27 & 36 & 351 & 630 & $+0.0239$\\
+\midrule
+$a$: $10\!\to\!20$ & Satimage & 72 & 36 & 2556 & 630 & $+0.0869$\\
+\bottomrule
+\end{tabular}
+\end{table}
