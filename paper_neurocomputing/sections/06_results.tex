@@ -150,8 +150,8 @@ measurements that way. Under a budget of two accuracy points, structural selecti
 $62.5\%$ of the nodes of PenDigits, $50\%$ of Satimage and $25\%$ of Letter Recognition,
 against $50\%$, $50\%$ and $12.5\%$ for random selection at the same cost. Under five
 points it removes $81\%$, $81\%$ and $50\%$, against $62.5\%$, $72\%$ and $25\%$. The
-advantage of the optimizer is therefore not only a fraction of a percentage point of
-accuracy: at a fixed tolerance for damage it is between $8$ and $25$ further points of the
+advantage of the optimizer is therefore measured in compression: at a fixed
+tolerance for damage it is between $8$ and $25$ further points of the
 classifier removed, which is the quantity a deployment actually spends.
 
 \input{tables/compression_frontier}
@@ -241,7 +241,7 @@ because it scores each node in isolation, whereas a pairwise objective can. Thre
 selections are therefore compared at the same budget $k$: the full objective; top-$k$,
 which keeps the $k$ nodes of highest utility and ignores redundancy entirely, and is
 exactly the $\beta = 0$ limit of that objective; and random selection. Top-$k$ is the
-baseline that matters here, and it is not a strawman. It is a strong, cheap and entirely
+baseline that matters here. It is a strong, cheap and entirely
 reasonable selector, and it is also the criterion under which node removal has previously
 been done in weightless models: \citet{susskind2022pruning} rank nodes by an individual
 contribution score and cull the weakest, which is the same rule up to the normalisation of
@@ -490,8 +490,8 @@ and $\rho$ and dropping the per-class decomposition, since a forest has a single
 rather than one discriminator per class and therefore yields one problem instead of $C$.
 The transfer is mechanical: no term was added, removed, or reweighted, and the same
 $\alpha$, $\beta$, and $\lambda$ were used. This answers the applicability question in the
-strong form, since the method is not merely analogous to ensemble pruning but is the same
-optimization once the three quantities are supplied.
+strong form, since the method is the same optimization as ensemble pruning once the three
+quantities are supplied.
 Table~\ref{tab:rf-transfer} reports the outcome on the same three tabular datasets, with
 $64$ trees per forest and five seeds. The pipeline runs end to end without modification and
 at comparable cost, at $2.6$~s of annealing per configuration against $2.6$ to $8.0$~s for

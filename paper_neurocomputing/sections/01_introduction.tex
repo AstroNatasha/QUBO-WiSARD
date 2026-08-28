@@ -60,8 +60,8 @@ estimation, their application to structural optimization in weightless neural ne
 remains largely unexplored. Existing studies also rarely investigate how architectural
 choices made during classifier design influence the size and computational complexity of
 the resulting optimization problem, a question that grows more relevant as quantum
-optimization hardware evolves, since practical execution depends not only on the algorithm
-but also on the dimensionality of the generated instances.
+optimization hardware evolves, since practical execution depends on the dimensionality
+of the generated instances as well as on the algorithm.
 
 This paper introduces QUBO-WiSARD, which formulates the selection as a Quadratic
 Unconstrained Binary Optimization problem. A standard WiSARD is trained and its memories
@@ -132,7 +132,7 @@ predicts whether structural selection will pay on a given model and budget, stat
 algorithm so that a practitioner can apply it directly, and above whose threshold every
 cell tested improved significantly, on five datasets added after the protocol was fixed as
 well as on the three it was fixed on; a sensitivity analysis of the redundancy weight $\beta$ showing
-that it is not a transferable constant but scales with the number of selected units,
+that it scales with the number of selected units and therefore does not transfer as a constant,
 together with a leakage-free calibration protocol; evidence that the formulation transfers
 to another model family unchanged, and that where it pays there is governed by the same
 quantity as in WiSARD; and three negative results reported with their mechanism, namely a

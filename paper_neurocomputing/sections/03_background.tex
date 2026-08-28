@@ -25,10 +25,10 @@ becomes a binary vector of dimension $d_{\mathrm{eff}} = dT$. Because each RAM r
 tuple of $a$ bits, this effective dimensionality also fixes the number of RAM nodes per
 discriminator, $R = \lfloor d_{\mathrm{eff}}/a \rfloor$, and therefore the number of
 binary variables in the optimization problem introduced in Section~\ref{sec:formulation}.
-Encoding is thus not only a question of representational fidelity but also the mechanism
-that sets the size of the problem to be solved.
+Encoding thus governs representational fidelity and, through $R$, the size
+of the problem to be solved.
 
-An encoding is defined not only by its resolution but also by the placement of its
+An encoding is defined by its resolution and by the placement of its
 thresholds. Uniform placement spreads them evenly over the min-max scaled feature range,
 whereas data-adaptive placements position them according to the distribution of the
 feature, for instance at Gaussian quantiles or at empirical quantiles. Because all of these
