@@ -16,7 +16,8 @@ binary response, sparse backend, κ={0.6,0.8,0.9}, seeds [1..5], α=3.0/β=0.2/�
 SA num_reads=500/num_sweeps=2000, same stratified split (seed 42).
 
 The QUBO formulation, utility, redundancy and solver are imported UNCHANGED from
-src/qubo_wizard/. The only new code is the experiment-local encoding module
+src/qubo_wisard/ (installed as the qubo_wisard package; qubo_wizard was its
+pre-rename name). The only new code is the experiment-local encoding module
 (thermometer_encodings.py). method="uniform" is designed to reproduce the
 existing tabular_T20_a20 results bit-for-bit (same scaler + thresholds + split).
 
@@ -44,16 +45,16 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
 
 _ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(_ROOT / "src"))
+# Local sibling module (experiment-specific, not part of qubo_wisard).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from qubo_wizard.activation import build_activation_tensor
-from qubo_wizard.inference import predict_sparse, random_baseline_weights
-from qubo_wizard.qubo import build_qubo_for_all_classes
-from qubo_wizard.redundancy import compute_redundancy_matrix
-from qubo_wizard.solver import SimulatedAnnealingSolver
-from qubo_wizard.utility import compute_margin_utility
-from qubo_wizard.wisard import WiSARD
+from qubo_wisard.activation import build_activation_tensor
+from qubo_wisard.inference import predict_sparse, random_baseline_weights
+from qubo_wisard.qubo import build_qubo_for_all_classes
+from qubo_wisard.redundancy import compute_redundancy_matrix
+from qubo_wisard.solver import SimulatedAnnealingSolver
+from qubo_wisard.utility import compute_margin_utility
+from qubo_wisard.wisard import WiSARD
 from thermometer_encodings import encode_tabular_thermometer, METHODS
 
 # ---- fixed protocol (identical to tabular_T20_a20; not tuned per dataset) ----
