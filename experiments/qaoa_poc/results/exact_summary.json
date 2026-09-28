@@ -1,0 +1,59 @@
+{
+  "instance_stem": "letter_gaussian_T20_a20_seed1_class0_kappa06",
+  "source_qubo_json": "experiments/qaoa_poc/data/letter_gaussian_T20_a20_seed1_class0_kappa06_qubo.json",
+  "source_arrays_npz": "experiments/qaoa_poc/data/letter_gaussian_T20_a20_seed1_class0_kappa06_arrays.npz",
+  "source_metadata_json": "experiments/qaoa_poc/data/letter_gaussian_T20_a20_seed1_class0_kappa06_metadata.json",
+  "R": 16,
+  "n_states_enumerated": 65536,
+  "bit_convention": "bit r (0..R-1) = (state_index >> r) & 1; bitstring string is r=0 (leftmost) to r=R-1 (rightmost); this is NOT the same character order as Python's bin(state_index).",
+  "degeneracy_tolerance": 1e-06,
+  "E_exact": -144.02507594728957,
+  "n_global_optima": 1,
+  "global_optimum_cardinalities": [
+    10
+  ],
+  "all_global_optima_same_cardinality": true,
+  "sa": {
+    "energy_from_metadata_full_precision": -144.02507594728962,
+    "energy_recomputed_vectorized": -144.02507594728957,
+    "energy_recomputed_scalar_reference": -144.02507594728957,
+    "reproduction_error_vs_metadata": 5.684341886080802e-14,
+    "state_index": 52587,
+    "bitstring": "1101011010110011",
+    "cardinality": 10,
+    "residual_E_SA_minus_E_exact": 0.0,
+    "is_global_optimum": true,
+    "reaches_exact_minimum": true,
+    "cardinality_matches_a_global_optimum_cardinality": true
+  },
+  "cardinality_analysis": {
+    "k_target": 9,
+    "best_energy_k_target": -143.65285856628907,
+    "delta_E_k_target": 0.37221738100049606,
+    "sa_cardinality": 10,
+    "best_energy_sa_cardinality": -144.02507594728957,
+    "delta_E_sa_cardinality": 0.0,
+    "note": "Soft cardinality penalty: the global optimum's cardinality is not assumed to equal k_target. Reported, not corrected."
+  },
+  "lowest_energy_window": {
+    "fraction": 0.01,
+    "percentile_method": "numpy.percentile, default linear interpolation",
+    "energy_threshold": -142.01579204330483,
+    "n_states_at_or_below_threshold": 656
+  },
+  "reproducibility_checks": {
+    "vectorized_vs_scalar_reference_max_abs_error": 1.1368683772161603e-13,
+    "n_cross_checked_states": 13,
+    "crosscheck_tolerance": 1e-06,
+    "state_count_ok": true,
+    "variable_count_ok": true,
+    "note": "Enumeration is a deterministic vectorized computation with no RNG; identical results are expected on every run. The RNG here (crosscheck_seed) only selects which states get the slow scalar cross-check, it does not affect the enumerated energies themselves."
+  },
+  "output_files": {
+    "low_energy_states_csv": "experiments/qaoa_poc/results/low_energy_states.csv",
+    "cardinality_minima_csv": "experiments/qaoa_poc/results/cardinality_minima.csv",
+    "exact_state_space_npz": "experiments/qaoa_poc/results/exact_state_space.npz"
+  },
+  "generated_at": "2026-09-22T17:33:39",
+  "wall_time_s": 0.326
+}

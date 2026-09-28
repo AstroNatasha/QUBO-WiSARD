@@ -26,20 +26,21 @@ import numpy as np
 import pandas as pd
 
 _ROOT = Path(__file__).resolve().parents[2]
-for _p in (str(_ROOT / "src"), str(_ROOT / "experiments" / "memory_knapsack")):
+# knapsack_qubo is a local experiment module, not part of qubo_wisard.
+for _p in (str(_ROOT / "experiments" / "memory_knapsack"),):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
 import neal  # noqa: E402
 
-from encoding import load_tabular_splits  # noqa: E402
+from qubo_wisard.encoding import load_tabular_splits  # noqa: E402
 from knapsack_qubo import ram_memory_sizes  # noqa: E402
-from qubo_wizard.activation import build_activation_tensor  # noqa: E402
-from qubo_wizard.inference import predict_sparse, random_baseline_weights  # noqa: E402
-from qubo_wizard.qubo import build_qubo_matrix  # noqa: E402
-from qubo_wizard.redundancy import compute_redundancy_matrix  # noqa: E402
-from qubo_wizard.utility import compute_margin_utility  # noqa: E402
-from qubo_wizard.wisard import WiSARD  # noqa: E402
+from qubo_wisard.activation import build_activation_tensor  # noqa: E402
+from qubo_wisard.inference import predict_sparse, random_baseline_weights  # noqa: E402
+from qubo_wisard.qubo import build_qubo_matrix  # noqa: E402
+from qubo_wisard.redundancy import compute_redundancy_matrix  # noqa: E402
+from qubo_wisard.utility import compute_margin_utility  # noqa: E402
+from qubo_wisard.wisard import WiSARD  # noqa: E402
 
 T, ENCODING = 20, "uniform"
 RESPONSE, BLEACH = "binary", 1

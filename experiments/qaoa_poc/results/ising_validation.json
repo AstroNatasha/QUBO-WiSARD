@@ -1,0 +1,204 @@
+{
+  "instance_stem": "letter_gaussian_T20_a20_seed1_class0_kappa06",
+  "source_qubo_json": "experiments/qaoa_poc/data/letter_gaussian_T20_a20_seed1_class0_kappa06_qubo.json",
+  "source_exact_summary_json": "experiments/qaoa_poc/results/exact_summary.json",
+  "source_exact_state_space_npz": "experiments/qaoa_poc/results/exact_state_space.npz",
+  "n_qubits": 16,
+  "constant_offset": -129.57602041246867,
+  "number_linear_terms": 16,
+  "number_ZZ_terms": 120,
+  "max_abs_error": 8.526512829121202e-14,
+  "mean_abs_error": 2.243268504981133e-14,
+  "rms_error": 2.68278421894332e-14,
+  "qubo_exact_energy": -144.02507594728957,
+  "ising_exact_energy": -144.02507594728962,
+  "argmin_sets_match": true,
+  "n_global_optima": 1,
+  "exact_bitstring": "1101011010110011",
+  "exact_cardinality": 10,
+  "exact_state_index": 52587,
+  "binary_to_spin_convention": "b_r := x_r (computational basis bit of qubit r equals QUBO variable r); Z|0>=+1, Z|1>=-1 => z_r = 1 - 2*x_r, equivalently x_r = (1 - z_r)/2. Derived from this choice, not assumed; see module docstring.",
+  "qiskit_bit_order_convention": "qiskit qubit index == QUBO/RAM variable index r (no permutation). Qiskit Pauli labels, Statevector.from_label strings, and measurement bitstrings place qubit (R-1) as the LEFTMOST character and qubit 0 as the RIGHTMOST character; this is the reverse of this pipeline's internal bitstring_of() convention (r=0 leftmost). Verified over all 16 single-variable-activated basis states: 16/16 reversed-string matches, max |Z-expectation error|=0.000e+00.",
+  "tolerance": {
+    "energy_tol": 1e-09,
+    "degeneracy_tol": 1e-06
+  },
+  "qubo_energy_drift_vs_exact_state_space": 0.0,
+  "endianness_validation": {
+    "n_states_tested": 16,
+    "all_reversed_string_match": true,
+    "max_z_expectation_error": 0.0,
+    "rows": [
+      {
+        "ram_index": 0,
+        "qiskit_basis_label": "0000000000000001",
+        "qiskit_measured_key": "0000000000000001",
+        "internal_bitstring": "1000000000000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 1
+      },
+      {
+        "ram_index": 1,
+        "qiskit_basis_label": "0000000000000010",
+        "qiskit_measured_key": "0000000000000010",
+        "internal_bitstring": "0100000000000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 2
+      },
+      {
+        "ram_index": 2,
+        "qiskit_basis_label": "0000000000000100",
+        "qiskit_measured_key": "0000000000000100",
+        "internal_bitstring": "0010000000000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 3
+      },
+      {
+        "ram_index": 3,
+        "qiskit_basis_label": "0000000000001000",
+        "qiskit_measured_key": "0000000000001000",
+        "internal_bitstring": "0001000000000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 4
+      },
+      {
+        "ram_index": 4,
+        "qiskit_basis_label": "0000000000010000",
+        "qiskit_measured_key": "0000000000010000",
+        "internal_bitstring": "0000100000000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 5
+      },
+      {
+        "ram_index": 5,
+        "qiskit_basis_label": "0000000000100000",
+        "qiskit_measured_key": "0000000000100000",
+        "internal_bitstring": "0000010000000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 6
+      },
+      {
+        "ram_index": 6,
+        "qiskit_basis_label": "0000000001000000",
+        "qiskit_measured_key": "0000000001000000",
+        "internal_bitstring": "0000001000000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 7
+      },
+      {
+        "ram_index": 7,
+        "qiskit_basis_label": "0000000010000000",
+        "qiskit_measured_key": "0000000010000000",
+        "internal_bitstring": "0000000100000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 8
+      },
+      {
+        "ram_index": 8,
+        "qiskit_basis_label": "0000000100000000",
+        "qiskit_measured_key": "0000000100000000",
+        "internal_bitstring": "0000000010000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 9
+      },
+      {
+        "ram_index": 9,
+        "qiskit_basis_label": "0000001000000000",
+        "qiskit_measured_key": "0000001000000000",
+        "internal_bitstring": "0000000001000000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 10
+      },
+      {
+        "ram_index": 10,
+        "qiskit_basis_label": "0000010000000000",
+        "qiskit_measured_key": "0000010000000000",
+        "internal_bitstring": "0000000000100000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 11
+      },
+      {
+        "ram_index": 11,
+        "qiskit_basis_label": "0000100000000000",
+        "qiskit_measured_key": "0000100000000000",
+        "internal_bitstring": "0000000000010000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 12
+      },
+      {
+        "ram_index": 12,
+        "qiskit_basis_label": "0001000000000000",
+        "qiskit_measured_key": "0001000000000000",
+        "internal_bitstring": "0000000000001000",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 13
+      },
+      {
+        "ram_index": 13,
+        "qiskit_basis_label": "0010000000000000",
+        "qiskit_measured_key": "0010000000000000",
+        "internal_bitstring": "0000000000000100",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 14
+      },
+      {
+        "ram_index": 14,
+        "qiskit_basis_label": "0100000000000000",
+        "qiskit_measured_key": "0100000000000000",
+        "internal_bitstring": "0000000000000010",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 15
+      },
+      {
+        "ram_index": 15,
+        "qiskit_basis_label": "1000000000000000",
+        "qiskit_measured_key": "1000000000000000",
+        "internal_bitstring": "0000000000000001",
+        "reversed_match": true,
+        "expectation_Z_r": -1.0,
+        "expectation_Z_other": 1.0,
+        "other_index": 0
+      }
+    ]
+  },
+  "sa_cross_reference": {
+    "note": "Recomputed here only for provenance; SA was already validated in exact_enumerate.py.",
+    "ising_energy_at_exact_optimum_state": -144.02507594728962
+  },
+  "output_files": {
+    "ising_coefficients_npz": "experiments/qaoa_poc/results/ising_coefficients.npz",
+    "ising_hamiltonian_json": "experiments/qaoa_poc/data/ising_hamiltonian.json"
+  },
+  "generated_at": "2026-09-22T17:40:45",
+  "wall_time_s": 0.58
+}

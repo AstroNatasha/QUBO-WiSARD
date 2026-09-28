@@ -29,20 +29,17 @@ Baselines, both at the identical budget k:
 
 from __future__ import annotations
 
-import sys
 import time
 from pathlib import Path
 
 import numpy as np
 
 _ROOT = Path(__file__).resolve().parents[2]
-if str(_ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(_ROOT / "src"))
 
 import neal  # noqa: E402
 
-from encoding import DATASETS  # noqa: E402
-from qubo_wizard.qubo import build_qubo_matrix  # noqa: E402
+from qubo_wisard.encoding import DATASETS  # noqa: E402
+from qubo_wisard.qubo import build_qubo_matrix  # noqa: E402
 
 ALPHA, BETA, LAM = 3.0, 0.2, 1.5
 NUM_READS, NUM_SWEEPS = 500, 2000
