@@ -1,0 +1,144 @@
+{
+  "p": 1,
+  "n_qubits": 16,
+  "simulation": "ideal statevector (qiskit.quantum_info.Statevector); not quantum hardware",
+  "initial_gamma": 0.1,
+  "initial_beta": 0.2,
+  "optimized_gamma": 1.9832261667473172,
+  "optimized_beta": -1.1869219439620915,
+  "n_optimizer_evaluations": 25,
+  "optimizer_status": {
+    "success": false,
+    "status": 3,
+    "message": "Return from COBYLA because the objective function has been evaluated MAXFUN times.",
+    "nfev": 25
+  },
+  "initial_expected_energy": -111.35195984686527,
+  "final_expected_energy": -138.75967912647167,
+  "improvement": 27.407719279606397,
+  "expected_qubo_energy": -138.75967912647167,
+  "expected_ising_energy_spin_crosscheck": -138.7596791264721,
+  "exact_optimum_energy": -144.02507594728957,
+  "expectation_gap": 5.265396820817898,
+  "landscape_probe": {
+    "probes": [
+      {
+        "gamma": 0.0,
+        "beta": 0.0,
+        "expected_energy": -129.57602041246847,
+        "table_vs_spin_abs_error": 1.9895196601282805e-13
+      },
+      {
+        "gamma": 0.1,
+        "beta": 0.2,
+        "expected_energy": -111.35195984686527,
+        "table_vs_spin_abs_error": 4.831690603168681e-13
+      },
+      {
+        "gamma": 0.2,
+        "beta": 0.3,
+        "expected_energy": -98.76205843926691,
+        "table_vs_spin_abs_error": 7.389644451905042e-13
+      },
+      {
+        "gamma": 0.4,
+        "beta": 0.2,
+        "expected_energy": -123.47653438372848,
+        "table_vs_spin_abs_error": 2.8421709430404007e-13
+      }
+    ],
+    "energy_landscape_nonflat": true,
+    "flatness_tolerance": 1e-08,
+    "agreement_tolerance": 1e-06
+  },
+  "most_probable_state": {
+    "state_index": 52591,
+    "bitstring": "1111011010110011",
+    "probability": 0.0036121322638554224,
+    "energy": -139.2125295294274,
+    "cardinality": 11
+  },
+  "best_supported_state": {
+    "state_index": 52587,
+    "bitstring": "1101011010110011",
+    "probability": 0.0015718835738051157,
+    "energy": -144.02507594728957,
+    "gap_to_exact": 0.0,
+    "cardinality": 10
+  },
+  "prob_threshold_for_best_supported": 0.0001,
+  "P_opt": 0.0015718835738051157,
+  "P_cardinality_9": 0.2918280416490756,
+  "P_cardinality_10": 0.35260244726948853,
+  "P_top10": 0.009578999033711072,
+  "P_lowest_1pct": 0.08977227179016765,
+  "lowest_1pct_energy_threshold": -142.01579204330483,
+  "preflight_checks": {
+    "exact_bitstring_matches_expected": true,
+    "exact_bitstring_matches_sa_reference": true,
+    "exact_energy_matches_expected": true,
+    "exact_energy_matches_summary": true,
+    "exact_cardinality_is_10": true
+  },
+  "final_checks": {
+    "prob_sum_error": 2.7755575615628914e-15,
+    "expectation_agreement_error": 4.263256414560601e-13,
+    "probabilities_sum_to_one": true,
+    "table_vs_spin_expectation_agree": true
+  },
+  "circuit_sanity_check": {
+    "rows": [
+      {
+        "gamma": 0.0,
+        "beta": 0.0,
+        "check": "uniform superposition (analytic)",
+        "max_prob_deviation_from_uniform": 3.7269449679189215e-20,
+        "exp_qubo_table": -129.57602041246847,
+        "mean_energy_analytic": -129.57602041246864,
+        "abs_error_vs_analytic": 1.7053025658242404e-13,
+        "table_vs_spin_abs_error": 1.9895196601282805e-13
+      },
+      {
+        "gamma": 0.05,
+        "beta": 0.0,
+        "check": "table-vs-spin expectation agreement",
+        "max_prob_deviation_from_uniform": null,
+        "exp_qubo_table": -129.5760204124685,
+        "mean_energy_analytic": null,
+        "abs_error_vs_analytic": null,
+        "table_vs_spin_abs_error": 1.7053025658242404e-13
+      },
+      {
+        "gamma": 0.1,
+        "beta": 0.15,
+        "check": "table-vs-spin expectation agreement",
+        "max_prob_deviation_from_uniform": null,
+        "exp_qubo_table": -116.41943498561722,
+        "mean_energy_analytic": null,
+        "abs_error_vs_analytic": null,
+        "table_vs_spin_abs_error": 6.252776074688882e-13
+      }
+    ],
+    "max_error": 6.252776074688882e-13,
+    "tolerance": 1e-06,
+    "passed": true
+  },
+  "gate_angle_conventions": {
+    "RZ": "exp(-i theta/2 Z), theta = 2*gamma*h_r",
+    "RZZ": "exp(-i theta/2 Z(x)Z), theta = 2*gamma*J_rs",
+    "RX": "exp(-i theta/2 X), theta = 2*beta"
+  },
+  "bit_order_note": "qiskit qubit index == QUBO/RAM variable r; Statevector.probabilities() array is indexed by state_index with bit r = (state_index>>r)&1, verified at runtime against exact_state_space.npz's own indexing; qubo_bits_to_qiskit_string()/qiskit_string_to_qubo_bits() handle the separate, reversed DISPLAY-STRING convention wherever a human-readable Qiskit string is needed.",
+  "source_files": {
+    "ising_coefficients_npz": "experiments/qaoa_poc/results/ising_coefficients.npz",
+    "exact_state_space_npz": "experiments/qaoa_poc/results/exact_state_space.npz",
+    "exact_summary_json": "experiments/qaoa_poc/results/exact_summary.json"
+  },
+  "tolerances": {
+    "energy_tol": 1e-06,
+    "prob_tol": 1e-08,
+    "landscape_tol": 1e-08
+  },
+  "generated_at": "2026-09-22T18:03:33",
+  "wall_time_s": 4.19
+}

@@ -1,0 +1,84 @@
+{
+  "restart_index": 0,
+  "p": 1,
+  "n_qubits": 16,
+  "simulation": "ideal statevector (qiskit.quantum_info.Statevector); not quantum hardware",
+  "initial_gamma": 0.1,
+  "initial_beta": 0.2,
+  "optimized_gamma": 1.980210744577434,
+  "optimized_beta": -1.1415153412517483,
+  "n_optimizer_evaluations": 70,
+  "optimizer_status": {
+    "success": true,
+    "status": 0,
+    "message": "Return from COBYLA because the trust region radius reaches its lower bound.",
+    "nfev": 70
+  },
+  "initial_expected_energy": -111.35195984686527,
+  "final_expected_energy": -138.87151508462838,
+  "improvement": 27.519555237763115,
+  "expected_qubo_energy": -138.87151508462838,
+  "expected_ising_energy_spin_crosscheck": -138.8715150846288,
+  "exact_optimum_energy": -144.02507594728957,
+  "expectation_gap": 5.15356086266118,
+  "landscape_probe": {
+    "probes": [
+      {
+        "gamma": 0.0,
+        "beta": 0.0,
+        "expected_energy": -129.57602041246847,
+        "table_vs_spin_abs_error": 1.9895196601282805e-13
+      },
+      {
+        "gamma": 0.1,
+        "beta": 0.2,
+        "expected_energy": -111.35195984686527,
+        "table_vs_spin_abs_error": 4.831690603168681e-13
+      },
+      {
+        "gamma": 0.2,
+        "beta": 0.3,
+        "expected_energy": -98.76205843926691,
+        "table_vs_spin_abs_error": 7.389644451905042e-13
+      },
+      {
+        "gamma": 0.4,
+        "beta": 0.2,
+        "expected_energy": -123.47653438372848,
+        "table_vs_spin_abs_error": 2.8421709430404007e-13
+      }
+    ],
+    "energy_landscape_nonflat": true,
+    "flatness_tolerance": 1e-08,
+    "agreement_tolerance": 1e-06
+  },
+  "most_probable_state": {
+    "state_index": 52591,
+    "bitstring": "1111011010110011",
+    "probability": 0.005532152316755477,
+    "energy": -139.2125295294274,
+    "cardinality": 11
+  },
+  "best_supported_state": {
+    "state_index": 52587,
+    "bitstring": "1101011010110011",
+    "probability": 0.0020614786780487142,
+    "energy": -144.02507594728957,
+    "gap_to_exact": 0.0,
+    "cardinality": 10
+  },
+  "prob_threshold_for_best_supported": 0.0001,
+  "P_opt": 0.0020614786780487142,
+  "P_cardinality_9": 0.27525415239720263,
+  "P_cardinality_10": 0.35805425731410456,
+  "P_top10": 0.011838115786278457,
+  "P_lowest_1pct": 0.09244096642173227,
+  "lowest_1pct_energy_threshold": -142.01579204330483,
+  "final_checks": {
+    "prob_sum_error": 3.1086244689504383e-15,
+    "expectation_agreement_error": 4.263256414560601e-13,
+    "probabilities_sum_to_one": true,
+    "table_vs_spin_expectation_agree": true
+  },
+  "wall_time_s": 5.734
+}
