@@ -1,0 +1,397 @@
+{
+  "p": 2,
+  "n_qubits": 16,
+  "n_restarts": 5,
+  "initializations": [
+    {
+      "gamma1_0": 0.1,
+      "gamma2_0": 0.1,
+      "beta1_0": 0.2,
+      "beta2_0": 0.2
+    },
+    {
+      "gamma1_0": 0.3,
+      "gamma2_0": 0.3,
+      "beta1_0": 0.2,
+      "beta2_0": 0.2
+    },
+    {
+      "gamma1_0": 0.5,
+      "gamma2_0": 0.5,
+      "beta1_0": 0.4,
+      "beta2_0": 0.4
+    },
+    {
+      "gamma1_0": 1.0,
+      "gamma2_0": 1.0,
+      "beta1_0": 0.5,
+      "beta2_0": 0.5
+    },
+    {
+      "gamma1_0": 1.5,
+      "gamma2_0": 1.5,
+      "beta1_0": 1.0,
+      "beta2_0": 1.0
+    }
+  ],
+  "maxiter": 150,
+  "simulation": "ideal statevector (qiskit.quantum_info.Statevector); not quantum hardware",
+  "interpretation_note": "The exact optimum was already obtained classically by exhaustive enumeration and SA already reaches it. This experiment demonstrates valid QUBO->Ising execution, QAOA feasibility, and low-energy probability concentration -- it does not claim QAOA outperforms the classical solver, and enrichment ratios below are descriptive, not a speedup or quantum-advantage claim.",
+  "p1_regression_check": {
+    "rows": [
+      {
+        "gamma": 0.0,
+        "beta": 0.0,
+        "e_table": -129.57602041246847,
+        "e_table_ref": -129.57602041246847,
+        "e_spin": -129.57602041246867,
+        "e_spin_ref": -129.57602041246867,
+        "abs_error": 0.0
+      },
+      {
+        "gamma": 0.1,
+        "beta": 0.2,
+        "e_table": -111.35195984686527,
+        "e_table_ref": -111.35195984686527,
+        "e_spin": -111.35195984686575,
+        "e_spin_ref": -111.35195984686575,
+        "abs_error": 0.0
+      },
+      {
+        "gamma": 0.2,
+        "beta": 0.3,
+        "e_table": -98.76205843926691,
+        "e_table_ref": -98.76205843926691,
+        "e_spin": -98.76205843926765,
+        "e_spin_ref": -98.76205843926765,
+        "abs_error": 0.0
+      },
+      {
+        "gamma": 0.4,
+        "beta": 0.2,
+        "e_table": -123.47653438372848,
+        "e_table_ref": -123.47653438372848,
+        "e_spin": -123.47653438372876,
+        "e_spin_ref": -123.47653438372876,
+        "abs_error": 0.0
+      }
+    ],
+    "max_abs_error": 0.0,
+    "tolerance": 1e-09,
+    "passed": true
+  },
+  "p2_to_p1_reduction_check": {
+    "rows": [
+      {
+        "gamma1": 0.1,
+        "beta1": 0.2,
+        "max_prob_vector_abs_diff": 0.0,
+        "energy_abs_diff": 0.0,
+        "P_opt_p1": 5.742314708346236e-06,
+        "P_opt_p2": 5.742314708346236e-06,
+        "P_opt_abs_diff": 0.0
+      },
+      {
+        "gamma1": 1.5,
+        "beta1": 1.0,
+        "max_prob_vector_abs_diff": 0.0,
+        "energy_abs_diff": 0.0,
+        "P_opt_p1": 0.0010091045987447587,
+        "P_opt_p2": 0.0010091045987447587,
+        "P_opt_abs_diff": 0.0
+      }
+    ],
+    "max_discrepancy": 0.0,
+    "tolerance": 1e-09,
+    "passed": true
+  },
+  "final_expected_energy": {
+    "mean": -134.84937374382793,
+    "std": 4.306068883236526,
+    "median": -132.00227536543258,
+    "best": -140.1587502694643,
+    "restart_with_best": 0
+  },
+  "P_opt": {
+    "mean": 0.0016171436084522755,
+    "std": 0.001982358727105655,
+    "median": 0.0006675597023983886,
+    "best": 0.005059209787827831,
+    "restart_with_best": 0
+  },
+  "P_top10": {
+    "mean": 0.00874428634210495,
+    "median": 0.003837466441522246,
+    "best": 0.026821412646987466
+  },
+  "P_lowest_1pct": {
+    "mean": 0.08022250340013293,
+    "median": 0.06831844652488037,
+    "best": 0.17906725086733105,
+    "restart_with_best": 0
+  },
+  "n_restarts_optimizer_success": 0,
+  "n_restarts_optimum_above_prob_threshold": 5,
+  "prob_threshold": 0.0001,
+  "best_energy_restart": {
+    "index": 0,
+    "initial": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "final_expected_energy": -140.1587502694643
+  },
+  "best_P_opt_restart": {
+    "index": 0,
+    "initial": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "P_opt": 0.005059209787827831
+  },
+  "best_P_lowest_1pct_restart": {
+    "index": 0,
+    "initial": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+    ],
+    "P_lowest_1pct": 0.17906725086733105
+  },
+  "same_restart_best_energy_and_best_P_opt": true,
+  "same_restart_best_energy_and_best_P_lowest_1pct": true,
+  "uniform_baselines": {
+    "P_opt": 1.52587890625e-05,
+    "P_top10": 0.000152587890625,
+    "P_lowest_1pct": 0.010009765625,
+    "n_states": 65536,
+    "n_states_lowest_1pct": 656
+  },
+  "p1_vs_p2_comparison": {
+    "note": "Descriptive comparison only. n=5 restarts per depth; no significance test is performed or implied. QAOA is not presented as outperforming the classical solver, which already reaches the exact optimum.",
+    "source_p1": "experiments/qaoa_poc/results/qaoa_p1_restarts_summary.json",
+    "final_expected_energy": {
+      "p1_mean": -136.81029308635215,
+      "p2_mean": -134.84937374382793,
+      "p1_median": -136.3877401471661,
+      "p2_median": -132.00227536543258,
+      "p1_best": -138.87151508462838,
+      "p2_best": -140.1587502694643
+    },
+    "P_opt": {
+      "p1_mean": 0.0017787244867740817,
+      "p2_mean": 0.0016171436084522755,
+      "p1_median": 0.0011036895342633665,
+      "p2_median": 0.0006675597023983886,
+      "p1_best": 0.005251230796272705,
+      "p2_best": 0.005059209787827831
+    },
+    "P_top10": {
+      "p1_mean": 0.008050312190280785,
+      "p2_mean": 0.00874428634210495,
+      "p1_median": 0.00684459761847927,
+      "p2_median": 0.003837466441522246
+    },
+    "P_lowest_1pct": {
+      "p1_mean": 0.057537356516378334,
+      "p2_mean": 0.08022250340013293,
+      "p1_median": 0.05651773751383826,
+      "p2_median": 0.06831844652488037
+    }
+  },
+  "per_restart": [
+    {
+      "restart_index": 0,
+      "initial_gamma_1": 0.1,
+      "initial_gamma_2": 0.1,
+      "initial_beta_1": 0.2,
+      "initial_beta_2": 0.2,
+      "optimized_gamma_1": 2.040665059863796,
+      "optimized_gamma_2": 1.9323768799297714,
+      "optimized_beta_1": -1.0860398894828611,
+      "optimized_beta_2": 0.1634377346706022,
+      "optimizer_success": false,
+      "optimizer_status": 3,
+      "optimizer_message": "Return from COBYLA because the objective function has been evaluated MAXFUN times.",
+      "nfev": 150,
+      "initial_expected_energy": -95.00842094347125,
+      "final_expected_energy": -140.1587502694643,
+      "improvement": 45.15032932599304,
+      "expectation_gap": 3.866325677825273,
+      "table_vs_spin_expectation_agreement_error": 3.694822225952521e-13,
+      "most_probable_bitstring": "1110011010110011",
+      "most_probable_probability": 0.007118147751965608,
+      "most_probable_energy": -141.86043662557495,
+      "most_probable_cardinality": 10,
+      "best_supported_bitstring": "1101011010110011",
+      "best_supported_probability": 0.005059209787827831,
+      "best_supported_gap": 0.0,
+      "best_supported_cardinality": 10,
+      "P_opt": 0.005059209787827831,
+      "P_cardinality_9": 0.3324448371567139,
+      "P_cardinality_10": 0.46184003159641995,
+      "P_top10": 0.026821412646987466,
+      "P_lowest_1pct": 0.17906725086733105,
+      "P_opt_enrichment": 331.56037265508473,
+      "P_top10_enrichment": 175.77680992329707,
+      "P_lowest_1pct_enrichment": 17.889255111038732
+    },
+    {
+      "restart_index": 1,
+      "initial_gamma_1": 0.3,
+      "initial_gamma_2": 0.3,
+      "initial_beta_1": 0.2,
+      "initial_beta_2": 0.2,
+      "optimized_gamma_1": 0.8627685029300203,
+      "optimized_gamma_2": 1.2639299273542846,
+      "optimized_beta_1": 0.14921519092229063,
+      "optimized_beta_2": 0.3670793266552038,
+      "optimizer_success": false,
+      "optimizer_status": 3,
+      "optimizer_message": "Return from COBYLA because the objective function has been evaluated MAXFUN times.",
+      "nfev": 150,
+      "initial_expected_energy": -120.62573380651372,
+      "final_expected_energy": -131.24228432543643,
+      "improvement": 10.616550518922708,
+      "expectation_gap": 12.782791621853136,
+      "table_vs_spin_expectation_agreement_error": 5.684341886080801e-13,
+      "most_probable_bitstring": "1111011110110011",
+      "most_probable_probability": 0.002414445341806353,
+      "most_probable_energy": -133.46623775715125,
+      "most_probable_cardinality": 12,
+      "best_supported_bitstring": "1101011010110011",
+      "best_supported_probability": 0.0006529161312540299,
+      "best_supported_gap": 0.0,
+      "best_supported_cardinality": 10,
+      "P_opt": 0.0006529161312540299,
+      "P_cardinality_9": 0.18762658316472464,
+      "P_cardinality_10": 0.14062653055507768,
+      "P_top10": 0.003837466441522246,
+      "P_lowest_1pct": 0.03590003569257921,
+      "P_opt_enrichment": 42.789511577864104,
+      "P_top10_enrichment": 25.149220071160194,
+      "P_lowest_1pct_enrichment": 3.5865011267513283
+    },
+    {
+      "restart_index": 2,
+      "initial_gamma_1": 0.5,
+      "initial_gamma_2": 0.5,
+      "initial_beta_1": 0.4,
+      "initial_beta_2": 0.4,
+      "optimized_gamma_1": 1.6107283634087772,
+      "optimized_gamma_2": 1.4478594541616865,
+      "optimized_beta_1": 0.15117163997490296,
+      "optimized_beta_2": 0.4954983543914822,
+      "optimizer_success": false,
+      "optimizer_status": 3,
+      "optimizer_message": "Return from COBYLA because the objective function has been evaluated MAXFUN times.",
+      "nfev": 150,
+      "initial_expected_energy": -120.2595079502099,
+      "final_expected_energy": -132.00227536543258,
+      "improvement": 11.742767415222687,
+      "expectation_gap": 12.022800581856984,
+      "table_vs_spin_expectation_agreement_error": 4.263256414560601e-13,
+      "most_probable_bitstring": "1111101100110011",
+      "most_probable_probability": 0.004617874460767509,
+      "most_probable_energy": -136.95874094495665,
+      "most_probable_cardinality": 11,
+      "best_supported_bitstring": "1101011010110011",
+      "best_supported_probability": 0.0006675597023983886,
+      "best_supported_gap": 0.0,
+      "best_supported_cardinality": 10,
+      "P_opt": 0.0006675597023983886,
+      "P_cardinality_9": 0.15872006033696295,
+      "P_cardinality_10": 0.1528137378102004,
+      "P_top10": 0.002380434944965532,
+      "P_lowest_1pct": 0.0365360497987548,
+      "P_opt_enrichment": 43.74919265638079,
+      "P_top10_enrichment": 15.60041845532611,
+      "P_lowest_1pct_enrichment": 3.6500404872121868
+    },
+    {
+      "restart_index": 3,
+      "initial_gamma_1": 1.0,
+      "initial_gamma_2": 1.0,
+      "initial_beta_1": 0.5,
+      "initial_beta_2": 0.5,
+      "optimized_gamma_1": 1.9836009026716517,
+      "optimized_gamma_2": 2.0314992939557985,
+      "optimized_beta_1": 0.4307838406478991,
+      "optimized_beta_2": 1.5297497808199787,
+      "optimizer_success": false,
+      "optimizer_status": 3,
+      "optimizer_message": "Return from COBYLA because the objective function has been evaluated MAXFUN times.",
+      "nfev": 150,
+      "initial_expected_energy": -117.7022709965216,
+      "final_expected_energy": -138.90079347436765,
+      "improvement": 21.19852247784604,
+      "expectation_gap": 5.124282472921919,
+      "table_vs_spin_expectation_agreement_error": 2.2737367544323206e-13,
+      "most_probable_bitstring": "1111011010110011",
+      "most_probable_probability": 0.004565171963804527,
+      "most_probable_energy": -139.2125295294274,
+      "most_probable_cardinality": 11,
+      "best_supported_bitstring": "1101011010110011",
+      "best_supported_probability": 0.0015132961984142047,
+      "best_supported_gap": 0.0,
+      "best_supported_cardinality": 10,
+      "P_opt": 0.0015132961984142047,
+      "P_cardinality_9": 0.2842690832454227,
+      "P_cardinality_10": 0.36211169379930375,
+      "P_top10": 0.009325363342477546,
+      "P_lowest_1pct": 0.08129073411711916,
+      "P_opt_enrichment": 99.17537965927332,
+      "P_top10_enrichment": 61.11470120126084,
+      "P_lowest_1pct_enrichment": 8.121142608383417
+    },
+    {
+      "restart_index": 4,
+      "initial_gamma_1": 1.5,
+      "initial_gamma_2": 1.5,
+      "initial_beta_1": 1.0,
+      "initial_beta_2": 1.0,
+      "optimized_gamma_1": 3.0823117610899513,
+      "optimized_gamma_2": -0.393045450017004,
+      "optimized_beta_1": 0.8106132303442568,
+      "optimized_beta_2": 2.967604317547036,
+      "optimizer_success": false,
+      "optimizer_status": 3,
+      "optimizer_message": "Return from COBYLA because the objective function has been evaluated MAXFUN times.",
+      "nfev": 150,
+      "initial_expected_energy": -108.76428009310553,
+      "final_expected_energy": -131.94276528443868,
+      "improvement": 23.178485191333152,
+      "expectation_gap": 12.082310662850887,
+      "table_vs_spin_expectation_agreement_error": 5.684341886080801e-13,
+      "most_probable_bitstring": "1000011010111111",
+      "most_probable_probability": 0.007448797290279112,
+      "most_probable_energy": -141.84862209649873,
+      "most_probable_cardinality": 10,
+      "best_supported_bitstring": "1101011010110011",
+      "best_supported_probability": 0.00019273622236692245,
+      "best_supported_gap": 0.0,
+      "best_supported_cardinality": 10,
+      "P_opt": 0.00019273622236692245,
+      "P_cardinality_9": 0.19488029398603252,
+      "P_cardinality_10": 0.1666908356460031,
+      "P_top10": 0.0013567543345719703,
+      "P_lowest_1pct": 0.06831844652488037,
+      "P_opt_enrichment": 12.63116106903863,
+      "P_top10_enrichment": 8.891625207050865,
+      "P_lowest_1pct_enrichment": 6.825179438192927
+    }
+  ],
+  "source_files": {
+    "ising_coefficients_npz": "experiments/qaoa_poc/results/ising_coefficients.npz",
+    "exact_state_space_npz": "experiments/qaoa_poc/results/exact_state_space.npz",
+    "exact_summary_json": "experiments/qaoa_poc/results/exact_summary.json"
+  },
+  "restarts_dir": "experiments/qaoa_poc/results/qaoa_p2_restarts",
+  "generated_at": "2026-09-23T11:47:49",
+  "wall_time_s": 101.47
+}

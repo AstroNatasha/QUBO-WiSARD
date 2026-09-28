@@ -1,8 +1,9 @@
 % Research highlights (Elsevier: 3-5 bullet points, each a single short sentence).
+% Neurocomputing caps each highlight at 85 characters including spaces.
 \begin{highlights}
-\item Post-training RAM-node selection in WiSARD formulated as a class-wise QUBO.
-\item Complementarity between nodes is pairwise, so a per-node ranking cannot express it.
-\item Advantage grows as compression tightens, reaching $+0.14$ over random selection.
-\item A two-evaluation screening test predicts in advance whether selection will pay.
-\item Every one of the 23 cells above its threshold improved significantly.
+\item Post-training RAM-node pruning in WiSARD networks, formulated as a class-wise QUBO.
+\item Retains 55\% of the stored memory and answers up to 1.99x faster, training unchanged.
+\item Beats random selection at equal budget in 22 of 27 settings, over 30 seeds each.
+\item A two-evaluation screening test predicts in advance whether pruning will pay off.
+\item The same objective and solver prune a random forest, given only a new utility term.
 \end{highlights}

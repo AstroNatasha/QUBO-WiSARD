@@ -77,7 +77,15 @@ before. \citet{susskind2022pruning} score each node by its contribution to the c
 output, summing the node response over a labelled set with a positive weight on the
 samples of the node's own class and a negative weight on the rest, and then cull the
 lowest-scoring nodes; they report $24\%$ to $70\%$ size reduction at an accuracy cost
-within one percentage point, on datasets that include Letter Recognition and Satimage. That
+within one percentage point, on datasets that include Letter Recognition and Satimage.
+Comparing those percentages directly with the ones reported here would conflate several
+protocol choices, since the achievable reduction depends on the encoding, the address size
+and the resulting node count, and the two studies differ in all three. With $R$ between
+$16$ and $36$ under the protocol adopted here, one node is between $2.8\%$ and $6.2\%$ of a
+discriminator, so the compression grid is coarse and the attainable operating points are
+correspondingly sparse. The axis on which the two studies compare cleanly is the advantage
+over the same selector at an identical budget, which is what
+Section~\ref{sec:mechanism} measures. That
 score is structurally the same quantity as the utility $U_{c,r}$ defined in
 Section~\ref{sec:formulation}, differing in normalisation, and their non-uniform variant,
 which prunes different nodes in different discriminators, matches the per-class
