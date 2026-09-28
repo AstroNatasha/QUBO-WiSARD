@@ -44,6 +44,7 @@ Thumbs.db
 .claude/
 tmp/
 HANDOFF.md
+CLAUDE.md
 
 # Downloaded templates and generated submission bundles (regenerable)
 *.zip

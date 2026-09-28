@@ -19,27 +19,69 @@
 
 \begin{document}
 \let\WriteBookmarks\relax
-\def\floatpagepagefraction{1}
-\def\textpagefraction{.001}
+
+% Float placement. The two lines the CAS example file carries here,
+% \floatpagepagefraction and \textpagefraction, are not LaTeX parameters at all:
+% the real names are \floatpagefraction and \textfraction, so those definitions
+% were inert. cas-common.sty already sets generous values for the rest, but it
+% leaves \floatpagefraction at .9, which forbids LaTeX from building a float page
+% unless floats fill 90% of it. With 26 tables in a single-column layout that is
+% rarely achievable, so float pages are refused and the whole queue is flushed
+% after the bibliography. Relaxing it lets one large table hold a float page on
+% its own, near the text that refers to it.
+\renewcommand{\floatpagefraction}{.6}
+\setcounter{bottomnumber}{2}
 
 % Short title / short authors (running heads)
 \shorttitle{Structural Compression of Weightless Neural Networks}
-\shortauthors{TODO(author)}
+\shortauthors{N. C. da Fonseca et al.}
 
 % Main title (preserved from paper_fullpaper)
 \title[mode = title]{Structural Compression of Weightless Neural Networks: A QUBO Formulation and Its Operating Range}
 
-% -------- Author information (placeholders; not yet decided) --------
-\author[1]{TODO(author)}
+% -------- Author information --------
+\author[1]{Natasha Costa da Fonseca}
 \cormark[1]
-\ead{TODO(author)}
-\credit{TODO(credit)}
-\affiliation[1]{organization={TODO(author)},
-            addressline={TODO(author)},
-            city={TODO(author)},
-            country={TODO(author)}}
+\ead{natasha@cos.ufrj.br}
+\credit{Conceptualization, Methodology, Software, Validation, Formal analysis,
+        Investigation, Visualization, Writing -- original draft,
+        Writing -- review \& editing}
+
+\author[1]{Priscila Machado Vieira Lima}
+\ead{priscilamvl@cos.ufrj.br}
+\credit{Conceptualization, Methodology, Supervision, Writing -- review \& editing}
+
+\author[2]{Leandro Santiago de Ara\'{u}jo}
+\ead{leandro@ic.uff.br}
+\credit{Conceptualization, Methodology, Supervision, Writing -- review \& editing}
+
+\author[3]{Pablo Rangel}
+\ead{pablorangel@cos.ufrj.br}
+\credit{Conceptualization, Methodology, Supervision, Writing -- review \& editing}
+
+\author[1]{Claudio Miceli de Farias}
+\ead{cmicelifarias@cos.ufrj.br}
+\credit{Conceptualization, Methodology, Supervision, Writing -- review \& editing}
+
+\affiliation[1]{organization={Systems Engineering and Computer Science Program (PESC),
+                              COPPE, Federal University of Rio de Janeiro (UFRJ)},
+            city={Rio de Janeiro},
+            state={Rio de Janeiro},
+            country={Brazil}}
+
+\affiliation[2]{organization={Universidade Federal Fluminense (UFF)},
+            city={Niter\'{o}i},
+            state={Rio de Janeiro},
+            country={Brazil}}
+
+\affiliation[3]{organization={Institute of Computing,
+                              Federal University of Rio de Janeiro (UFRJ)},
+            city={Rio de Janeiro},
+            state={Rio de Janeiro},
+            country={Brazil}}
+
 \cortext[1]{Corresponding author}
-% -------------------------------------------------------------------
+% ------------------------------------
 
 % NOTE: the CAS `abstract' environment is verbatim-captured to \jobname.abs by
 % cas-common.sty and re-read at \maketitle, so its body is NOT expanded here.
@@ -48,35 +90,26 @@
 % Elsevier CAS templates.
 \begin{abstract}
 This paper proposes QUBO-WiSARD, a post-training structural compression framework for
-WiSARD weightless neural networks. Each RAM node of a trained discriminator is treated as
-a binary decision variable, and RAM selection is formulated as a Quadratic Unconstrained
-Binary Optimization (QUBO) problem balancing discriminative utility, pairwise redundancy,
-and an explicit cardinality budget. The method preserves the original learning rule and
-stored memories, optimizing only the RAM mask used at inference, so the uncompressed
-classifier is an upper reference and the decisive comparison is against random selection
-at the same budget. A sparse memory representation makes large address sizes practical,
-avoiding the dense $\mathcal{O}(2^{a})$ allocation and reducing stored size by over three
+WiSARD weightless neural networks. Each RAM node of a trained discriminator becomes a
+binary variable, and selection is formulated as a Quadratic Unconstrained Binary
+Optimization (QUBO) problem balancing discriminative utility, pairwise redundancy, and a
+cardinality budget. Training is unchanged and only the inference-time mask is optimized,
+so the decisive comparison is random selection at the same budget. Sparse memory
+representation makes large address sizes practical, reducing stored size by over three
 orders of magnitude. Over $30$ seeds per configuration, QUBO-WiSARD significantly
 outperforms random selection in $22$ of $27$ (encoding, dataset, compression) settings,
-retaining $55\%$ of stored memory and delivering up to $1.99\times$ faster inference. The
-advantage grows as compression tightens, reaching $+0.14$ accuracy over random selection
-when four fifths of the memory nodes are discarded, and exhaustive enumeration confirms
-that the heuristic solver reaches the exact optimum wherever that can be checked, so the
-comparison measures the formulation rather than the optimizer. The
-quadratic term is shown to perform its intended function directly: at equal budget and
-equal mean utility it selects measurably less redundant sets of RAM nodes than a greedy
-ranking, in every configuration tested. Both its advantage over random selection and its
-advantage over ranking are bounded by measurable properties of the trained model, namely
-the Full$-$Random headroom and the mean inter-node redundancy respectively, and we give a
-screening test, costing two evaluations and no optimization, that predicted every
-successful case in our study. The resulting guidance is explicit: the method is for
-aggressive compression of models that have not saturated, and its benefit is predictable
-in advance rather than incidental. Two of the objective's three terms are label-free, so
-adaptation to other model families requires redefining only the utility term; we
-demonstrate this by applying the identical objective and solver to random forest ensemble
-pruning. All optimization uses classical simulated annealing; the contribution is a
-compact, transferable QUBO/Ising-compatible formulation of structural compression with a
-characterized operating range, not a claim of quantum advantage.
+retaining $55\%$ of the stored memory and answering up to $1.99\times$ faster. The
+advantage grows as compression tightens, reaching $+0.14$ accuracy when four fifths of the
+nodes are discarded. At equal budget and equal mean utility the quadratic term selects
+less redundant node sets than a greedy ranking in every configuration tested. Both
+advantages are bounded by measurable properties of the trained model, the Full$-$Random
+headroom and the mean inter-node redundancy, giving a screening test that costs two
+evaluations and no optimization: all $23$ cells above its threshold improved
+significantly, fifteen of them from five later-added datasets. Two of the three objective
+terms are label-free, so transfer to other model families needs only a new utility term,
+demonstrated here on random forest pruning. All optimization is classical simulated
+annealing; the contribution is a transferable QUBO/Ising formulation with a characterized
+operating range, and no quantum advantage is claimed.
 \end{abstract}
 
 % Elsevier graphical abstract is optional for this journal; enable if required.
@@ -103,17 +136,34 @@ Simulated annealing \sep Ising optimization
 \input{sections/07_discussion}        % 7. Discussion
 \input{sections/08_conclusion}        % 8. Conclusion
 
-% ==================== Declarations (Elsevier; placeholders) ====================
+% ==================== Declarations (Elsevier) ====================
 \section*{Declaration of competing interest}
-TODO(declarations)
+The authors declare that they have no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public,
+commercial, or not-for-profit sectors.
 
 \section*{Data and code availability}
-TODO(data-availability)
+The source code used to implement the proposed method and reproduce the experiments is
+publicly available at \url{https://github.com/AstroNatasha/QUBO-WiZARD}. The datasets used
+in this study are publicly available from their original sources and are retrieved
+programmatically at run time, with the OpenML names and pinned versions listed in
+Appendix~\ref{app:datasets}.
 
-\section*{CRediT authorship contribution statement}
-TODO(credit)
+% \printcredits emits its own \section* heading and assembles the statement from the
+% per-author \credit declarations via the .aux file, so it needs two pdflatex passes.
+\printcredits
 
-% \printcredits is intentionally omitted while author/\credit information is TODO.
+% Elsevier requires this statement when generative AI was used in the writing process,
+% placed after the other declarations and as close to the reference list as the document
+% structure allows. Elsevier's template names the specific tool or service; replace the
+% generic phrase below if a name is to be given.
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work the authors used a generative AI assistant in order to
+correct and edit text. After using this tool, the authors reviewed and edited the content
+as needed and take full responsibility for the content of the published article.
 
 % ==================== Appendices ====================
 \appendix

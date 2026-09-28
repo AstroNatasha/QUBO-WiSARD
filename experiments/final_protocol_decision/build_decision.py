@@ -124,17 +124,20 @@ def write_table1(df):
     lines = [
         r"% Final recommended QUBO-WiSARD protocols (IMAGE + TABULAR). Auto-generated.",
         r"% Requires \usepackage{booktabs}",
-        r"\begin{table*}[t]", r"\centering", r"\scriptsize", r"\setlength{\tabcolsep}{3pt}",
+        # cas-sc is a single-column class, so table* (a two-column float) has no
+        # second column to span; it only makes the float top-only and defers it.
+        r"\begin{table}[t]", r"\centering", r"\scriptsize",
+        r"\setlength{\tabcolsep}{3pt}",
         r"\caption{Final recommended QUBO-WiSARD protocols. \textbf{Image}: "
         r"MNIST/EMNIST, binary, uniform thermometer $T{=}3$, $a{=}28$. "
         r"\textbf{Tabular}: PenDigits/Letter/Satimage, binary, \emph{Gaussian} "
         r"thermometer $T{=}20$, $a{=}20$. Accuracy is mean over 5 seeds "
         r"(image: encoding sweep). Gain $=$ QUBO$-$Random, Loss $=$ Full$-$QUBO. "
-        r"Opt.\ time per seed; image ($^\dagger$) estimated as per-seed total / 3.}",
+        r"Per-seed optimisation times are in Table~\ref{tab:opt-cost}.}",
         r"\label{tab:final-protocol}",
-        r"\begin{tabular}{ll l rr r rr rrr rr r r}", r"\toprule",
-        r"Dom. & Dataset & Enc. & $T$ & $a$ & $\kappa$ & $R$ & Kept & Red.\% & "
-        r"Full & Rand & QUBO & Gain & Loss & Coup. & Opt \\", r"\midrule",
+        r"\begin{tabular}{llrrrrrrrrrr}", r"\toprule",
+        r"Dom. & Dataset & $\kappa$ & $R$ & Kept & Red.\% & "
+        r"Full & Rand & QUBO & Gain & Loss & Coup. \\", r"\midrule",
     ]
     pdom = pds = None
     for _, r in df.iterrows():
@@ -148,11 +151,11 @@ def write_table1(df):
             gain = rf"\textbf{{{gain}}}"
         ot = f"{r['opt_time']:.1f}" + (r"$^\dagger$" if r["opt_est"] else "")
         lines.append(
-            f"{dom} & {ds} & {r['encoding']} & {r['T']} & {r['address_size']} & "
+            f"{dom} & {ds} & "
             f"{r['k_ratio']:.1f} & {r['R']} & {r['kept']} & {r['reduction']:.1f} & "
             f"{r['full']:.4f} & {r['random']:.4f} & {r['qubo']:.4f} & {gain} & "
-            f"{r['loss']:+.4f} & {r['couplers']} & {ot} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""]
+            f"{r['loss']:+.4f} & {r['couplers']} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     (HERE / "final_protocol_table.tex").write_text("\n".join(lines))
 
 

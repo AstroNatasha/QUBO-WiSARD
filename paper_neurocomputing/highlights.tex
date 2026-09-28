@@ -1,9 +1,9 @@
 % Research highlights (Elsevier: 3-5 bullet points, each a single short sentence).
-% These summarize existing contributions from paper_fullpaper; no new claims.
+% Neurocomputing caps each highlight at 85 characters including spaces.
 \begin{highlights}
-\item Post-training RAM-node selection in WiSARD formulated as a class-wise QUBO.
-\item Objective combines discriminative utility, pairwise redundancy, and a cardinality budget.
-\item Sparse RAM memory enables large address sizes without dense $O(2^a)$ storage.
-\item Image and tabular data require different WiSARD thermometer encodings.
-\item QUBO selection preserves accuracy better than random selection at a fixed RAM budget.
+\item Post-training RAM-node pruning in WiSARD networks, formulated as a class-wise QUBO.
+\item Retains 55\% of the stored memory and answers up to 1.99x faster, training unchanged.
+\item Beats random selection at equal budget in 22 of 27 settings, over 30 seeds each.
+\item A two-evaluation screening test predicts in advance whether pruning will pay off.
+\item The same objective and solver prune a random forest, given only a new utility term.
 \end{highlights}

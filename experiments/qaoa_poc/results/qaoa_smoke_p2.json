@@ -1,0 +1,150 @@
+{
+  "p": 2,
+  "n_qubits": 16,
+  "simulation": "ideal statevector (qiskit.quantum_info.Statevector); not quantum hardware",
+  "parameter_convention": "gammas=[gamma_1,gamma_2], betas=[beta_1,beta_2]; layer 1 (U_C(gamma_1),U_M(beta_1)) acts first, layer 2 acts last: U_M(beta_2) U_C(gamma_2) U_M(beta_1) U_C(gamma_1) |+>^R",
+  "initial_gamma_1": 0.1,
+  "initial_gamma_2": 0.1,
+  "initial_beta_1": 0.2,
+  "initial_beta_2": 0.2,
+  "optimized_gamma_1": 2.043027793778262,
+  "optimized_gamma_2": 1.9324255793258065,
+  "optimized_beta_1": -1.066497370311207,
+  "optimized_beta_2": 0.1707090435362824,
+  "n_optimizer_evaluations": 100,
+  "optimizer_status": {
+    "success": false,
+    "status": 3,
+    "message": "Return from COBYLA because the objective function has been evaluated MAXFUN times.",
+    "nfev": 100
+  },
+  "initial_expected_energy": -95.00842094347125,
+  "final_expected_energy": -140.15246378965543,
+  "improvement": 45.14404284618418,
+  "expected_qubo_energy": -140.15246378965543,
+  "expected_ising_energy_spin_crosscheck": -140.15246378965531,
+  "exact_optimum_energy": -144.02507594728957,
+  "expectation_gap": 3.872612157634137,
+  "most_probable_state": {
+    "state_index": 52583,
+    "bitstring": "1110011010110011",
+    "probability": 0.0077703656520340565,
+    "energy": -141.86043662557495,
+    "cardinality": 10
+  },
+  "best_supported_state": {
+    "state_index": 52587,
+    "bitstring": "1101011010110011",
+    "probability": 0.005596872846005992,
+    "energy": -144.02507594728957,
+    "gap_to_exact": 0.0,
+    "cardinality": 10
+  },
+  "prob_threshold_for_best_supported": 0.0001,
+  "P_opt": 0.005596872846005992,
+  "P_cardinality_9": 0.32065766705627974,
+  "P_cardinality_10": 0.4596099920286001,
+  "P_top10": 0.028797996527857896,
+  "P_lowest_1pct": 0.18133273565827138,
+  "lowest_1pct_energy_threshold": -142.01579204330483,
+  "final_checks": {
+    "prob_sum_error": 1.1102230246251565e-15,
+    "expectation_agreement_error": 1.1368683772161603e-13,
+    "probabilities_sum_to_one": true,
+    "table_vs_spin_expectation_agree": true
+  },
+  "p1_regression_check": {
+    "rows": [
+      {
+        "gamma": 0.0,
+        "beta": 0.0,
+        "e_table": -129.57602041246847,
+        "e_table_ref": -129.57602041246847,
+        "e_spin": -129.57602041246867,
+        "e_spin_ref": -129.57602041246867,
+        "abs_error": 0.0
+      },
+      {
+        "gamma": 0.1,
+        "beta": 0.2,
+        "e_table": -111.35195984686527,
+        "e_table_ref": -111.35195984686527,
+        "e_spin": -111.35195984686575,
+        "e_spin_ref": -111.35195984686575,
+        "abs_error": 0.0
+      },
+      {
+        "gamma": 0.2,
+        "beta": 0.3,
+        "e_table": -98.76205843926691,
+        "e_table_ref": -98.76205843926691,
+        "e_spin": -98.76205843926765,
+        "e_spin_ref": -98.76205843926765,
+        "abs_error": 0.0
+      },
+      {
+        "gamma": 0.4,
+        "beta": 0.2,
+        "e_table": -123.47653438372848,
+        "e_table_ref": -123.47653438372848,
+        "e_spin": -123.47653438372876,
+        "e_spin_ref": -123.47653438372876,
+        "abs_error": 0.0
+      }
+    ],
+    "max_abs_error": 0.0,
+    "tolerance": 1e-09,
+    "passed": true
+  },
+  "p2_to_p1_reduction_check": {
+    "rows": [
+      {
+        "gamma1": 0.1,
+        "beta1": 0.2,
+        "max_prob_vector_abs_diff": 0.0,
+        "energy_abs_diff": 0.0,
+        "P_opt_p1": 5.742314708346236e-06,
+        "P_opt_p2": 5.742314708346236e-06,
+        "P_opt_abs_diff": 0.0
+      },
+      {
+        "gamma1": 1.5,
+        "beta1": 1.0,
+        "max_prob_vector_abs_diff": 0.0,
+        "energy_abs_diff": 0.0,
+        "P_opt_p1": 0.0010091045987447587,
+        "P_opt_p2": 0.0010091045987447587,
+        "P_opt_abs_diff": 0.0
+      }
+    ],
+    "max_discrepancy": 0.0,
+    "tolerance": 1e-09,
+    "passed": true
+  },
+  "p1_comparison": {
+    "source": "experiments/qaoa_poc/results/qaoa_p1_restarts_summary.json",
+    "best_p1_final_expected_energy": -138.87151508462838,
+    "best_p1_P_opt": 0.005251230796272705,
+    "p2_lower_energy_than_best_p1": true,
+    "p2_higher_P_opt_than_best_p1": true,
+    "note": "Descriptive only, from a single p=2 initialization; not a claim that p=2 is better or worse than p=1 in general."
+  },
+  "gate_angle_conventions": {
+    "RZ": "exp(-i theta/2 Z), theta = 2*gamma_l*h_r",
+    "RZZ": "exp(-i theta/2 Z(x)Z), theta = 2*gamma_l*J_rs",
+    "RX": "exp(-i theta/2 X), theta = 2*beta_l"
+  },
+  "source_files": {
+    "ising_coefficients_npz": "experiments/qaoa_poc/results/ising_coefficients.npz",
+    "exact_state_space_npz": "experiments/qaoa_poc/results/exact_state_space.npz",
+    "exact_summary_json": "experiments/qaoa_poc/results/exact_summary.json"
+  },
+  "tolerances": {
+    "energy_tol": 1e-06,
+    "prob_tol": 1e-08,
+    "regression_tol": 1e-09,
+    "reduction_tol": 1e-09
+  },
+  "generated_at": "2026-09-23T11:39:09",
+  "wall_time_s": 15.584
+}

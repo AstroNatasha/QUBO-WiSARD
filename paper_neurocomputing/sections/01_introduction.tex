@@ -30,10 +30,13 @@ weightless neural networks.
 Most existing efforts toward improving WiSARD performance have focused on modifying the
 learning procedure, proposing alternative input encodings, adjusting the discriminator
 response function, or developing weightless variants. Comparatively less attention has
-been devoted to the structural optimization of already trained discriminators. In
-particular, little is known about the degree of redundancy present among RAM nodes, or
-about how that redundancy can be exploited to produce more compact architectures without
-substantially degrading classification performance.
+been devoted to the structural optimization of already trained discriminators. Where it has
+been addressed, nodes are ranked by an individual contribution score and the weakest are
+culled~\citep{susskind2022pruning}. That treats each node in isolation, so little is known
+about the degree of redundancy present among RAM nodes, or about how that redundancy can be
+exploited to produce more compact architectures without substantially degrading
+classification performance. Redundancy is a property of pairs, and a ranking has no way to
+express it.
 
 Two questions follow, and this paper answers both. The first is how to select a subset of
 nodes well. The second, which the literature on structural compression more often leaves
@@ -57,8 +60,8 @@ estimation, their application to structural optimization in weightless neural ne
 remains largely unexplored. Existing studies also rarely investigate how architectural
 choices made during classifier design influence the size and computational complexity of
 the resulting optimization problem, a question that grows more relevant as quantum
-optimization hardware evolves, since practical execution depends not only on the algorithm
-but also on the dimensionality of the generated instances.
+optimization hardware evolves, since practical execution depends on the dimensionality
+of the generated instances as well as on the algorithm.
 
 This paper introduces QUBO-WiSARD, which formulates the selection as a Quadratic
 Unconstrained Binary Optimization problem. A standard WiSARD is trained and its memories
@@ -126,9 +129,10 @@ selects measurably less redundant subsets than a greedy ranking in every configu
 tested, which separates the question of whether the term works from the question of
 whether it helps; a screening test costing two evaluations and no optimization that
 predicts whether structural selection will pay on a given model and budget, stated as an
-algorithm so that a practitioner can apply it directly, and satisfied by every cell that
-improved significantly; a sensitivity analysis of the redundancy weight $\beta$ showing
-that it is not a transferable constant but scales with the number of selected units,
+algorithm so that a practitioner can apply it directly, and above whose threshold every
+cell tested improved significantly, on five datasets added after the protocol was fixed as
+well as on the three it was fixed on; a sensitivity analysis of the redundancy weight $\beta$ showing
+that it scales with the number of selected units and therefore does not transfer as a constant,
 together with a leakage-free calibration protocol; evidence that the formulation transfers
 to another model family unchanged, and that where it pays there is governed by the same
 quantity as in WiSARD; and three negative results reported with their mechanism, namely a

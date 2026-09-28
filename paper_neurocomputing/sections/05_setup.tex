@@ -26,7 +26,7 @@ network succeeds against the forest.
 
 \input{tables/reference_context}
 
-The axis on which WiSARD is not merely competitive but categorically different is the cost
+The axis on which WiSARD differs from both baselines in kind is the cost
 of learning. Training is a single pass that writes into memory locations, with no
 gradient, no epoch schedule, and no learning rate. Measured on identical splits, WiSARD
 trains between $287\times$ and $483\times$ faster than the multilayer perceptron and
@@ -74,9 +74,10 @@ rather than on any specific data modality, and because the two domains turn out 
 genuinely different encodings. Table~\ref{tab:datasets} summarizes the five datasets. The
 image datasets are MNIST~\citep{lecun1998mnist} and the digits split of
 EMNIST~\citep{cohen2017emnist}, and the tabular datasets are Pen-Based Handwritten Digits,
-Letter Recognition, and the Statlog Landsat Satellite dataset.
-% TODO(cite): add UCI/Statlog references for PenDigits, Letter Recognition, Satimage
-% (and OpenML as the retrieval source if desired).
+Letter Recognition, and the Statlog Landsat Satellite dataset. All eight tabular corpora
+originate from the UCI Machine Learning Repository~\citep{uci2023} and are retrieved
+through OpenML~\citep{vanschoren2013openml} at pinned versions, listed in
+Appendix~\ref{app:datasets}.
 
 \begin{table}[t]
 \centering
@@ -84,7 +85,10 @@ Letter Recognition, and the Statlog Landsat Satellite dataset.
 \caption{Datasets used to produce the reported results. Image datasets use a
 $20{,}000/5{,}000$ train/test subset of the full corpora (marked $^{\dagger}$);
 tabular datasets use the complete corpus with a stratified split. ``Features'' are raw
-input attributes (pixels for image data).}
+input attributes (pixels for image data). The five below the second rule were added after
+the protocol had been fixed on the three above it, and were run under that protocol
+unchanged. At $T=20$ and $a=20$ the node count equals the feature count, so all eight
+tabular datasets clear the $R \geq 10$ feasibility gate.}
 \label{tab:datasets}
 \begin{tabular}{llrrr}
 \toprule
@@ -92,20 +96,32 @@ Dataset & Domain & Samples & Features & Classes\\
 \midrule
 MNIST              & Image   & $25{,}000^{\dagger}$ & 784 & 10\\
 EMNIST Digits      & Image   & $25{,}000^{\dagger}$ & 784 & 10\\
+\midrule
 PenDigits          & Tabular & $10{,}992$           & 16  & 10\\
 Letter Recognition & Tabular & $20{,}000$           & 16  & 26\\
 Satimage           & Tabular & $6{,}430$            & 36  & 6\\
+\midrule
+Optical Digits     & Tabular & $5{,}620$            & 64  & 10\\
+Texture            & Tabular & $5{,}500$            & 40  & 11\\
+Waveform           & Tabular & $5{,}000$            & 40  & 3\\
+Image Segmentation & Tabular & $2{,}310$            & 19  & 7\\
+Vehicle            & Tabular & $846$                & 18  & 4\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The datasets span raw dimensionalities from $16$ to $784$ features and class counts from
-$6$ to $26$, and are all standard benchmarks in the weightless neural network and tabular
+$3$ to $26$, and are all standard benchmarks in the weightless neural network and tabular
 classification literature. This diversity reduces the risk of drawing conclusions from a
 single data distribution and, more importantly, exposes the sensitivity of the WiSARD
-front-end to the input domain. Additional datasets such as Optical Digits, Image
-Segmentation, and Vehicle are candidates for a broader benchmark and are discussed only as
-future work in Section~\ref{sec:discussion}; no results are reported for them here.
+front-end to the input domain. The five datasets added after the protocol was fixed were
+chosen to spread the two quantities the analysis identifies as governing the outcome
+rather than to be places where the method was expected to win. Optical Digits carries the
+largest node count tested at $R = 64$; Texture and Waveform form a matched pair at $R = 40$
+with $11$ and $3$ classes, which isolates class count at identical optimization cost; and
+Image Segmentation and Vehicle sit at the small end at $R = 19$ and $R = 18$. Because they
+were never used to set any protocol choice, they function as a held-out test of the
+screening rule developed in Section~\ref{sec:discussion}.
 
 Since a WiSARD operates on binary patterns, a continuous input must first be mapped to
 bits, and each node reads a tuple of $a$ bits drawn from the resulting vector. With an
@@ -137,7 +153,7 @@ solver settings are shared.}
 \toprule
  & \textbf{Image protocol} & \textbf{Tabular protocol}\\
 \midrule
-Datasets      & MNIST, EMNIST      & PenDigits, Letter, Satimage\\
+Datasets      & MNIST, EMNIST      & eight corpora (Table~\ref{tab:datasets})\\
 Response      & binary             & binary\\
 Encoding      & uniform thermometer & Gaussian thermometer\\
 Resolution $T$ & $3$               & $20$\\
@@ -150,8 +166,7 @@ Solver        & SA (\texttt{dwave-neal}) & SA (\texttt{dwave-neal})\\
 
 Thermometer encoding maps each scalar feature to $T$ ordered bits by comparing it against
 $T$ thresholds, so a $d$-feature input becomes a binary vector of dimension
-$d_{\mathrm{eff}} = dT$.
-% TODO(cite): thermometer/unary encoding reference for WiSARD inputs.
+$d_{\mathrm{eff}} = dT$~\citep{buckman2018thermometer}.
 Every thermometer variant emits exactly $T$ bits per feature, so at a fixed $T$ they all
 produce identical $d_{\mathrm{eff}}$, identical node count, and therefore identical
 variables and couplers. Only the placement of the thresholds differs. Three placements are
@@ -166,7 +181,6 @@ variance features handled by clamping $\sigma_f$; this placement was introduced 
 weightless models by~\citet{BTHOWeN}. Quantile placement uses the empirical training
 quantiles of each feature, so every bit fires on approximately $1/(T+1)$ of the data
 regardless of the distribution of the feature.
-% TODO(cite): reference for distributive/quantile thermometer encoding.
 
 Both protocols use the standard binary response at inference, in which each node
 contributes one vote when the queried address was observed during training and zero
@@ -190,8 +204,8 @@ placement (Table~\ref{tab:encoding_study}). Increasing $T$ enlarges $d_{\mathrm{
 therefore the node count, which rises through $R=28$, $56$, and $84$, raising accuracy
 modestly while the coupler count grows quadratically from $378$ to $1540$ to $3486$ per
 class. The resolution $T=3$ offers the best accuracy of the three and matches the
-configuration commonly used in the WiSARD and Dynamic WiSARD Network literature,
-% TODO(cite): WiSARD/DWN references for the T=3 image configuration (replace placeholder keys).
+configuration commonly used in the WiSARD and Dynamic WiSARD Network
+literature~\citep{BTHOWeN,bacellar2024dwn},
 so it is adopted, giving $d_{\mathrm{eff}} = 2352$ and $R = 84$ nodes, hence $84$ variables
 and $3486$ possible couplers per class. Larger address sizes are what keep this tractable:
 by Eq.~\eqref{eq:ramcount} the node count falls as $a$ grows, so $a=10$ would give $R=235$
@@ -237,8 +251,9 @@ advantage are once again distinct, and here they move in opposite directions. Ga
 placement gives the best mean compressed accuracy and is therefore adopted as the headline
 tabular encoding, with quantile placement a near-equivalent and fully distribution-free
 alternative at $0.919$; the difference between them is small and no decisive advantage is
-claimed for either.
-% TODO(cite): references for Gaussian and quantile/distributive thermometer encodings.
+claimed for either. The Gaussian placement is the nonlinear thermometer introduced for
+weightless models by~\citet{BTHOWeN}; the quantile placement is its distribution-free
+counterpart, using empirical rather than fitted quantiles.
 The supporting tables and the per-cell ablation are collected in
 Appendix~\ref{app:results}.
 
@@ -319,8 +334,8 @@ involved. The gain over random selection is the accuracy difference at the same 
 the direct measure of selection quality. The loss against Full is the accuracy difference
 in the other direction, measuring the compression damage incurred. Because the optimizer
 and the random baseline are evaluated on identical seeds and budgets, the gain is a paired
-quantity, and the 30 seeds per cell admit a two-sided Wilcoxon signed-rank test on the
-paired differences, reported alongside the win count and the mean difference. The seed
+quantity, and the 30 seeds per cell admit a two-sided Wilcoxon signed-rank
+test~\citep{zar2010biostatistical} on the paired differences, reported alongside the win count and the mean difference. The seed
 count was chosen deliberately: at $n=5$ the smallest achievable two-sided $p$ is $0.0625$,
 so significance is unreachable by construction and only effect sizes can be discussed,
 whereas at $n=30$ the test has enough resolution to separate the cells where selection

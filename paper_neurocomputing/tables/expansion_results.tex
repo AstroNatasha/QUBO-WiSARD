@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\small
+\caption{The five tabular datasets added after the protocol was fixed, run under it unchanged with the Gaussian thermometer at $T=20$, $a=20$ and $30$ seeds per cell. Gain is QUBO$-$Random, and it carries a two-sided Wilcoxon signed-rank test on the paired per-seed differences ($^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$). Ordered by headroom rather than by dataset these fall into the same pattern as the original three, which Section~\ref{sec:when} tests against all $42$ cells together.}
+\label{tab:expansion}
+\begin{tabular}{lr r rrr r r r}
+\toprule
+Dataset & $R$ & $\kappa$ & Full & Rand & QUBO & Gain & Wins & $p$\\
+\midrule
+Optical Digits & 64 & 0.6 & 0.9788 & 0.9723 & 0.9758 & $+0.0034$$^{***}$ & 24/30 & 0.0001\\
+ &  & 0.8 & 0.9788 & 0.9764 & 0.9769 & $+0.0006$ & 17/30 & 0.2525\\
+ &  & 0.9 & 0.9788 & 0.9780 & 0.9779 & $-0.0001$ & 11/30 & 0.8090\\
+\addlinespace
+Texture & 40 & 0.6 & 0.9679 & 0.9563 & 0.9587 & $+0.0024$$^{*}$ & 21/30 & 0.0205\\
+ &  & 0.8 & 0.9679 & 0.9638 & 0.9638 & $-0.0000$ & 12/30 & 0.6732\\
+ &  & 0.9 & 0.9679 & 0.9663 & 0.9657 & $-0.0007$ & 14/30 & 0.2055\\
+\addlinespace
+Waveform & 40 & 0.6 & 0.7737 & 0.7189 & 0.7719 & $+0.0530$$^{***}$ & 30/30 & <0.0001\\
+ &  & 0.8 & 0.7737 & 0.7529 & 0.7748 & $+0.0218$$^{***}$ & 28/30 & <0.0001\\
+ &  & 0.9 & 0.7737 & 0.7623 & 0.7758 & $+0.0134$$^{***}$ & 29/30 & <0.0001\\
+\addlinespace
+Image Segmentation & 19 & 0.6 & 0.9482 & 0.9341 & 0.9423 & $+0.0081$$^{**}$ & 22/30 & 0.0028\\
+ &  & 0.8 & 0.9482 & 0.9431 & 0.9472 & $+0.0041$$^{**}$ & 19/30 & 0.0039\\
+ &  & 0.9 & 0.9482 & 0.9439 & 0.9475 & $+0.0036$$^{**}$ & 18/30 & 0.0060\\
+\addlinespace
+Vehicle & 18 & 0.6 & 0.7261 & 0.6818 & 0.6995 & $+0.0178$$^{***}$ & 22/30 & 0.0004\\
+ &  & 0.8 & 0.7261 & 0.7107 & 0.7209 & $+0.0102$$^{*}$ & 18/30 & 0.0238\\
+ &  & 0.9 & 0.7261 & 0.7178 & 0.7263 & $+0.0085$ & 20/30 & 0.0531\\
+\bottomrule
+\end{tabular}
+\end{table}

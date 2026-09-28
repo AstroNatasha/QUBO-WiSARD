@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{How much of the classifier can be removed at a given accuracy cost (Gaussian thermometer, $T=20$, $a=20$, 10 seeds). For each budget of compression damage, the table gives the largest tested reduction whose damage stays within it, for QUBO-WiSARD and for random selection at the same budgets. \emph{Nodes} and \emph{Memory} are the percentages removed; they track each other to within $4$ points throughout, which is why a cardinality constraint is an adequate stand-in for a memory one. The reductions are quantised by the node count, so with $R=16$ they move in steps of $6.25$ points.}
+\label{tab:compression-frontier}
+\begin{tabular}{llrrrr}
+\toprule
+Damage & Dataset & \multicolumn{2}{c}{QUBO-WiSARD} & Random & Extra\\
+budget & & Nodes & Memory & Nodes & removed\\
+\midrule
+$\le 0.01$ & PenDigits & 25.0\% & 28.6\% & 25.0\% & $+0.0$\\
+ & Letter Recognition & 12.5\% & 13.3\% & 0.0\% & $+12.5$\\
+ & Satimage & 41.7\% & 44.0\% & 22.2\% & $+19.4$\\
+\midrule
+$\le 0.02$ & PenDigits & 62.5\% & 61.8\% & 50.0\% & $+12.5$\\
+ & Letter Recognition & 25.0\% & 26.4\% & 12.5\% & $+12.5$\\
+ & Satimage & 50.0\% & 52.3\% & 50.0\% & $+0.0$\\
+\midrule
+$\le 0.05$ & PenDigits & 81.2\% & 78.7\% & 62.5\% & $+18.8$\\
+ & Letter Recognition & 50.0\% & 49.9\% & 25.0\% & $+25.0$\\
+ & Satimage & 80.6\% & 79.5\% & 72.2\% & $+8.3$\\
+\bottomrule
+\end{tabular}
+\end{table}

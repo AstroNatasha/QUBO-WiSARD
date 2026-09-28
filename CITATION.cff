@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it using the metadata below.
+  The associated manuscript is not yet published; this entry will be
+  updated with the venue and DOI once it is.
+title: QUBO-WiSARD
+type: software
+version: 0.1.0
+abstract: >-
+  A research-oriented Python package for QUBO-based structural
+  optimization and compression of Weightless Neural Networks. Formulates
+  the choice of which RAM nodes to keep in a trained WiSARD classifier as
+  a Quadratic Unconstrained Binary Optimization problem, solved once per
+  class discriminator after training.
+authors:
+  - family-names: "Fonseca"
+    given-names: "Natasha Costa"
+    orcid: "https://orcid.org/0009-0006-0481-8266"
+repository-code: "https://github.com/AstroNatasha/QUBO-WiSARD"
+license: MIT
+keywords:
+  - QUBO
+  - WiSARD
+  - weightless neural networks
+  - combinatorial optimization
+  - structural compression
+  - quadratic unconstrained binary optimization
+# preferred-citation: add once the manuscript is accepted/published,
+# with type (article/unpublished), venue, and DOI. Do not fabricate
+# these fields before they are confirmed.

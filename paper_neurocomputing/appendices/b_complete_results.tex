@@ -65,8 +65,10 @@ ratio.
 \includegraphics[width=\linewidth]{figures/encoding_ablation/fig1_full_by_encoding.pdf}
 \caption{Full WiSARD accuracy by thermometer encoding at $T=20$, $a=20$ (mean $\pm$ std
 over 30 seeds). All three encodings induce the same QUBO size; only threshold placement
-differs. Gaussian and quantile placement substantially improve representation quality,
-most dramatically on Letter Recognition.}
+differs. Gaussian placement is the most accurate on all three datasets, and its margin
+over uniform placement is largest on Letter Recognition, at $0.098$. Quantile placement
+also improves on uniform placement there and on Satimage, while on PenDigits the three
+encodings lie within $0.003$ of one another.}
 \label{fig:full_by_encoding}
 \end{figure}
 

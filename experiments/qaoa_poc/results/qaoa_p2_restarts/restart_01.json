@@ -1,0 +1,58 @@
+{
+  "restart_index": 1,
+  "p": 2,
+  "n_qubits": 16,
+  "simulation": "ideal statevector (qiskit.quantum_info.Statevector); not quantum hardware",
+  "parameter_convention": "gammas=[gamma_1,gamma_2], betas=[beta_1,beta_2]; layer 1 (U_C(gamma_1),U_M(beta_1)) acts first, layer 2 acts last: U_M(beta_2) U_C(gamma_2) U_M(beta_1) U_C(gamma_1) |+>^R",
+  "initial_gamma_1": 0.3,
+  "initial_gamma_2": 0.3,
+  "initial_beta_1": 0.2,
+  "initial_beta_2": 0.2,
+  "optimized_gamma_1": 0.8627685029300203,
+  "optimized_gamma_2": 1.2639299273542846,
+  "optimized_beta_1": 0.14921519092229063,
+  "optimized_beta_2": 0.3670793266552038,
+  "n_optimizer_evaluations": 150,
+  "optimizer_status": {
+    "success": false,
+    "status": 3,
+    "message": "Return from COBYLA because the objective function has been evaluated MAXFUN times.",
+    "nfev": 150
+  },
+  "initial_expected_energy": -120.62573380651372,
+  "final_expected_energy": -131.24228432543643,
+  "improvement": 10.616550518922708,
+  "expected_qubo_energy": -131.24228432543643,
+  "expected_ising_energy_spin_crosscheck": -131.242284325437,
+  "exact_optimum_energy": -144.02507594728957,
+  "expectation_gap": 12.782791621853136,
+  "most_probable_state": {
+    "state_index": 52719,
+    "bitstring": "1111011110110011",
+    "probability": 0.002414445341806353,
+    "energy": -133.46623775715125,
+    "cardinality": 12
+  },
+  "best_supported_state": {
+    "state_index": 52587,
+    "bitstring": "1101011010110011",
+    "probability": 0.0006529161312540299,
+    "energy": -144.02507594728957,
+    "gap_to_exact": 0.0,
+    "cardinality": 10
+  },
+  "prob_threshold_for_best_supported": 0.0001,
+  "P_opt": 0.0006529161312540299,
+  "P_cardinality_9": 0.18762658316472464,
+  "P_cardinality_10": 0.14062653055507768,
+  "P_top10": 0.003837466441522246,
+  "P_lowest_1pct": 0.03590003569257921,
+  "lowest_1pct_energy_threshold": -142.01579204330483,
+  "final_checks": {
+    "prob_sum_error": 4.440892098500626e-15,
+    "expectation_agreement_error": 5.684341886080801e-13,
+    "probabilities_sum_to_one": true,
+    "table_vs_spin_expectation_agree": true
+  },
+  "wall_time_s": 19.95
+}

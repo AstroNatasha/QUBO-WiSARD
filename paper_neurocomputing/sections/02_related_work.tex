@@ -5,9 +5,11 @@ QUBO-WiSARD sits at the intersection of three established lines of research: wei
 neural networks, model compression through structural selection, and binary combinatorial
 optimization in the QUBO and Ising forms. It is neither the first weightless neural
 network, nor the first WiSARD variant, nor the first QUBO formulation for a
-machine-learning task, nor the first quantum-inspired optimization method. Its
-contribution is the specific formulation of post-training RAM-node selection in WiSARD as
-a QUBO, together with the design study that establishes when such selection pays.
+machine-learning task, nor the first quantum-inspired optimization method, nor the first
+attempt to remove RAM nodes from a trained weightless model. Its contribution is the
+specific formulation of post-training RAM-node selection in WiSARD as a QUBO, which makes
+complementarity between nodes expressible where a per-node score cannot express it,
+together with the design study that establishes when such selection pays.
 
 Weightless neural networks learn through memory-based mechanisms rather than through the
 continuous adaptation of numerical
@@ -28,31 +30,38 @@ problem.
 
 Because WiSARD operates on binary patterns, the mapping from raw inputs to bits is a
 central design choice. Thermometer encoding is a common front-end for continuous or
-grayscale inputs, and WiSARD accuracy is known to be sensitive to the encoding resolution,
-the address size, and the discriminator response function.
-% TODO(cite): canonical reference(s) for thermometer/unary encoding and for the
-% sensitivity of WiSARD to encoding/address size/response.
-Several variants extend the basic model in different directions. BTHOWeN combines counting
-Bloom filters with hardware-friendly hashing and a Gaussian nonlinear thermometer encoding
-to reduce both model size and energy at the edge~\citep{BTHOWeN}, and Differentiable
-Weightless Neural Networks make the lookup tables trainable by gradient
-descent~\citep{bacellar2024dwn}. Both target the model itself, and neither treats the
-trained structure as an optimization object, which is the gap addressed here. Prior work in
-this area studies how such choices affect classification accuracy or memory footprint. The
+grayscale inputs~\citep{buckman2018thermometer}, and WiSARD accuracy is known to be
+sensitive to the encoding resolution, the address size, and the discriminator response
+function.
+Several variants extend the basic model in different directions. Bloom WiSARD replaces the
+lookup table of each RAM node with a Bloom filter, trading exact membership for a
+probabilistic test and reducing memory by up to six orders of magnitude at competitive
+accuracy~\citep{santiago2019bloom,santiago2020bloomwisard}; the false positives that a
+Bloom filter admits were found to build robustness rather than merely to cost accuracy.
+BTHOWeN builds on that substitution, pairing counting Bloom filters with hardware-friendly
+hashing and a Gaussian nonlinear thermometer encoding to reduce size and energy at the
+edge~\citep{BTHOWeN}. That line continues towards hardware: LogicWiSARD synthesises a
+trained model directly into logic, dispensing with the memories
+altogether~\citep{miranda2022logicwisard}, and ULEEN combines filter-based nodes with
+multi-pass training and ensembles for ultra-low-energy edge
+inference~\citep{susskind2023uleen}. In a different direction, Differentiable Weightless
+Neural Networks make the lookup tables trainable by gradient
+descent~\citep{bacellar2024dwn}. All of these target what a node stores, how it is
+realised, or how it is trained, rather than which nodes are kept. Prior work in this area studies how
+such choices affect classification accuracy or memory footprint. The
 present paper adds an orthogonal consideration: the same representation choices of
 resolution, threshold placement, and address size also determine the size of the
 optimization problem induced by structural selection, since they set the effective
 dimensionality $d_{\mathrm{eff}}$ and hence the RAM count $R=\lfloor
-d_{\mathrm{eff}}/a\rfloor$. Encoding is therefore not only an accuracy lever but also a
-lever on optimization feasibility, a point developed in Section~\ref{sec:setup}.
+d_{\mathrm{eff}}/a\rfloor$. Encoding is therefore a lever on optimization
+feasibility as well as on accuracy, a point developed in Section~\ref{sec:setup}.
 
 Reducing the size of a trained model is a long-standing goal. In conventional weighted
 networks this is typically achieved through weight
 pruning~\citep{han2015deep,li2017pruning}, sparsity-inducing retraining such as the
-lottery-ticket procedure~\citep{frankle2019lottery}, quantization, or knowledge
-distillation.
-% TODO(cite): representative quantization and knowledge-distillation references if a
-% broader compression survey is desired.
+lottery-ticket procedure~\citep{frankle2019lottery},
+quantization~\citep{jacob2018quantization}, or knowledge
+distillation~\citep{hinton2015distilling}.
 All of these techniques operate on learned numerical weights or connections. QUBO-WiSARD
 addresses the related goal of a more compact classifier, but in a setting where those
 techniques do not apply, since a weightless model has no learned numerical weights to
@@ -63,6 +72,31 @@ binary mask indicating which already-trained nodes remain active at inference. T
 differs from weight pruning both in what is removed, whole RAM nodes rather than scalar
 weights, and in when it acts, after training and without any fine-tuning.
 
+Removing RAM nodes from a trained weightless model has been proposed
+before. \citet{susskind2022pruning} score each node by its contribution to the correct
+output, summing the node response over a labelled set with a positive weight on the
+samples of the node's own class and a negative weight on the rest, and then cull the
+lowest-scoring nodes; they report $24\%$ to $70\%$ size reduction at an accuracy cost
+within one percentage point, on datasets that include Letter Recognition and Satimage.
+Comparing those percentages directly with the ones reported here would conflate several
+protocol choices, since the achievable reduction depends on the encoding, the address size
+and the resulting node count, and the two studies differ in all three. With $R$ between
+$16$ and $36$ under the protocol adopted here, one node is between $2.8\%$ and $6.2\%$ of a
+discriminator, so the compression grid is coarse and the attainable operating points are
+correspondingly sparse. The axis on which the two studies compare cleanly is the advantage
+over the same selector at an identical budget, which is what
+Section~\ref{sec:mechanism} measures. That
+score is structurally the same quantity as the utility $U_{c,r}$ defined in
+Section~\ref{sec:formulation}, differing in normalisation, and their non-uniform variant,
+which prunes different nodes in different discriminators, matches the per-class
+decomposition adopted here. The present work therefore does not claim to introduce
+post-training node removal in weightless models. What it adds is the observation that
+scoring nodes one at a time cannot express complementarity between them, and that the
+resulting problem is a quadratic one rather than a ranking: a per-node ranking is recovered
+exactly as the $\beta = 0$ special case of the objective below, and the greedy top-$k$
+baseline used throughout the experiments is precisely that criterion, which is what makes
+the comparison against it the comparison that matters.
+
 Quadratic Unconstrained Binary Optimization expresses a combinatorial problem through
 linear rewards and pairwise quadratic interactions over binary variables, and maps
 directly to the Ising model~\citep{lucas2014ising,glover2019tutorial}. Such formulations
@@ -71,9 +105,16 @@ clustering problems. Within machine learning, binary optimization has been used 
 classifiers and probabilistic models, including a binary classifier trained with the
 quantum adiabatic algorithm~\citep{neven2008binary}, quantum-assisted learning of
 graphical models~\citep{benedetti2017quantum}, and quantum-annealing-based training of
-deep networks~\citep{adachi2015dnn}.
-% TODO(cite): representative QUBO/Ising feature-selection reference (ML-specific
-% subset selection), which the current bib does not contain.
+deep networks~\citep{adachi2015dnn}. Closest to the objective used here,
+\citet{mucke2023feature} select input features by a QUBO that trades an importance score
+against a pairwise redundancy under a cardinality constraint, which is the same three-part
+structure. The difference is what the binary variables stand for, and it is not cosmetic: a
+feature is a column of the data and exists before any model is trained, whereas a RAM node
+is a piece of a trained classifier and carries the addresses written into it. Selecting
+features changes what the model sees and requires retraining; selecting nodes leaves the
+learned memories untouched and changes only which of them vote. Section~\ref{sec:results}
+also reports what happens when the same objective is pointed at the input bits of this
+pipeline instead of at its nodes, and the answer is that it does worse than a ranking.
 QUBO-WiSARD belongs to this class but differs in its optimization object. Rather than
 encoding model weights, data assignments, or feature indices as binary variables, it uses
 the RAM nodes of a WiSARD discriminator as the structural variables. Each variable

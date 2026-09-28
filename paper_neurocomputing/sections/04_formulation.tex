@@ -312,9 +312,14 @@ Figure~\ref{fig:qubo_graph} shows the resulting structure.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/structural/fig_qubo_interaction_graph.pdf}
-\caption{Structure of a class-specific QUBO. Each node is one binary RAM-selection
-variable $w_r$ (keep or remove RAM $r$); each edge is a redundancy coupler
-$\rho_{r,s}$. One such QUBO is built and solved independently per class.}
+\caption{Structure of a class-specific QUBO, drawn for one discriminator of the image
+protocol at $a=10$, which gives $R=78$ nodes. Each node is one binary RAM-selection
+variable $w_r$ (keep or remove RAM $r$), coloured by the normalized utility
+$\tilde{U}_{c,r}$ of that class. Every one of the $3003$ node pairs carries a coupler and
+all are drawn, the strongest $4\%$ by redundancy $\rho_{r,s}$ in solid lines and the rest
+faintly, so the interaction graph reads as the complete graph it is. The layout is
+force-directed on the full redundancy matrix, so mutually redundant nodes cluster. One
+such QUBO is built and solved independently per class.}
 \label{fig:qubo_graph}
 \end{figure}
 

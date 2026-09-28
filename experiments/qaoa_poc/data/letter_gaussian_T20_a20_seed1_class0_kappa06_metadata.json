@@ -1,0 +1,142 @@
+{
+  "dataset": "LetterRecognition",
+  "openml_name": "letter",
+  "openml_version": 1,
+  "class_index": 0,
+  "class_label_original": "A",
+  "n_classes": 26,
+  "model_seed": 1,
+  "split_seed": 42,
+  "test_size": 0.25,
+  "val_split": 0.2,
+  "encoding": "gaussian",
+  "T": 20,
+  "address_size": 20,
+  "response": "binary",
+  "bleach": 1,
+  "n_features": 16,
+  "d_eff": 320,
+  "R": 16,
+  "kappa": 0.6,
+  "k": 9,
+  "alpha": 3.0,
+  "beta": 0.2,
+  "lam": 1.5,
+  "gamma": 0.0,
+  "sa_solver": {
+    "backend": "dwave-neal via qubo_wizard.solver.SimulatedAnnealingSolver",
+    "num_reads": 500,
+    "num_sweeps": 2000,
+    "seed": 1000,
+    "energy": -144.02507594728962,
+    "cardinality": 10,
+    "solve_time_s": 0.5648
+  },
+  "consistency_check": {
+    "tolerance": 1e-06,
+    "max_abs_error": 2.842170943040401e-14,
+    "test_state_seed": 12345,
+    "n_states_checked": 13,
+    "rows": [
+      {
+        "state": "all_zeros",
+        "energy_manual": 0.0,
+        "energy_dimod": 0.0,
+        "abs_error": 0.0
+      },
+      {
+        "state": "all_ones",
+        "energy_manual": -77.1938733471383,
+        "energy_dimod": -77.19387334713832,
+        "abs_error": 2.842170943040401e-14
+      },
+      {
+        "state": "sa_solution",
+        "energy_manual": -144.02507594728957,
+        "energy_dimod": -144.02507594728957,
+        "abs_error": 0.0
+      },
+      {
+        "state": "random_0",
+        "energy_manual": -139.70983948698264,
+        "energy_dimod": -139.70983948698262,
+        "abs_error": 2.842170943040401e-14
+      },
+      {
+        "state": "random_1",
+        "energy_manual": -138.96580859823155,
+        "energy_dimod": -138.96580859823158,
+        "abs_error": 2.842170943040401e-14
+      },
+      {
+        "state": "random_2",
+        "energy_manual": -108.9312648325227,
+        "energy_dimod": -108.93126483252273,
+        "abs_error": 2.842170943040401e-14
+      },
+      {
+        "state": "random_3",
+        "energy_manual": -139.38144872169943,
+        "energy_dimod": -139.38144872169946,
+        "abs_error": 2.842170943040401e-14
+      },
+      {
+        "state": "random_4",
+        "energy_manual": -138.03997120624413,
+        "energy_dimod": -138.03997120624416,
+        "abs_error": 2.842170943040401e-14
+      },
+      {
+        "state": "random_5",
+        "energy_manual": -130.023999065609,
+        "energy_dimod": -130.023999065609,
+        "abs_error": 0.0
+      },
+      {
+        "state": "random_6",
+        "energy_manual": -136.93986910628152,
+        "energy_dimod": -136.9398691062815,
+        "abs_error": 2.842170943040401e-14
+      },
+      {
+        "state": "random_7",
+        "energy_manual": -93.11519535183906,
+        "energy_dimod": -93.11519535183906,
+        "abs_error": 0.0
+      },
+      {
+        "state": "random_8",
+        "energy_manual": -135.59791689133274,
+        "energy_dimod": -135.59791689133272,
+        "abs_error": 2.842170943040401e-14
+      },
+      {
+        "state": "random_9",
+        "energy_manual": -134.4335573544726,
+        "energy_dimod": -134.43355735447258,
+        "abs_error": 2.842170943040401e-14
+      }
+    ]
+  },
+  "utility_note": "U_class in the .npz is exactly the normalized margin utility row passed to build_qubo_for_all_classes; no further transform is applied inside the QUBO builder.",
+  "source_functions": [
+    "qubo_wizard.wisard.WiSARD",
+    "qubo_wizard.activation.build_activation_tensor",
+    "qubo_wizard.utility.compute_margin_utility",
+    "qubo_wizard.redundancy.compute_redundancy_matrix",
+    "qubo_wizard.qubo.build_qubo_for_all_classes",
+    "qubo_wizard.solver.SimulatedAnnealingSolver",
+    "experiments/tabular_encoding_ablation_T20_a20/run_ablation.py:load_raw_splits",
+    "experiments/tabular_encoding_ablation_T20_a20/thermometer_encodings.py:encode_tabular_thermometer"
+  ],
+  "package_versions": {
+    "python": "3.14.4",
+    "numpy": "2.5.1",
+    "scipy": "1.18.0",
+    "sklearn": "1.9.0",
+    "dimod": "0.12.22",
+    "neal": "0.6.0"
+  },
+  "generated_at": "2026-09-22T17:27:29",
+  "wall_time_s": 2.053
+}

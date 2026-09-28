@@ -117,9 +117,12 @@ picture cell by cell.
 \includegraphics[width=0.72\linewidth]{figures/characterization/fig_gain_by_kappa.pdf}
 \caption{The advantage over random selection concentrates where compression is
 aggressive. Each point is one (encoding, dataset) cell at the given $\kappa$, $n=30$
-seeds; filled marks are significant at $p<0.05$, hollow marks are not, and the horizontal
-bar is the group mean. Both the mean advantage and the proportion of significant cells
-fall monotonically as fewer RAM nodes are removed.}
+seeds, and the horizontal bar is the group mean. Filled circles are cells in which
+QUBO-WiSARD is significantly better than random selection at $p<0.05$, open circles are
+cells indistinguishable from it, and the triangle is the single cell that is
+significantly worse. The counts of significant cells tabulated above, $9/9$, $8/9$ and
+$5/9$, include that cell. Both the mean advantage and the proportion of cells in which
+selection is detectably better fall monotonically as fewer RAM nodes are removed.}
 \label{fig:gain-by-kappa}
 \end{figure}
 
@@ -141,6 +144,29 @@ the nodes are discarded and the retained model holds roughly a fifth of the stor
 entries. The trend continues and steepens: on Letter Recognition the advantage over random
 selection reaches $+0.1427$, an order of magnitude beyond anything visible on the original
 grid, and every dataset shows its largest gain at its most aggressive setting.
+
+Read as accuracy at a fixed budget, that is the answer to whether the objective works. It
+is not the question a practitioner asks. Nobody chooses a compression ratio and then
+discovers what accuracy falls out; they decide what accuracy they can afford to give up and
+ask how small the model can be made. Table~\ref{tab:compression-frontier} restates the same
+measurements that way. Under a budget of two accuracy points, structural selection removes
+$62.5\%$ of the nodes of PenDigits, $50\%$ of Satimage and $25\%$ of Letter Recognition,
+against $50\%$, $50\%$ and $12.5\%$ for random selection at the same cost. Under five
+points it removes $81\%$, $81\%$ and $50\%$, against $62.5\%$, $72\%$ and $25\%$. The
+advantage of the optimizer is therefore measured in compression: at a fixed
+tolerance for damage it is between $8$ and $25$ further points of the
+classifier removed, which is the quantity a deployment actually spends.
+
+\input{tables/compression_frontier}
+
+Two things in that table are worth separating. The reductions are quantised by the node
+count, so at $R=16$ they can only move in steps of $6.25$ points, and the differences
+against random selection inherit that granularity rather than being resolved to it. And the
+percentage of nodes removed and the percentage of memory removed track each other to within
+four points across every cell, with a mean gap of $1.8$. That is an independent reading of
+the negative knapsack result of Section~\ref{sec:headroom}: a constraint on the node count
+is already an accurate stand-in for a constraint on memory, which is why replacing it with
+an explicit memory budget bought nothing.
 
 \input{tables/aggressive_kappa}
 
@@ -170,6 +196,33 @@ at $R = 36$ or to the image protocol at $R = 84$, where enumeration is infeasibl
 those the only available observation is that the same solver and budget are exact wherever
 they can be tested, which is evidence rather than proof.
 
+The three tabular datasets discussed so far are the ones on which the protocol was fixed,
+which makes them the weakest possible test of a rule meant to predict outcomes in advance.
+Five further datasets were therefore run afterwards under that protocol unchanged, through
+the same code path, with the same splits, seeds, objective coefficients and solver budget,
+and with the Gaussian encoding since the encoding question is already settled. They were
+chosen to spread the quantities the analysis says govern the outcome rather than to be
+places where the method was expected to win: Optical Digits at $R = 64$ is the largest node
+count tested, Texture and Waveform are a matched pair at $R = 40$ with $11$ and $3$ classes
+that isolates class count at identical optimization cost, and Image Segmentation and
+Vehicle sit at the small end at $R = 19$ and $R = 18$.
+
+The outcome divides cleanly along the line the framework predicts. Waveform is the
+strongest cell measured anywhere in this work: at $\kappa = 0.6$ the optimizer gains
+$+0.0530$ over random selection, winning on all $30$ seeds, and recovers $97\%$ of the
+headroom available. That is mechanically explicable rather than fortunate, since $19$ of
+its $40$ attributes are noise by construction, so the nodes reading them carry no signal
+and the objective discards them. Vehicle, the hardest task of the five at an uncompressed
+accuracy of $0.726$, gains $+0.0178$ at $\kappa = 0.6$ and $+0.0102$ at $\kappa = 0.8$, both
+significant. Image Segmentation gains $+0.0081$ at $\kappa = 0.6$. At the other end,
+Optical Digits and Texture are near saturation at $0.979$ and $0.968$, and their gains fall
+to between $-0.0007$ and $+0.0034$, mostly not significant. Ordered by headroom rather than
+by dataset, the five new tasks fall into exactly the same pattern as the original three,
+and Section~\ref{sec:discussion} tests the screening rule against all $42$ cells together.
+Table~\ref{tab:expansion} gives the full breakdown.
+
+\input{tables/expansion_results}
+
 \subsection{Does the Pairwise Term Do Its Job?}
 \label{sec:mechanism}
 
@@ -191,9 +244,13 @@ because it scores each node in isolation, whereas a pairwise objective can. Thre
 selections are therefore compared at the same budget $k$: the full objective; top-$k$,
 which keeps the $k$ nodes of highest utility and ignores redundancy entirely, and is
 exactly the $\beta = 0$ limit of that objective; and random selection. Top-$k$ is the
-baseline that matters here, and it is not a strawman but a strong, cheap, and entirely
-reasonable selector. If the quadratic formulation cannot be distinguished from it, it is
-unnecessary.
+baseline that matters here. It is a strong, cheap and entirely
+reasonable selector, and it is also the criterion under which node removal has previously
+been done in weightless models: \citet{susskind2022pruning} rank nodes by an individual
+contribution score and cull the weakest, which is the same rule up to the normalisation of
+the score. Comparing against top-$k$ is therefore comparing against published practice, not
+against an invented foil. If the quadratic formulation cannot be distinguished from it, it
+is unnecessary.
 
 For a selected set $S$ the mean pairwise redundancy among its members is
 
@@ -222,7 +279,7 @@ term finds a genuinely more complementary set of memory nodes.
 (dataset, $\kappa$) configuration; the axes are the mean redundancy $\bar{\rho}$ among
 the nodes selected by the QUBO and by greedy top-$k$ respectively. All nine points lie
 below the diagonal, so the QUBO selection is less redundant in every configuration, at a
-mean utility cost of $0.26\%$.}
+mean utility cost of $0.31\%$.}
 \label{fig:redundancy-paired}
 \end{figure}
 
@@ -354,9 +411,12 @@ for the whole model.
 \input{tables/optimization_cost}
 
 The two resources the method saves behave differently and should not be pooled. Memory is
-saved immediately, because selection removes nodes and their stored contents permanently
-and the reduced model occupies its smaller footprint from the moment selection completes,
-with nothing to amortize. Table~\ref{tab:cost-view} reports the retained memory directly
+saved immediately and needs no amortization, because a deselected node is never consulted
+again and its stored addresses can be discarded outright. The implementation measured here
+applies the mask at inference rather than rebuilding the memories, so an inactive node
+costs no lookup and no time but its array is still allocated; the memory figures below are
+what the model occupies once those arrays are dropped, which is a deployment step and not
+an experimental result. Table~\ref{tab:cost-view} reports the retained memory directly
 rather than inferring it from the node count, because the two are not interchangeable:
 under the sparse backend a node stores one entry per distinct address it observed during
 training, and those counts differ by a factor of $2.7$ to $4.0$ within a single
@@ -377,6 +437,18 @@ $7{,}574$ and $8{,}403$ times smaller than the dense equivalent on these dataset
 Compression by node selection operates on top of that, and the two are complementary
 rather than alternatives: the backend removes the addresses that were never written, and
 the optimizer removes the nodes that are not worth keeping.
+
+The six bytes per entry assumed above are those of the sorted-array layout, a packed
+$32$-bit address key with a $16$-bit count, and the choice of that layout over the obvious
+alternative was measured rather than assumed. Storing each node as a hash map instead, the
+structure a dictionary-based implementation would use, holds identical content and returns
+identical predictions in every configuration tested, but costs $67.5$ bytes per entry
+against $6.0$, and inference is $2.7\times$ to $3.4\times$ slower across the three tabular
+datasets at both the full model and $\kappa = 0.6$. The size penalty is close to intrinsic,
+since a hash table carries bucket and node overhead a packed array does not, whereas the
+latency penalty is partly an artefact of probing a hash map one address at a time where a
+sorted array is searched for a whole batch at once; a compiled implementation could narrow
+the second gap but not the first.
 
 Latency, by contrast, is saved per query and must be amortized. The reduced model predicts
 faster, by $1.13\times$ to $1.71\times$ depending on the compression ratio, but each
@@ -421,8 +493,8 @@ and $\rho$ and dropping the per-class decomposition, since a forest has a single
 rather than one discriminator per class and therefore yields one problem instead of $C$.
 The transfer is mechanical: no term was added, removed, or reweighted, and the same
 $\alpha$, $\beta$, and $\lambda$ were used. This answers the applicability question in the
-strong form, since the method is not merely analogous to ensemble pruning but is the same
-optimization once the three quantities are supplied.
+strong form, since the method is the same optimization as ensemble pruning once the three
+quantities are supplied.
 Table~\ref{tab:rf-transfer} reports the outcome on the same three tabular datasets, with
 $64$ trees per forest and five seeds. The pipeline runs end to end without modification and
 at comparable cost, at $2.6$~s of annealing per configuration against $2.6$ to $8.0$~s for
