@@ -1,0 +1,85 @@
+name: Publish qubo-wisard
+
+# Deliberately NOT triggered by push or pull_request: publishing must never
+# happen as a side effect of ordinary development. Two explicit, human
+# triggers only:
+#   1. A published GitHub Release (the normal path).
+#   2. workflow_dispatch with an explicit target, for a manual TestPyPI dry
+#      run without needing a release. Both still require a human action in
+#      the GitHub UI; neither fires automatically.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to publish"
+        required: true
+        type: choice
+        options:
+          - testpypi
+        default: testpypi
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e . -r requirements-lock.txt
+      - run: python -m pytest tests/ -v
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  # Publishes via PyPI Trusted Publishing (OIDC): no API token stored as a
+  # GitHub secret. Requires a "pypi" (and, for the manual TestPyPI path, a
+  # "testpypi") Trusted Publisher registered on the respective index first,
+  # see the project's TestPyPI/PyPI publishing notes for the manual setup
+  # steps this workflow depends on. `id-token: write` is what lets
+  # gh-action-pypi-publish request the short-lived OIDC token; nothing here
+  # can publish without that Trusted Publisher registration existing.
+  publish-testpypi:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

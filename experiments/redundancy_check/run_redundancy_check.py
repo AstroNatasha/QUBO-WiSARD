@@ -20,26 +20,22 @@ This is a direct check of the mechanism and does not depend on accuracy at all.
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 _ROOT = Path(__file__).resolve().parents[2]
-for _p in (str(_ROOT / "src"),):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
 
 import neal  # noqa: E402
 
-from encoding import load_tabular_splits  # noqa: E402
-from qubo_wizard.activation import build_activation_tensor  # noqa: E402
-from qubo_wizard.inference import random_baseline_weights  # noqa: E402
-from qubo_wizard.qubo import build_qubo_matrix  # noqa: E402
-from qubo_wizard.redundancy import compute_redundancy_matrix  # noqa: E402
-from qubo_wizard.utility import compute_margin_utility  # noqa: E402
-from qubo_wizard.wisard import WiSARD  # noqa: E402
+from qubo_wisard.encoding import load_tabular_splits  # noqa: E402
+from qubo_wisard.activation import build_activation_tensor  # noqa: E402
+from qubo_wisard.inference import random_baseline_weights  # noqa: E402
+from qubo_wisard.qubo import build_qubo_matrix  # noqa: E402
+from qubo_wisard.redundancy import compute_redundancy_matrix  # noqa: E402
+from qubo_wisard.utility import compute_margin_utility  # noqa: E402
+from qubo_wisard.wisard import WiSARD  # noqa: E402
 
 T, ADDRESS_SIZE, ENCODING = 20, 20, "uniform"
 ALPHA, BETA, LAM = 3.0, 0.2, 1.5
