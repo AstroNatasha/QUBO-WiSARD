@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qubo-wisard"
-version = "0.1.0"
-description = "QUBO-based structural RAM selection for WiSARD classifiers"
+version = "0.1.1"
+description = "QUBO-based structural compression and RAM-node selection for WiSARD classifiers"
 authors = [
     {name = "Natasha Costa Fonseca"},
 ]

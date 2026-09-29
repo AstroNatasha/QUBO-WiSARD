@@ -4,7 +4,7 @@ import qubo_wisard
 
 
 def test_import_and_version():
-    assert qubo_wisard.__version__ == "0.1.0"
+    assert qubo_wisard.__version__ == "0.1.1"
 
 
 def test_top_level_exports():

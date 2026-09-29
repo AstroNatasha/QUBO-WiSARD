@@ -35,4 +35,4 @@ from .wisard import WiSARD
 
 __all__ = ["WiSARD", "QUBOSelector", "__version__"]
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
