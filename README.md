@@ -1,11 +1,8 @@
 # QUBO-WiSARD
 
-QUBO-WiSARD is a research-oriented Python package for QUBO-based structural optimization
-and compression of Weightless Neural Networks. This repository is also the reproduction
-package for the manuscript **"Structural Compression of Weightless Neural Networks: A QUBO
+QUBO-WiSARD is a research-oriented Python package for QUBO-based structural compression and RAM-node selection in WiSARD classifiers, a class of Weightless Neural Networks. This repository is also the reproduction package for the manuscript **"Structural Compression of Weightless Neural Networks: A QUBO
 Formulation and Its Operating Range"** (in [`paper_neurocomputing/`](paper_neurocomputing/)):
-the reusable package lives under `src/qubo_wisard/`, and everything needed to reproduce the
-paper's experiments, results and manuscript lives alongside it.
+the reusable package lives under `src/qubo_wisard/`, and everything needed to reproduce the paper's experiments, results and manuscript lives alongside it.
 
 ## Research status
 
@@ -21,17 +18,12 @@ No quantum advantage is claimed, measured, or implied anywhere in this repositor
 
 ## Installation
 
+QUBO-WiSARD is available on PyPI:
+
 ```bash
 pip install qubo-wisard
 ```
 
-Not yet published to PyPI; see [Citation](#citation) for how to reference the software in
-the meantime. For development, from a clone:
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e .
-```
 
 ## Quick start
 
@@ -286,6 +278,4 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## Authors
 
-Natasha Costa Fonseca (software; see [`CITATION.cff`](CITATION.cff)). The manuscript's
-author list, which includes supervisory co-authors, is in `paper_neurocomputing/`; it is
-not automatically the software author list.
+Natasha Costa Fonseca (software; see [`CITATION.cff`](CITATION.cff)). 
