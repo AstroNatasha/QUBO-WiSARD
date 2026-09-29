@@ -5,7 +5,7 @@ message: >-
   updated with the venue and DOI once it is.
 title: QUBO-WiSARD
 type: software
-version: 0.1.0
+version: 0.1.1
 abstract: >-
   A research-oriented Python package for QUBO-based structural
   optimization and compression of Weightless Neural Networks. Formulates
