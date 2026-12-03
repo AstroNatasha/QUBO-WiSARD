@@ -12,7 +12,9 @@ from .data import DATASETS, load, split_encode
 from .qubo import redundancy, utility
 from .wisard import WiSARD, accuracy, choose_bleach
 
-CACHE = Path(__file__).resolve().parents[1] / "results" / "cache"
+_REPO = Path(__file__).resolve().parents[1]
+# inside the repository: <repo>/results/cache; installed from PyPI: ./results/cache
+CACHE = (_REPO if (_REPO / "pyproject.toml").exists() else Path.cwd()) / "results" / "cache"
 
 
 @dataclass

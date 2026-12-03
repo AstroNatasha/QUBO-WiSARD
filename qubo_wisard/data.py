@@ -11,7 +11,9 @@ from sklearn.preprocessing import LabelEncoder
 
 from .wisard import GaussianThermometer, SimpleThreshold
 
-DATA_HOME = Path(__file__).resolve().parents[1] / "data"
+_REPO = Path(__file__).resolve().parents[1]
+# inside the repository: <repo>/data; installed from PyPI: ./data
+DATA_HOME = (_REPO if (_REPO / "pyproject.toml").exists() else Path.cwd()) / "data"
 
 # name: (openml id, encoder kind, thermometer bits, tuple size, max samples)
 DATASETS = {

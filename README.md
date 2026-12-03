@@ -11,6 +11,50 @@ Post-training RAM-node selection for WiSARD, formulated as one QUBO per discrimi
 
 The formulation was first presented as a poster at the 3rd Quantum Computing School, ICTP-SAIFR, São Paulo, 2026.
 
+## Install
+
+```bash
+pip install qubo-wisard                 # library: formulation, Ket classical solvers, QAOA, FALQON, DQI
+pip install "qubo-wisard[experiments]"  # adds Qiskit Aer (noisy simulation) and matplotlib
+```
+
+Version 0.2.0 implements the formulation used in the article: binary responses with bleaching, utility and
+class-conditional redundancy from exact leave-one-out responses, and the Ket exact and
+parallel-tempering solvers. Versions 0.1.x implement an earlier formulation (count responses,
+statistics from a validation set, Pearson redundancy, simulated annealing); their code is in `legacy/`.
+
+## Usage
+
+```python
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+
+from qubo_wisard.qubo import RamSelectionQUBO, redundancy, solve, utility
+from qubo_wisard.wisard import GaussianThermometer, WiSARD, accuracy, choose_bleach
+
+X, y = load_digits(return_X_y=True)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.4, stratify=y, random_state=0)
+Xva, Xte, yva, yte = train_test_split(Xte, yte, test_size=0.5, stratify=yte, random_state=0)
+
+enc = GaussianThermometer(bits=8).fit(Xtr)
+Btr, Bva, Bte = (enc.transform(Z) for Z in (Xtr, Xva, Xte))
+model = WiSARD(tuple_size=24, num_classes=10, seed=0).fit(Btr, ytr)   # 22 RAM nodes per class
+bleach, _ = choose_bleach(model, Bva, yva)
+
+loo = model.loo_responses(Btr, ytr, bleach)          # exact leave-one-out responses
+U, rho = utility(loo, ytr), redundancy(loo, ytr)
+k = int(np.floor(0.4 * model.num_rams))              # keep 40% of the RAM nodes
+mask = np.stack([solve(RamSelectionQUBO(U[c], rho[c], k, beta=1.0, lam=2.0))[0] for c in range(10)])
+
+resp = model.responses(Bte, bleach)
+print(accuracy(resp, yte), accuracy(resp, yte, mask))  # full vs pruned network
+```
+
+`solve` uses Ket's exact solver up to 26 variables and parallel tempering with swap polishing above.
+`qubo_wisard.qaoa.QAOAProblem` builds the X- and XY-mixer QAOA circuits of the same QUBO in Ket.
+The script is also in `examples/basic_usage.py`.
+
 ## Contents
 
 | path | content |
@@ -20,6 +64,7 @@ The formulation was first presented as a poster at the 3rd Quantum Computing Sch
 | `experiments/scratch/` | early exploration scripts (baseline accuracies, first QUBO consistency check), kept for reference; not maintained |
 | `results/` | raw results (`*.json`, `*.npy`), summaries (`*.csv`) and run logs (`log_*.txt`) |
 | `patches/` | `ket-prepare-state-clamp.patch`: fix for `ket.qulib.prepare.state` (math domain error), see `patches/README.md` |
+| `examples/` | usage example (`basic_usage.py`) |
 | `pyproject.toml`, `uv.lock` | environment (managed with [uv](https://docs.astral.sh/uv/)) |
 | `legacy/` | earlier version of the code and its results (PyPI releases v0.1.0 and v0.1.1), not maintained |
 
@@ -34,7 +79,7 @@ The following are not distributed and are recreated automatically:
 The analysis scripts can be run directly on the published `results/`. Re-running the experiments overwrites them.
 
 ```bash
-uv sync
+uv sync --extra experiments
 mkdir -p figures paper_telo paper_esann paper_qcai2027   # output folders of the analysis scripts
 
 # classical benchmark: 9 datasets x 5 kappa x 10 seeds
