@@ -1,0 +1,4 @@
+letterM x p=1 best r=0.9847 Popt=0.0000 Plow1=0.029 feas=0.485 25s
+letterM x p=2 best r=0.9891 Popt=0.0001 Plow1=0.043 feas=0.699 195s
+letterM x p=3 best r=0.9915 Popt=0.0001 Plow1=0.057 feas=0.905 441s
+letterM x p=4 best r=0.9928 Popt=0.0001 Plow1=0.062 feas=0.981 1789s

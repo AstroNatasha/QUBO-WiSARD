@@ -1,0 +1,458 @@
+[
+ {
+  "mixer": "x",
+  "p": 1,
+  "ket_counts": {
+   "h": 16,
+   "rz": 136,
+   "cnot": 240,
+   "rx": 16
+  },
+  "ket_cnot_depth": 58,
+  "all2all": {
+   "ops": {
+    "cx": 240,
+    "rz": 199,
+    "sx": 48,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 96,
+   "depth_2q": 58,
+   "n_2q": 240
+  },
+  "fez": {
+   "ops": {
+    "sx": 942,
+    "rz": 613,
+    "cz": 464,
+    "measure": 16,
+    "x": 10,
+    "barrier": 1
+   },
+   "depth": 564,
+   "depth_2q": 195,
+   "n_2q": 464
+  }
+ },
+ {
+  "mixer": "x",
+  "p": 2,
+  "ket_counts": {
+   "h": 16,
+   "rz": 272,
+   "cnot": 480,
+   "rx": 32
+  },
+  "ket_cnot_depth": 90,
+  "all2all": {
+   "ops": {
+    "cx": 480,
+    "rz": 366,
+    "sx": 80,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 149,
+   "depth_2q": 90,
+   "n_2q": 480
+  },
+  "fez": {
+   "ops": {
+    "sx": 1818,
+    "rz": 1191,
+    "cz": 899,
+    "measure": 16,
+    "x": 15,
+    "barrier": 1
+   },
+   "depth": 874,
+   "depth_2q": 294,
+   "n_2q": 899
+  }
+ },
+ {
+  "mixer": "x",
+  "p": 3,
+  "ket_counts": {
+   "h": 16,
+   "rz": 408,
+   "cnot": 720,
+   "rx": 48
+  },
+  "ket_cnot_depth": 122,
+  "all2all": {
+   "ops": {
+    "cx": 720,
+    "rz": 533,
+    "sx": 112,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 202,
+   "depth_2q": 122,
+   "n_2q": 720
+  },
+  "fez": {
+   "ops": {
+    "sx": 2546,
+    "rz": 1751,
+    "cz": 1167,
+    "measure": 16,
+    "x": 7,
+    "barrier": 1
+   },
+   "depth": 925,
+   "depth_2q": 299,
+   "n_2q": 1167
+  }
+ },
+ {
+  "mixer": "x",
+  "p": 4,
+  "ket_counts": {
+   "h": 16,
+   "rz": 544,
+   "cnot": 960,
+   "rx": 64
+  },
+  "ket_cnot_depth": 154,
+  "all2all": {
+   "ops": {
+    "cx": 960,
+    "rz": 700,
+    "sx": 144,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 255,
+   "depth_2q": 154,
+   "n_2q": 960
+  },
+  "fez": {
+   "ops": {
+    "sx": 3685,
+    "rz": 2380,
+    "cz": 1810,
+    "x": 36,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 1598,
+   "depth_2q": 539,
+   "n_2q": 1810
+  }
+ },
+ {
+  "mixer": "xy",
+  "p": 1,
+  "ket_counts": {
+   "x": 9,
+   "cnot": 868,
+   "p": 183,
+   "rz": 213,
+   "ry": 30,
+   "h": 904,
+   "rx": 400
+  },
+  "ket_cnot_depth": 286,
+  "all2all": {
+   "ops": {
+    "rz": 1576,
+    "cx": 1056,
+    "sx": 982,
+    "x": 208,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 1221,
+   "depth_2q": 404,
+   "n_2q": 1056
+  },
+  "fez": {
+   "ops": {
+    "sx": 4173,
+    "rz": 2965,
+    "cz": 1821,
+    "x": 228,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 2693,
+   "depth_2q": 840,
+   "n_2q": 1821
+  }
+ },
+ {
+  "mixer": "xy",
+  "p": 2,
+  "ket_counts": {
+   "x": 9,
+   "cnot": 1172,
+   "p": 183,
+   "rz": 381,
+   "ry": 30,
+   "h": 968,
+   "rx": 464
+  },
+  "ket_cnot_depth": 352,
+  "all2all": {
+   "ops": {
+    "rz": 1797,
+    "cx": 1327,
+    "sx": 1048,
+    "x": 222,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 1325,
+   "depth_2q": 465,
+   "n_2q": 1327
+  },
+  "fez": {
+   "ops": {
+    "sx": 5533,
+    "rz": 3672,
+    "cz": 2517,
+    "x": 244,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 3771,
+   "depth_2q": 1219,
+   "n_2q": 2517
+  }
+ },
+ {
+  "mixer": "xy",
+  "p": 3,
+  "ket_counts": {
+   "x": 9,
+   "cnot": 1476,
+   "p": 183,
+   "rz": 549,
+   "ry": 30,
+   "h": 1032,
+   "rx": 528
+  },
+  "ket_cnot_depth": 418,
+  "all2all": {
+   "ops": {
+    "rz": 2018,
+    "cx": 1598,
+    "sx": 1114,
+    "x": 236,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 1429,
+   "depth_2q": 526,
+   "n_2q": 1598
+  },
+  "fez": {
+   "ops": {
+    "sx": 6594,
+    "rz": 4340,
+    "cz": 3077,
+    "x": 284,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 4160,
+   "depth_2q": 1351,
+   "n_2q": 3077
+  }
+ },
+ {
+  "mixer": "xy",
+  "p": 4,
+  "ket_counts": {
+   "x": 9,
+   "cnot": 1780,
+   "p": 183,
+   "rz": 717,
+   "ry": 30,
+   "h": 1096,
+   "rx": 592
+  },
+  "ket_cnot_depth": 484,
+  "all2all": {
+   "ops": {
+    "rz": 2239,
+    "cx": 1869,
+    "sx": 1180,
+    "x": 250,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 1533,
+   "depth_2q": 587,
+   "n_2q": 1869
+  },
+  "fez": {
+   "ops": {
+    "sx": 7518,
+    "rz": 4923,
+    "cz": 3560,
+    "x": 282,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 4901,
+   "depth_2q": 1613,
+   "n_2q": 3560
+  }
+ },
+ {
+  "mixer": "xyw",
+  "p": 1,
+  "ket_counts": {
+   "x": 9,
+   "rz": 168,
+   "cnot": 304,
+   "h": 64,
+   "rx": 64
+  },
+  "ket_cnot_depth": 66,
+  "all2all": {
+   "ops": {
+    "cx": 271,
+    "rz": 240,
+    "sx": 66,
+    "x": 23,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 106,
+   "depth_2q": 61,
+   "n_2q": 271
+  },
+  "fez": {
+   "ops": {
+    "sx": 1060,
+    "rz": 714,
+    "cz": 508,
+    "x": 16,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 521,
+   "depth_2q": 173,
+   "n_2q": 508
+  }
+ },
+ {
+  "mixer": "xyw",
+  "p": 2,
+  "ket_counts": {
+   "x": 9,
+   "rz": 336,
+   "cnot": 608,
+   "h": 128,
+   "rx": 128
+  },
+  "ket_cnot_depth": 132,
+  "all2all": {
+   "ops": {
+    "cx": 542,
+    "rz": 461,
+    "sx": 132,
+    "x": 37,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 210,
+   "depth_2q": 122,
+   "n_2q": 542
+  },
+  "fez": {
+   "ops": {
+    "sx": 2018,
+    "rz": 1356,
+    "cz": 879,
+    "x": 20,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 851,
+   "depth_2q": 264,
+   "n_2q": 879
+  }
+ },
+ {
+  "mixer": "xyw",
+  "p": 3,
+  "ket_counts": {
+   "x": 9,
+   "rz": 504,
+   "cnot": 912,
+   "h": 192,
+   "rx": 192
+  },
+  "ket_cnot_depth": 198,
+  "all2all": {
+   "ops": {
+    "cx": 813,
+    "rz": 682,
+    "sx": 198,
+    "x": 51,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 314,
+   "depth_2q": 183,
+   "n_2q": 813
+  },
+  "fez": {
+   "ops": {
+    "sx": 3144,
+    "rz": 2041,
+    "cz": 1509,
+    "x": 50,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 1644,
+   "depth_2q": 540,
+   "n_2q": 1509
+  }
+ },
+ {
+  "mixer": "xyw",
+  "p": 4,
+  "ket_counts": {
+   "x": 9,
+   "rz": 672,
+   "cnot": 1216,
+   "h": 256,
+   "rx": 256
+  },
+  "ket_cnot_depth": 264,
+  "all2all": {
+   "ops": {
+    "cx": 1084,
+    "rz": 903,
+    "sx": 264,
+    "x": 65,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 418,
+   "depth_2q": 244,
+   "n_2q": 1084
+  },
+  "fez": {
+   "ops": {
+    "sx": 4132,
+    "rz": 2688,
+    "cz": 1940,
+    "x": 57,
+    "measure": 16,
+    "barrier": 1
+   },
+   "depth": 1892,
+   "depth_2q": 610,
+   "n_2q": 1940
+  }
+ }
+]

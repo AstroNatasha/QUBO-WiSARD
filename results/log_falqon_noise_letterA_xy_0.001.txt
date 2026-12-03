@@ -1,0 +1,2 @@
+letterA xy 0.2 2 10 0.001 r=0.9494 Plow1=0.062 feas=0.254 ps_Plow1=0.246 2q=3464 273s
+letterA xy 0.2 2 30 0.001 r=0.9367 Plow1=0.029 feas=0.183 ps_Plow1=0.160 2q=8884 695s

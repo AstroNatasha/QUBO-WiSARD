@@ -1,0 +1,12 @@
+pend0 xyw p=1 noise=0.0 r=0.9974 Plow1=1.000 feas=1.000 2q=240 d2q=58 1s
+pend0 xyw p=1 noise=0.0001 r=0.9968 Plow1=0.966 feas=0.967 2q=240 d2q=58 215s
+pend0 xyw p=1 noise=0.0003 r=0.9957 Plow1=0.905 feas=0.910 2q=240 d2q=58 220s
+pend0 xyw p=1 noise=0.001 r=0.9925 Plow1=0.740 feas=0.756 2q=240 d2q=58 260s
+pend0 xyw p=1 noise=0.003 r=0.9833 Plow1=0.423 feas=0.471 2q=240 d2q=58 273s
+pend0 xyw p=1 noise=0.01 r=0.9664 Plow1=0.156 feas=0.264 2q=240 d2q=58 214s
+pend0 xyw p=2 noise=0.0 r=0.9974 Plow1=1.000 feas=1.000 2q=480 d2q=90 0s
+pend0 xyw p=2 noise=0.0001 r=0.9966 Plow1=0.961 feas=0.963 2q=480 d2q=90 416s
+pend0 xyw p=2 noise=0.0003 r=0.9948 Plow1=0.868 feas=0.875 2q=480 d2q=90 352s
+pend0 xyw p=2 noise=0.001 r=0.9900 Plow1=0.650 feas=0.674 2q=480 d2q=90 330s
+pend0 xyw p=2 noise=0.003 r=0.9778 Plow1=0.312 feas=0.386 2q=480 d2q=90 328s
+pend0 xyw p=2 noise=0.01 r=0.9549 Plow1=0.083 feas=0.213 2q=480 d2q=90 530s

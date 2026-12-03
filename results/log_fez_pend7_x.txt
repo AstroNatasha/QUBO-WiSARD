@@ -1,0 +1,2 @@
+pend7 x p=1 noise=fez r=0.9477 Plow1=0.007 feas=0.164 2q=430 d2q=155 1130s
+pend7 x p=2 noise=fez r=0.9563 Plow1=0.017 feas=0.248 2q=954 d2q=342 1792s

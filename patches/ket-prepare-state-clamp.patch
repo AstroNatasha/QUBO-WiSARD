@@ -1,0 +1,56 @@
+From 2600ca62fee5cd85faa6169edd4592f066f70a7c Mon Sep 17 00:00:00 2001
+From: QUBO-WiSARD study <noreply@localhost>
+Date: Fri, 20 Nov 2026 13:04:35 -0300
+Subject: [PATCH] qulib.prepare.state: clamp rotation argument to [0, 1]
+
+_ParamTree renormalises the probabilities of every subtree and computes
+RY angles as 2*asin(sqrt(sum(right half))). Floating-point rounding can
+make that partial sum exceed 1 by a few ulps, so asin(sqrt(x)) raises
+'ValueError: math domain error' for perfectly valid amplitude vectors.
+It happens easily when the amplitudes are numpy floats.
+
+Reproducer (ket-lang 0.10.5.0b4):
+
+    import numpy as np
+    from ket import Process
+    from ket.qulib import prepare
+    prob = np.zeros(16)
+    prob[[10, 12, 14, 15]] = [0.5229462835137841, 0.0017681320570777648,
+                              0.002048049658320002, 0.07776251875936496]
+    p = Process(simulator='dense', num_qubits=4)
+    prepare.state(list(np.sqrt(prob)), p.alloc(4))   # ValueError
+
+Fix: clamp the partial sum to [0, 1] before asin(sqrt(.)), convert the
+probabilities to Python floats, and raise an explicit ValueError for an
+all-zero amplitude vector (previously a ZeroDivisionError).
+---
+ ket/qulib/prepare.py | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/ket/qulib/prepare.py b/ket/qulib/prepare.py
+index 5332216..eeba981 100644
+--- a/ket/qulib/prepare.py
++++ b/ket/qulib/prepare.py
+@@ -102,13 +102,17 @@ def pauli_state(
+ class _ParamTree:  # pylint: disable=too-few-public-methods
+     def __init__(self, prob: list[float], amp: list[float]):
+         total = sum(prob)
+-        prob = [p / total for p in prob]
++        if total <= 0.0:
++            raise ValueError("Cannot prepare a state from an all-zero amplitude vector.")
++        prob = [float(p) / total for p in prob]
+         l_prob = prob[: len(prob) // 2]
+         l_amp = amp[: len(prob) // 2]
+         r_prob = prob[len(prob) // 2 :]
+         r_amp = amp[len(prob) // 2 :]
+ 
+-        self.value = sum(r_prob)
++        # After renormalisation the partial sum can exceed 1 (or fall below 0) by a few ulps,
++        # which makes asin(sqrt(x)) raise "math domain error"; clamp it to [0, 1].
++        self.value = min(1.0, max(0.0, sum(r_prob)))
+         self.value = 2 * asin(sqrt(self.value))
+         if len(prob) > 2:
+             self.left = _ParamTree(l_prob, l_amp) if sum(l_prob) > 1e-10 else None
+-- 
+2.43.0
+

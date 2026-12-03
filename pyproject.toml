@@ -1,60 +1,13 @@
-[build-system]
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "qubo-wisard"
-version = "0.1.1"
-description = "QUBO-based structural compression and RAM-node selection for WiSARD classifiers"
-authors = [
-    {name = "Natasha Costa Fonseca"},
-]
-readme = "README.md"
-requires-python = ">=3.10"
-license = "MIT"
-license-files = ["LICENSE"]
+name = "nathasha"
+version = "0.1.0"
+requires-python = ">=3.12"
 dependencies = [
-    # Unconditional imports across every module in src/qubo_wisard/.
-    "numpy>=1.24",
-    # Default/primary QUBO solver backend (QUBOSelector(solver="neal")).
-    # Imported lazily inside SimulatedAnnealingSolver, but it is the only
-    # verified-working backend, so the package is not useful without it.
-    "dwave-neal>=0.6",
+    "ket-lang[ibm]==0.10.5.0b4",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "qiskit-aer>=0.18.4",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
 ]
-
-[project.optional-dependencies]
-# encoding.load_tabular_splits (OpenML fetch + splits) and the "gaussian"
-# thermometer method (scipy.stats.norm). Not needed for WiSARD/QUBOSelector
-# on data you already binarize yourself.
-tabular = [
-    "scikit-learn>=1.3",
-    "scipy>=1.10",
-]
-# Optional progress bars in wisard.py/activation.py/inference.py; every call
-# site already falls back to a no-op when tqdm is absent (try/except import).
-progress = [
-    "tqdm>=4.65",
-]
-# OpenJijSASolver / OpenJijSQASolver (src/qubo_wisard/solver.py). openjij is
-# not installed in this environment, so compatible version bounds could not
-# be verified here; left unconstrained rather than guessed. Confirm and pin
-# before relying on this extra.
-quantum = [
-    "openjij",
-]
-dev = [
-    "pytest>=7.4",
-    "jupyter>=1.0",
-    "ipykernel>=6.0",
-]
-
-[project.urls]
-Repository = "https://github.com/AstroNatasha/QUBO-WiSARD"
-
-[tool.setuptools.packages.find]
-where = ["src"]
-# Flat top-level modules under src/ (wisard.py, qubo.py, qaoa.py,
-# solve_classical.py, circuit_view.py, encoding.py) are the separate
-# bit-to-RAM-assignment course project and legacy compatibility shims, not
-# packages (no __init__.py), so setuptools' package discovery already
-# excludes them from the wheel without needing an explicit exclude list here.

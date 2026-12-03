@@ -1,0 +1,4 @@
+pend7 xyw p=1 best r=0.9984 Popt=0.0000 Plow1=1.000 feas=1.000 20s
+pend7 xyw p=2 best r=0.9984 Popt=0.0000 Plow1=1.000 feas=1.000 70s
+pend7 xyw p=3 best r=0.9984 Popt=0.0000 Plow1=1.000 feas=1.000 211s
+pend7 xyw p=4 best r=0.9984 Popt=0.0000 Plow1=1.000 feas=1.000 1822s

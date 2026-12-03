@@ -1,98 +1,37 @@
-# Downloaded and generated data (potentially large)
-data/raw/
-data/processed/
-data/cache/
-
-# Raw EMNIST/MNIST datasets — public, auto-downloaded by torchvision, too large
-# for GitHub (>100 MB per file). Kept locally, never versioned. See analysis/DATA_SETUP.md
-analysis/data/
-# Local torchvision download roots
-**/data/EMNIST/
-**/data/MNIST/
-*.ubyte
-*-idx*-ubyte
-
-# Verbose logs
-results/logs/
-
-# Python artifacts
+# Python / uv
+.venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
+
+# Regenerable data and caches
+# OpenML downloads (re-fetched on first use)
+data/
+# trained WiSARD instances (~1 GB, rebuilt by the experiments)
+results/cache/
+
+# Distribution archives (rebuild from the sources)
 dist/
-build/
-.eggs/
 
-# Jupyter
-.ipynb_checkpoints/
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Session/tooling config and scratch (not project content)
-.claude/
-tmp/
-HANDOFF.md
-CLAUDE.md
-
-# Downloaded templates and generated submission bundles (regenerable)
-*.zip
-
-# Verbose run logs
-*.log
-
-# LaTeX build artifacts (paper_neurocomputing/, paper_fullpaper/)
+# LaTeX build artifacts (main.pdf and main.bbl are kept on purpose)
 *.aux
-*.abs
-*.bbl
+*.log
 *.blg
 *.out
-*.toc
 *.fls
 *.fdb_latexmk
 *.synctex.gz
-*.spl
+*.toc
+*.lof
+*.lot
 
-# Superseded material, preserved on the archive/pre-submission branch.
-# Kept on disk locally; not part of the reproduction package on main.
-/paper/
-/paper_fullpaper/
-/results/
-/figures/
-/notebooks/
-/docs/
-/experiments/bit_to_ram_assignment_qubo/
-/build_deck.py
-/status.sh
-/run_remaining.sh
-/README_course.md
-/requirements-course.txt
-/deck_build_report.md
-/overleaf_sync_report.md
-/paper_fullpaper_precompile_audit.md
-/paper_fullpaper_sync_log.md
-/paper_fullpaper_writing_log.md
-/paper_fullpaper_writing_plan.md
-/paper_neurocomputing_conversion_report.md
-/project_scientific_reassessment.md
-/QUBO_WiSARD__An_Ising_Formulation_for_Structural_Optimization_in_Weightless_Neural_Networks/
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
 
-# Incremental run checkpoints; the *_detailed.csv files supersede them row for row
-partial_*.csv
-*_partial_*.csv
-
-# Presentation assets (archive/pre-submission)
-*.pptx
-/fluxograma.png
-/pseudocode.png
+# Non-code material: kept locally, not published on GitHub (results/ is published for reproducibility)
+paper_*/
+docs/
+figures/

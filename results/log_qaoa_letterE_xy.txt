@@ -1,0 +1,4 @@
+letterE xy p=1 best r=0.9935 Popt=0.0033 Plow1=0.423 feas=1.000 46s
+letterE xy p=2 best r=0.9950 Popt=0.0145 Plow1=0.634 feas=1.000 281s
+letterE xy p=3 best r=0.9959 Popt=0.0162 Plow1=0.745 feas=1.000 1180s
+letterE xy p=4 best r=0.9961 Popt=0.0174 Plow1=0.786 feas=1.000 1721s

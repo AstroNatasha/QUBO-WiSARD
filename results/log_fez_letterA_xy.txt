@@ -1,0 +1,2 @@
+letterA xy p=1 noise=fez r=0.9170 Plow1=0.013 feas=0.151 2q=1923 d2q=996 4403s
+letterA xy p=2 noise=fez r=0.9170 Plow1=0.014 feas=0.164 2q=2460 d2q=1098 3214s

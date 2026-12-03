@@ -1,0 +1,15 @@
+letterA 1 psucc=1.000 r=0.9549 Plow1=0.0149 Popt=2.35e-05 feas=0.245 check=6.776263578034403e-20 cnot=486462
+letterA 2 psucc=0.915 r=0.9657 Plow1=0.0187 Popt=2.96e-05 feas=0.303 check=1.2468324983583301e-18 cnot=3005532
+letterA 3 psucc=0.583 r=0.9714 Plow1=0.0221 Popt=3.47e-05 feas=0.356 check=7.589415207398531e-19 cnot=25230164
+letterE 1 psucc=1.000 r=0.9573 Plow1=0.0148 Popt=2.31e-05 feas=0.245 check=4.0657581468206416e-20 cnot=None
+letterE 2 psucc=0.916 r=0.9681 Plow1=0.0187 Popt=2.93e-05 feas=0.303 check=4.336808689942018e-19 cnot=None
+letterE 3 psucc=0.590 r=0.9739 Plow1=0.0222 Popt=3.46e-05 feas=0.356 check=4.336808689942018e-19 cnot=None
+letterM 1 psucc=1.000 r=0.9620 Plow1=0.0145 Popt=2.24e-05 feas=0.244 check=5.421010862427522e-20 cnot=None
+letterM 2 psucc=0.912 r=0.9728 Plow1=0.0180 Popt=2.80e-05 feas=0.302 check=2.168404344971009e-19 cnot=None
+letterM 3 psucc=0.575 r=0.9785 Plow1=0.0212 Popt=3.28e-05 feas=0.354 check=2.0057740190981832e-18 cnot=None
+pend0 1 psucc=1.000 r=0.9589 Plow1=0.0147 Popt=2.29e-05 feas=0.244 check=6.776263578034403e-20 cnot=None
+pend0 2 psucc=0.916 r=0.9696 Plow1=0.0184 Popt=2.89e-05 feas=0.301 check=3.2526065174565133e-19 cnot=None
+pend0 3 psucc=0.591 r=0.9753 Plow1=0.0217 Popt=3.41e-05 feas=0.353 check=5.963111948670274e-19 cnot=None
+pend7 1 psucc=1.000 r=0.9552 Plow1=0.0149 Popt=2.35e-05 feas=0.244 check=9.486769009248164e-20 cnot=None
+pend7 2 psucc=0.918 r=0.9660 Plow1=0.0189 Popt=2.95e-05 feas=0.302 check=4.87890977618477e-19 cnot=None
+pend7 3 psucc=0.598 r=0.9717 Plow1=0.0223 Popt=3.48e-05 feas=0.355 check=9.215718466126788e-19 cnot=None

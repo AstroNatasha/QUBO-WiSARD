@@ -1,0 +1,16 @@
+letterE x 0.01 1 r=0.9813 Plow1=0.085 Popt=0.0003 feas=0.463 so=0 18s
+letterE x 0.01 2 r=0.9813 Plow1=0.085 Popt=0.0003 feas=0.463 so=0 58s
+letterE x 0.02 1 r=0.9641 Plow1=0.165 Popt=0.0012 feas=0.362 so=0 19s
+letterE x 0.02 2 r=0.9865 Plow1=0.213 Popt=0.0015 feas=0.487 so=72 59s
+letterE x 0.04 1 r=0.6767 Plow1=0.005 Popt=0.0000 feas=0.040 so=0 20s
+letterE x 0.04 2 r=0.9921 Plow1=0.555 Popt=0.0157 feas=0.643 so=102 61s
+letterE x 0.08 1 r=0.6939 Plow1=0.005 Popt=0.0000 feas=0.114 so=0 19s
+letterE x 0.08 2 r=0.9659 Plow1=0.264 Popt=0.0104 feas=0.531 so=93 58s
+letterE xy 0.1 1 r=0.9972 Plow1=0.871 Popt=0.0575 feas=1.000 so=0 26s
+letterE xy 0.1 2 r=0.9972 Plow1=0.871 Popt=0.0575 feas=1.000 so=0 109s
+letterE xy 0.2 1 r=0.9949 Plow1=0.605 Popt=0.0248 feas=1.000 so=0 26s
+letterE xy 0.2 2 r=0.9969 Plow1=0.839 Popt=0.0299 feas=1.000 so=81 109s
+letterE xy 0.4 1 r=0.9905 Plow1=0.180 Popt=0.0008 feas=1.000 so=0 26s
+letterE xy 0.4 2 r=0.9907 Plow1=0.190 Popt=0.0014 feas=1.000 so=14 109s
+letterE xy 0.8 1 r=0.9902 Plow1=0.125 Popt=0.0010 feas=1.000 so=0 26s
+letterE xy 0.8 2 r=0.9900 Plow1=0.122 Popt=0.0002 feas=1.000 so=81 107s

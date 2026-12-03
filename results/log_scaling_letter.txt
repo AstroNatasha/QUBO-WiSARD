@@ -1,0 +1,122 @@
+letter a=40 R=8 s200 k=0.6 full=0.8505 qubo=0.7833 rand=0.7523 top=0.7812 t_pt=0.11s t_ex=0.002953879929219301 opt_rate=1.0
+letter a=40 R=8 s200 k=0.4 full=0.8505 qubo=0.7472 rand=0.7013 top=0.7425 t_pt=0.11s t_ex=0.0026736225610455642 opt_rate=1.0
+letter a=40 R=8 s201 k=0.6 full=0.8330 qubo=0.7775 rand=0.7352 top=0.7758 t_pt=0.10s t_ex=None opt_rate=None
+letter a=40 R=8 s201 k=0.4 full=0.8330 qubo=0.7420 rand=0.6867 top=0.7352 t_pt=0.10s t_ex=None opt_rate=None
+letter a=40 R=8 s202 k=0.6 full=0.8570 qubo=0.7865 rand=0.7601 top=0.7817 t_pt=0.10s t_ex=None opt_rate=None
+letter a=40 R=8 s202 k=0.4 full=0.8570 qubo=0.7492 rand=0.7119 top=0.7490 t_pt=0.10s t_ex=None opt_rate=None
+letter a=40 R=8 s203 k=0.6 full=0.8515 qubo=0.7890 rand=0.7526 top=0.7875 t_pt=0.09s t_ex=None opt_rate=None
+letter a=40 R=8 s203 k=0.4 full=0.8515 qubo=0.7540 rand=0.7071 top=0.7495 t_pt=0.10s t_ex=None opt_rate=None
+letter a=40 R=8 s204 k=0.6 full=0.8688 qubo=0.7935 rand=0.7621 top=0.7897 t_pt=0.10s t_ex=None opt_rate=None
+letter a=40 R=8 s204 k=0.4 full=0.8688 qubo=0.7458 rand=0.7048 top=0.7560 t_pt=0.10s t_ex=None opt_rate=None
+letter a=20 R=16 s200 k=0.6 full=0.9253 qubo=0.8900 rand=0.8650 top=0.8880 t_pt=0.43s t_ex=0.033126815795325316 opt_rate=1.0
+letter a=20 R=16 s200 k=0.4 full=0.9253 qubo=0.8528 rand=0.8039 top=0.8482 t_pt=0.41s t_ex=0.034998569870367646 opt_rate=1.0
+letter a=20 R=16 s201 k=0.6 full=0.9050 qubo=0.8745 rand=0.8489 top=0.8672 t_pt=0.24s t_ex=None opt_rate=None
+letter a=20 R=16 s201 k=0.4 full=0.9050 qubo=0.8340 rand=0.7899 top=0.8240 t_pt=0.24s t_ex=None opt_rate=None
+letter a=20 R=16 s202 k=0.6 full=0.9180 qubo=0.8952 rand=0.8645 top=0.8842 t_pt=0.23s t_ex=None opt_rate=None
+letter a=20 R=16 s202 k=0.4 full=0.9180 qubo=0.8588 rand=0.8041 top=0.8488 t_pt=0.23s t_ex=None opt_rate=None
+letter a=20 R=16 s203 k=0.6 full=0.9097 qubo=0.8808 rand=0.8533 top=0.8778 t_pt=0.26s t_ex=None opt_rate=None
+letter a=20 R=16 s203 k=0.4 full=0.9097 qubo=0.8462 rand=0.7952 top=0.8440 t_pt=0.45s t_ex=None opt_rate=None
+letter a=20 R=16 s204 k=0.6 full=0.9227 qubo=0.8982 rand=0.8615 top=0.8900 t_pt=0.47s t_ex=None opt_rate=None
+letter a=20 R=16 s204 k=0.4 full=0.9227 qubo=0.8562 rand=0.7968 top=0.8505 t_pt=0.33s t_ex=None opt_rate=None
+letter a=12 R=27 s200 k=0.6 full=0.9002 qubo=0.8750 rand=0.8328 top=0.8702 t_pt=16.56s t_ex=1.0604505958393788 opt_rate=0.9615384615384616
+letter a=12 R=27 s200 k=0.4 full=0.9002 qubo=0.8323 rand=0.7301 top=0.8005 t_pt=16.48s t_ex=1.0613086211602563 opt_rate=0.9615384615384616
+letter a=12 R=27 s201 k=0.6 full=0.8805 qubo=0.8490 rand=0.8162 top=0.8330 t_pt=14.69s t_ex=None opt_rate=None
+letter a=12 R=27 s201 k=0.4 full=0.8805 qubo=0.8023 rand=0.7202 top=0.7712 t_pt=13.38s t_ex=None opt_rate=None
+letter a=12 R=27 s202 k=0.6 full=0.8882 qubo=0.8575 rand=0.8189 top=0.8518 t_pt=14.18s t_ex=None opt_rate=None
+letter a=12 R=27 s202 k=0.4 full=0.8882 qubo=0.8170 rand=0.7246 top=0.8047 t_pt=10.41s t_ex=None opt_rate=None
+letter a=12 R=27 s203 k=0.6 full=0.8945 qubo=0.8632 rand=0.8249 top=0.8525 t_pt=8.36s t_ex=None opt_rate=None
+letter a=12 R=27 s203 k=0.4 full=0.8945 qubo=0.8160 rand=0.7293 top=0.7953 t_pt=2.77s t_ex=None opt_rate=None
+letter a=12 R=27 s204 k=0.6 full=0.8848 qubo=0.8638 rand=0.8245 top=0.8535 t_pt=26.20s t_ex=None opt_rate=None
+letter a=12 R=27 s204 k=0.4 full=0.8848 qubo=0.8157 rand=0.7251 top=0.7937 t_pt=21.01s t_ex=None opt_rate=None
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+letter a=10 R=32 s200 k=0.6 full=0.8852 qubo=0.8578 rand=0.8156 top=0.8592 t_pt=20.85s t_ex=32.59580694241091 opt_rate=0.9230769230769231
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+exact search over 32 qubits checks 2^32 states and may take very long
+letter a=10 R=32 s200 k=0.4 full=0.8852 qubo=0.8295 rand=0.7222 top=0.7977 t_pt=3.90s t_ex=25.61915718094231 opt_rate=0.7692307692307693
+letter a=10 R=32 s201 k=0.6 full=0.8620 qubo=0.8363 rand=0.7931 top=0.8177 t_pt=2.18s t_ex=None opt_rate=None
+letter a=10 R=32 s201 k=0.4 full=0.8620 qubo=0.8020 rand=0.7048 top=0.7588 t_pt=1.90s t_ex=None opt_rate=None
+letter a=10 R=32 s202 k=0.6 full=0.8690 qubo=0.8360 rand=0.8019 top=0.8290 t_pt=1.73s t_ex=None opt_rate=None
+letter a=10 R=32 s202 k=0.4 full=0.8690 qubo=0.7873 rand=0.7076 top=0.7790 t_pt=2.12s t_ex=None opt_rate=None
+letter a=10 R=32 s203 k=0.6 full=0.8615 qubo=0.8327 rand=0.7989 top=0.8283 t_pt=1.68s t_ex=None opt_rate=None
+letter a=10 R=32 s203 k=0.4 full=0.8615 qubo=0.7955 rand=0.7107 top=0.7820 t_pt=1.17s t_ex=None opt_rate=None
+letter a=10 R=32 s204 k=0.6 full=0.8832 qubo=0.8590 rand=0.8167 top=0.8442 t_pt=1.53s t_ex=None opt_rate=None
+letter a=10 R=32 s204 k=0.4 full=0.8832 qubo=0.8135 rand=0.7177 top=0.7887 t_pt=0.91s t_ex=None opt_rate=None
+letter a=8 R=40 s200 k=0.6 full=0.8592 qubo=0.8215 rand=0.7756 top=0.8080 t_pt=1.49s t_ex=None opt_rate=None
+letter a=8 R=40 s200 k=0.4 full=0.8592 qubo=0.7897 rand=0.6838 top=0.7532 t_pt=1.72s t_ex=None opt_rate=None
+letter a=8 R=40 s201 k=0.6 full=0.8355 qubo=0.8015 rand=0.7633 top=0.7887 t_pt=1.45s t_ex=None opt_rate=None
+letter a=8 R=40 s201 k=0.4 full=0.8355 qubo=0.7660 rand=0.6798 top=0.7432 t_pt=1.38s t_ex=None opt_rate=None
+letter a=8 R=40 s202 k=0.6 full=0.8397 qubo=0.8120 rand=0.7745 top=0.7995 t_pt=1.42s t_ex=None opt_rate=None
+letter a=8 R=40 s202 k=0.4 full=0.8397 qubo=0.7843 rand=0.7008 top=0.7678 t_pt=1.72s t_ex=None opt_rate=None
+letter a=8 R=40 s203 k=0.6 full=0.8440 qubo=0.8115 rand=0.7722 top=0.8055 t_pt=1.36s t_ex=None opt_rate=None
+letter a=8 R=40 s203 k=0.4 full=0.8440 qubo=0.7755 rand=0.6838 top=0.7698 t_pt=2.27s t_ex=None opt_rate=None
+letter a=8 R=40 s204 k=0.6 full=0.8562 qubo=0.8230 rand=0.7741 top=0.8200 t_pt=1.62s t_ex=None opt_rate=None
+letter a=8 R=40 s204 k=0.4 full=0.8562 qubo=0.7755 rand=0.6784 top=0.7620 t_pt=1.96s t_ex=None opt_rate=None
+letter a=5 R=64 s200 k=0.6 full=0.7833 qubo=0.7372 rand=0.6929 top=0.7275 t_pt=2.13s t_ex=None opt_rate=None
+letter a=5 R=64 s200 k=0.4 full=0.7833 qubo=0.6973 rand=0.6089 top=0.6552 t_pt=2.18s t_ex=None opt_rate=None
+letter a=5 R=64 s201 k=0.6 full=0.7765 qubo=0.7215 rand=0.6857 top=0.7127 t_pt=2.43s t_ex=None opt_rate=None
+letter a=5 R=64 s201 k=0.4 full=0.7765 qubo=0.6950 rand=0.5991 top=0.6603 t_pt=2.57s t_ex=None opt_rate=None
+letter a=5 R=64 s202 k=0.6 full=0.7692 qubo=0.7372 rand=0.6949 top=0.7258 t_pt=2.15s t_ex=None opt_rate=None
+letter a=5 R=64 s202 k=0.4 full=0.7692 qubo=0.6993 rand=0.6156 top=0.6665 t_pt=2.13s t_ex=None opt_rate=None
+letter a=5 R=64 s203 k=0.6 full=0.7825 qubo=0.7258 rand=0.6893 top=0.7395 t_pt=2.31s t_ex=None opt_rate=None
+letter a=5 R=64 s203 k=0.4 full=0.7825 qubo=0.6805 rand=0.5974 top=0.6897 t_pt=2.56s t_ex=None opt_rate=None
+letter a=5 R=64 s204 k=0.6 full=0.7945 qubo=0.7515 rand=0.7059 top=0.7442 t_pt=2.18s t_ex=None opt_rate=None
+letter a=5 R=64 s204 k=0.4 full=0.7945 qubo=0.7007 rand=0.6197 top=0.7043 t_pt=1.70s t_ex=None opt_rate=None
+letter a=4 R=80 s200 k=0.6 full=0.7550 qubo=0.7360 rand=0.6764 top=0.7085 t_pt=2.77s t_ex=None opt_rate=None
+letter a=4 R=80 s200 k=0.4 full=0.7550 qubo=0.6783 rand=0.6004 top=0.6717 t_pt=2.66s t_ex=None opt_rate=None
+letter a=4 R=80 s201 k=0.6 full=0.7480 qubo=0.7145 rand=0.6702 top=0.6933 t_pt=1.92s t_ex=None opt_rate=None
+letter a=4 R=80 s201 k=0.4 full=0.7480 qubo=0.6697 rand=0.6006 top=0.6490 t_pt=1.13s t_ex=None opt_rate=None
+letter a=4 R=80 s202 k=0.6 full=0.7455 qubo=0.7007 rand=0.6720 top=0.7252 t_pt=1.15s t_ex=None opt_rate=None
+letter a=4 R=80 s202 k=0.4 full=0.7455 qubo=0.6540 rand=0.6032 top=0.6685 t_pt=1.16s t_ex=None opt_rate=None
+letter a=4 R=80 s203 k=0.6 full=0.7435 qubo=0.7177 rand=0.6716 top=0.7075 t_pt=1.11s t_ex=None opt_rate=None
+letter a=4 R=80 s203 k=0.4 full=0.7435 qubo=0.6627 rand=0.5878 top=0.6627 t_pt=1.11s t_ex=None opt_rate=None
+letter a=4 R=80 s204 k=0.6 full=0.7538 qubo=0.7285 rand=0.6804 top=0.6997 t_pt=1.15s t_ex=None opt_rate=None
+letter a=4 R=80 s204 k=0.4 full=0.7538 qubo=0.6667 rand=0.6052 top=0.6542 t_pt=1.11s t_ex=None opt_rate=None

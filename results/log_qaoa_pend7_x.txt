@@ -1,0 +1,4 @@
+pend7 x p=1 best r=0.9525 Popt=0.0000 Plow1=0.006 feas=0.101 22s
+pend7 x p=2 best r=0.9782 Popt=0.0000 Plow1=0.029 feas=0.466 170s
+pend7 x p=3 best r=0.9810 Popt=0.0001 Plow1=0.053 feas=0.831 440s
+pend7 x p=4 best r=0.9510 Popt=0.0000 Plow1=0.002 feas=0.063 1769s

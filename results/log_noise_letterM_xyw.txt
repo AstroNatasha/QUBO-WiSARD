@@ -1,0 +1,12 @@
+letterM xyw p=1 noise=0.0 r=0.9987 Plow1=1.000 feas=1.000 2q=240 d2q=58 1s
+letterM xyw p=1 noise=0.0001 r=0.9981 Plow1=0.967 feas=0.969 2q=240 d2q=58 294s
+letterM xyw p=1 noise=0.0003 r=0.9971 Plow1=0.911 feas=0.916 2q=240 d2q=58 248s
+letterM xyw p=1 noise=0.001 r=0.9936 Plow1=0.740 feas=0.752 2q=240 d2q=58 220s
+letterM xyw p=1 noise=0.003 r=0.9857 Plow1=0.438 feas=0.482 2q=240 d2q=58 240s
+letterM xyw p=1 noise=0.01 r=0.9683 Plow1=0.183 feas=0.272 2q=240 d2q=58 242s
+letterM xyw p=2 noise=0.0 r=0.9987 Plow1=1.000 feas=1.000 2q=480 d2q=90 0s
+letterM xyw p=2 noise=0.0001 r=0.9977 Plow1=0.947 feas=0.949 2q=480 d2q=90 371s
+letterM xyw p=2 noise=0.0003 r=0.9963 Plow1=0.868 feas=0.873 2q=480 d2q=90 338s
+letterM xyw p=2 noise=0.001 r=0.9911 Plow1=0.643 feas=0.663 2q=480 d2q=90 340s
+letterM xyw p=2 noise=0.003 r=0.9796 Plow1=0.323 feas=0.382 2q=480 d2q=90 347s
+letterM xyw p=2 noise=0.01 r=0.9579 Plow1=0.104 feas=0.228 2q=480 d2q=90 491s
